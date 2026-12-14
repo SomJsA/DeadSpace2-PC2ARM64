@@ -563,7 +563,9 @@ COM_METHOD(dev, CreateVolumeTexture, 10)
     if (!d3d_format_find(format)) return D3DERR_INVALIDCALL;
     d3d_texture *t = d3d_texture_new(d, D3DRTYPE_VOLUMETEXTURE, w, h, depth, levels, usage, format, pool);
     if (!t) return D3DERR_INVALIDCALL;
-    GSTORE_PTR(ARGP(8), d3d_wrap_texture(t));
+    gva_t wrapped = d3d_wrap_texture(t);
+    void_log("[d3d9] CreateVolumeTexture %ux%ux%u levels %u usage %X format %u pool %u = %08X", w, h, depth, t->levels, usage, format, pool, wrapped);
+    GSTORE_PTR(ARGP(8), wrapped);
     return D3D_OK;
 }
 

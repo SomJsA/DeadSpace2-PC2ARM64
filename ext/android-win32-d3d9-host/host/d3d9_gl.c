@@ -1377,6 +1377,14 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
             const float *tint = d->st.vs_f[6];
             if (tint[0] + tint[1] + tint[2] < 1.5f && tint[3] >= 0.85f) return 1;
         }
+        if (getenv("VOID_SKIP_SKIN68") && ps && vs && shader_tag(ps) == 0x1D385A1Bu && shader_tag(vs) == 0x4B7740B1u) {
+            d3d_texture *sk0 = (d3d_texture *)d->st.textures[0];
+            if (sk0 && sk0->rtype == D3DRTYPE_TEXTURE) {
+                uint32_t w = sk0->width, h = sk0->height;
+                const char *list = getenv("VOID_SKIP_SKIN68");
+                if ((w == 256 && h == 512) || (w == 32 && h == 2048) || (*list && strstr(list, "allskin") && !(w == 1 && h == 1))) return 1;
+            }
+        }
     }
     /* POSITIONT vertices are already transformed: D3D9 runs no vertex shader
      * for them (Wine: use_vs() is false for a position_transformed

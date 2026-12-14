@@ -788,9 +788,102 @@ static const void_fn cube_methods[] = {
 };
 static void_com_class cube_class = { "IDirect3DCubeTexture9", 22, cube_methods, 0 };
 
-COM_TODO(vol, GetVolumeLevel)
-COM_TODO(vol, LockBox)
-COM_TODO(vol, UnlockBox)
+/* IDirect3DVolume9 is not wrapped separately yet; games that lock a whole
+ * volume texture go straight through LockBox/UnlockBox below. */
+COM_METHOD(vol, GetVolumeLevel, 3)
+{
+    void_log("[com] vol::GetVolumeLevel(level %u) is not implemented yet", ARG(1));
+    return D3DERR_INVALIDCALL;
+}
+
+/* A locked box of a volume texture. The guest writes into our own copy of
+ * the level (t->sysmem, lazily allocated); UnlockBox uploads all slices to
+ * the GL_TEXTURE_3D storage created by d3d_texture_new. */
+typedef struct {
+    d3d_texture *t;
+    uint32_t level, rowpitch, slicepitch, w, h;
+} volume_lock_entry;
+static volume_lock_entry g_volume_locks[32];
+static int g_volume_lock_logs;
+
+static const char *volume_fmt_name(uint32_t fmt)
+{
+    switch (fmt) {
+        case 28: return "A8";            /* D3DFMT_A8 */
+        case 50: return "L8";            /* D3DFMT_L8 */
+        case 21: return "A8R8G8B8";      /* D3DFMT_A8R8G8B8 */
+        case 22: return "X8R8G8B8";      /* D3DFMT_X8R8G8B8 */
+        case 32: return "A8L8";          /* D3DFMT_A8L8 */
+        case 34: return "16";            /* D3DFMT_L16 */
+        default: return "?";
+    }
+}
+
+COM_METHOD(vol, LockBox, 5)
+{
+    d3d_texture *t = TEX;
+    uint32_t level = ARG(1);
+    gva_t out = ARGP(2), box = ARGP(3);
+    uint32_t flags = ARG(4);
+    if (t->rtype != D3DRTYPE_VOLUMETEXTURE || level >= t->levels || !out || !t->fmt) return D3DERR_INVALIDCALL;
+    if (t->fmt->block_bytes || t->fmt->depth || !t->fmt->internal) {
+        void_log("[d3d9] LockBox on unsupported volume format %u (%s)", t->format, volume_fmt_name(t->format));
+        return D3DERR_INVALIDCALL;
+    }
+    volume_lock_entry *e = NULL;
+    for (int i = 0; i < 32; ++i) {
+        if (g_volume_locks[i].t == t) return D3DERR_INVALIDCALL;   /* already locked */
+        if (!g_volume_locks[i].t && !e) e = &g_volume_locks[i];
+    }
+    if (!e) return D3DERR_INVALIDCALL;
+    uint32_t w = t->width >> level, h = t->height >> level, d = t->depth >> level;
+    if (!w) w = 1;
+    if (!h) h = 1;
+    if (!d) d = 1;
+    if (t->pool == D3DPOOL_MANAGED || t->pool == D3DPOOL_SYSTEMMEM) flags &= ~(uint32_t)D3DLOCK_READONLY;
+    if (!t->sysmem) t->sysmem = (gva_t *)calloc((size_t)t->faces * t->levels, sizeof *t->sysmem);
+    uint32_t index = level;   /* faces == 1 for volumes */
+    uint32_t rowpitch = d3d_format_pitch(t->fmt, w);
+    uint32_t slicepitch = rowpitch * d3d_format_rows(t->fmt, h);
+    if (!t->sysmem[index]) t->sysmem[index] = void_galloc((uint32_t)(slicepitch * d));
+    if (!t->sysmem[index]) return D3DERR_INVALIDCALL;
+    gva_t mem = t->sysmem[index];
+    uint32_t x = 0, y = 0, z = 0;
+    if (box) {
+        /* D3DBOX: Left, Top, Right, Bottom, Front, Back */
+        x = MEM32(box); y = MEM32(box + 4); z = MEM32(box + 8);
+        uint32_t x1 = MEM32(box + 12), y1 = MEM32(box + 16), z1 = MEM32(box + 20);
+        if (x1 > w) x1 = w;
+        if (y1 > h) y1 = h;
+        if (z1 > d) z1 = d;
+        if (x >= x1 || y >= y1 || z >= z1) { e->t = NULL; return D3DERR_INVALIDCALL; }
+    }
+    uint32_t bpp = t->fmt->bits / 8;
+    uint32_t offset = z * slicepitch + y * rowpitch + x * bpp;
+    if (flags & D3DLOCK_DISCARD) memset(GPTR(mem), 0, (size_t)slicepitch * d);
+    MEM32(out) = rowpitch;
+    MEM32(out + 4) = slicepitch;
+    GSTORE_PTR(out + 8, mem + offset);
+    *e = (volume_lock_entry){ t, level, rowpitch, slicepitch, w, h };
+    if (g_volume_lock_logs++ < 12)
+        void_log("[d3d9] LockBox vol %ux%ux%u level %u fmt %u(%s) pool %u box=%u,%u,%u flags %X -> rowpitch %u slicepitch %u bits %08X",
+                 t->width, t->height, t->depth, level, t->format, volume_fmt_name(t->format), t->pool, x, y, z, flags, rowpitch, slicepitch, mem);
+    return D3D_OK;
+}
+
+COM_METHOD(vol, UnlockBox, 2)
+{
+    d3d_texture *t = TEX;
+    uint32_t level = ARG(1);
+    volume_lock_entry *e = NULL;
+    for (int i = 0; i < 32; ++i) if (g_volume_locks[i].t == t) { e = &g_volume_locks[i]; break; }
+    if (!e || e->level != level) return D3DERR_INVALIDCALL;
+    uint32_t w = e->w, h = e->h;
+    gva_t mem = t->sysmem[level];
+    e->t = NULL;
+    if (TEX_RT(t)->has_gl && mem) d3d_texture_upload_rect(t, 0, level, 0, 0, w, h, (const uint8_t *)GPTR(mem), e->rowpitch);
+    return D3D_OK;
+}
 COM_METHOD(vol, AddDirtyBox, 2) { return D3D_OK; }
 static const void_fn volume_methods[] = {
     tex_QueryInterface, tex_AddRef, tex_Release, tex_GetDevice, tex_SetPrivateData, tex_GetPrivateData,
