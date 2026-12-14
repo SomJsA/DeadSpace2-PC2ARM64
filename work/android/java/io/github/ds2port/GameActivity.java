@@ -53,6 +53,31 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (Exception error) {
             Log.w(TAG, "PORT_PART_GAME: " + error);
         }
+        // The host's EXT_buffer_storage ring upload path drops this game's dynamic vertex
+        // streams (all scene/text draws yielded GL_ANY_SAMPLES_PASSED = 0, page black).
+        // The plain staging upload path renders correctly; keep ring disabled unless the
+        // caller already chose a value.
+        try {
+            Os.setenv("VOID_NO_RING", "1", false);
+        } catch (Exception error) {
+            Log.w(TAG, "VOID_NO_RING: " + error);
+        }
+        // nativeStart() reads <data>/env.txt as KEY=VALUE lines before the GL renderer starts.
+        // Make the staging-upload choice durable even if Os.setenv is not visible to the host.
+        try {
+            java.io.File envFile = new java.io.File(getExternalFilesDir(null), "env.txt");
+            String existing = "";
+            if (envFile.exists()) {
+                byte[] raw = java.nio.file.Files.readAllBytes(envFile.toPath());
+                existing = new String(raw, java.nio.charset.StandardCharsets.UTF_8);
+            }
+            if (!existing.contains("VOID_NO_RING")) {
+                String updated = existing + (existing.isEmpty() || existing.endsWith("\n") ? "" : "\n") + "VOID_NO_RING=1\n";
+                java.nio.file.Files.write(envFile.toPath(), updated.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception error) {
+            Log.w(TAG, "env.txt: " + error);
+        }
         Log.i(TAG, "game folder " + gameDir);
         surfaceView = new SurfaceView(this);
         surfaceView.getHolder().addCallback(this);

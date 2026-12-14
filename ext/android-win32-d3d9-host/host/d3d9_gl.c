@@ -1558,6 +1558,25 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
                 stride = d->st.stream_stride[pe->stream];
             }
             if (vb) memcpy(pos, vb + (size_t)index * stride + pe->offset, 4u * (pe->type + 1u));
+            if (vb && getenv("VOID_TRACE_RAWVERT")) {
+                char hx[320]; size_t hn = 0; hx[0] = 0;
+                for (uint32_t j = 0; j < stride && j < 48 && hn < sizeof hx - 8; ++j)
+                    hn += (size_t)snprintf(hx + hn, sizeof hx - hn, "%02X ", vb[(size_t)index * stride + j]);
+                hx[hn] = 0;
+                void_log("[trace]   v%u raw %s(stride %u) %s%s", index, hx, stride,
+                    up_vertices ? "UP" : "STREAM", up_vertices ? "" : "");
+                if (up_vertices && getenv("VOID_TRACE_RAWVERT2") && index == start_vertex) {
+                    uint32_t shown = vertex_count < 5 ? vertex_count : 5;
+                    void_log("[trace]   UP bytes=%u stride=%u count=%u indexed=%d", up_vertex_bytes, up_stride, vertex_count, indexed);
+                    for (uint32_t vi = 0; vi < shown; ++vi) {
+                        hn = 0; hx[0] = 0;
+                        for (uint32_t j = 0; j < up_stride && j < 48 && hn < sizeof hx - 8; ++j)
+                            hn += (size_t)snprintf(hx + hn, sizeof hx - hn, "%02X ", ((const uint8_t *)up_vertices)[(size_t)vi * up_stride + j]);
+                        hx[hn] = 0;
+                        void_log("[trace]   UP v%u %s", vi, hx);
+                    }
+                }
+            }
         }
         const float *c = &d->st.vs_f[0][0];
         void_log("[trace]   v%u pos (%g %g %g %g) usage %u type %d; c0 (%g %g %g %g) c1 (%g %g %g %g) c2 (%g %g %g %g) c3 (%g %g %g %g)",
