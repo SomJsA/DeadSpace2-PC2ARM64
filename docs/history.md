@@ -31,3 +31,4 @@
 | 25 | 2026-12-15 | 6f746b6601c1 | docs(round14): fix finalize script, update SHA256SUMS and README for APK 64ce8248 |
 | 26 | 2026-12-15 | e11a306cd36e | debug(render): skip-dim experiments show menu labels are never drawn (UI skin only), add VOID_SKIP_PS / VOID_SKIP_DARK_68 |
 | 27 | 2026-12-15 | dd770537b2e9 | docs(round16): blind-navigate and map all five main-list items on device |
+| 28 | 2026-12-15 | dc0058466636 | docs(round17): real 181MB user VP6 playback completes from menu, readable in-engine diagnostic text, item3 settings, item5 EXIT |
