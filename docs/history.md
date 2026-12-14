@@ -12,3 +12,4 @@
 | 6 | 2026-12-14 | 5cda9dc96264 | feat(android): add import-to-local, Wi-Fi upload import and local external read |
 | 7 | 2026-12-15 | f3097777366f | test(device): validate the real 9.9 GB data on the OnePlus test device, add first-chapter roadmap |
 | 8 | 2026-12-15 | a9e26ac16c57 | probe(aot): measure the PC startup chain and its host dependencies (M1 groundwork) |
+| 9 | 2026-12-15 | 38d9a94c7fbc | exec(aot): run the lifted PC entry point in a host harness (M1 step) |

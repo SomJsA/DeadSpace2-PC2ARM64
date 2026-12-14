@@ -72,6 +72,8 @@ $sources = @(
     'work\core\ds2_hash.cpp',
     'work\core\ds2_validate.cpp',
     'work\aot\aot_runtime.cpp',
+    'work\aot\recomp_state.cpp',
+    'work\aot\recomp_core.cpp',
     'work\android\jni\ds2_jni.cpp'
 ) | ForEach-Object { Join-Path $root $_ }
 $liftedSource = Join-Path $root 'work\build\aot\keyhash_body.c'

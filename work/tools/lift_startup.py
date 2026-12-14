@@ -60,6 +60,45 @@ def main():
     lift_game.emit_dispatch(args.out / 'dispatch_table.c', sorted(functions),
                             ['generated/recomp_funcs.h'])
 
+    # Tables the host harness needs: IAT slots with their Windows names, and the
+    # address -> lifted body map used by the guest dispatcher.
+    header = args.out / 'startup_tables.h'
+    header.write_text(
+        '#pragma once\n#include <stdint.h>\n'
+        '#ifdef __cplusplus\nextern "C" {\n#endif\n'
+        'typedef struct { uint32_t iat; const char* dll; const char* name; } RecompImport;\n'
+        'typedef struct { uint32_t address; void (*fn)(void); } RecompEntry;\n'
+        'extern const RecompImport g_recomp_imports[];\n'
+        'extern const unsigned g_recomp_import_count;\n'
+        'extern const RecompEntry g_recomp_dispatch[];\n'
+        'extern const unsigned g_recomp_dispatch_count;\n'
+        'extern const uint32_t g_recomp_x87_functions[];\n'
+        'extern const unsigned g_recomp_x87_count;\n'
+        '#ifdef __cplusplus\n}\n#endif\n',
+        encoding='utf-8')
+    rows = [f'    {{0x{iat:08X}u, "{dll}", "{name}"}},'
+            for iat, (dll, name) in sorted(imports.items())]
+    entries = [f'    {{0x{address:08X}u, sub_{address:08X}}},'
+               for address in sorted(functions)]
+    import re as _re
+    x87 = []
+    for chunk in sorted(generated.glob('*.c')):
+        text = chunk.read_text(encoding='utf-8')
+        for m in _re.finditer(r'void (sub_[0-9A-F]{8})\(void\) \{(.*?)\n\}\n', text, _re.S):
+            if '_st[' in m.group(2):
+                x87.append(int(m.group(1)[4:], 16))
+    x87.sort()
+    (args.out / 'startup_tables.c').write_text(
+        '#include "startup_tables.h"\n#include "generated/recomp_funcs.h"\n\n'
+        'const RecompImport g_recomp_imports[] = {\n' + '\n'.join(rows) + '\n};\n'
+        f'const unsigned g_recomp_import_count = {len(rows)};\n\n'
+        'const RecompEntry g_recomp_dispatch[] = {\n' + '\n'.join(entries) + '\n};\n'
+        f'const unsigned g_recomp_dispatch_count = {len(entries)};\n\n'
+        'const uint32_t g_recomp_x87_functions[] = {\n'
+        + '\n'.join(f'    0x{a:08X}u,' for a in x87) + '\n};\n'
+        f'const unsigned g_recomp_x87_count = {len(x87)};\n',
+        encoding='utf-8')
+
     meta = {
         'entry': f'0x{entry:08X}',
         'image_base': f'0x{info.image_base:08X}',

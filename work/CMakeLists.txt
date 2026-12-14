@@ -33,6 +33,8 @@ endif()
 add_executable(ds2_aot_host
   host/aot_test.cpp
   aot/aot_runtime.cpp
+  aot/recomp_state.cpp
+  aot/recomp_core.cpp
   ${DS2_AOT_BODY})
 target_include_directories(ds2_aot_host PRIVATE aot)
 if(MSVC)
@@ -40,4 +42,24 @@ if(MSVC)
   target_compile_definitions(ds2_aot_host PRIVATE _CRT_SECURE_NO_WARNINGS)
 else()
   target_compile_options(ds2_aot_host PRIVATE -Wall -Wextra -O2)
+endif()
+
+# Startup-chain harness: 207 lifted functions + host stubs + the real PE image.
+set(DS2_STARTUP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/build/aot/startup)
+if(EXISTS ${DS2_STARTUP_DIR}/startup_tables.c)
+  file(GLOB DS2_STARTUP_SOURCES ${DS2_STARTUP_DIR}/generated/*.c)
+  list(APPEND DS2_STARTUP_SOURCES
+    ${DS2_STARTUP_DIR}/startup_tables.c)
+  add_executable(ds2_startup_host
+    aot/startup_harness.cpp
+    aot/recomp_state.cpp
+    aot/recomp_core.cpp
+    ${DS2_STARTUP_SOURCES})
+  target_include_directories(ds2_startup_host PRIVATE aot ${DS2_STARTUP_DIR})
+  if(MSVC)
+    target_compile_options(ds2_startup_host PRIVATE /W3 /utf-8 /O2)
+    target_compile_definitions(ds2_startup_host PRIVATE _CRT_SECURE_NO_WARNINGS)
+  else()
+    target_compile_options(ds2_startup_host PRIVATE -Wall -Wextra -O2)
+  endif()
 endif()
