@@ -9,3 +9,4 @@
 | 3 | 2026-12-14 | 463de795533d | feat(aot): lift the real PC asset-key hash and run it on ARM64 inside the APK, track function tables |
 | 4 | 2026-12-14 | 74477a047000 | feat(device): prove SAF->JNI->core and the lifted PC code on a real arm64 device, final APK |
 | 5 | 2026-12-14 | 8a366111d2bb | fix(docs): keep the delivered APK hash in sync and document why arbitrary-directory import is not used |
+| 6 | 2026-12-14 | 5cda9dc96264 | feat(android): add import-to-local, Wi-Fi upload import and local external read |

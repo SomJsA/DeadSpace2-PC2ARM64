@@ -5,10 +5,14 @@
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Only for the optional Wi-Fi import page: a local listening socket. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:label="死亡空间2 安卓候选"
         android:allowBackup="false"
         android:extractNativeLibs="true"
+        android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"@DEBUGGABLE@>
 
         <activity
