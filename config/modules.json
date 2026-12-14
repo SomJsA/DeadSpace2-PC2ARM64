@@ -1,0 +1,12 @@
+{
+ "modules": [
+  {
+   "name": "deadspace2",
+   "base": "0x400000",
+   "exe": true,
+   "sha256": "75e7ee56e867463126a2433e0386926a921dba96498fd439db989b8b8edc4721",
+   "path": "deadspace2.exe",
+   "file": "deadspace2.exe"
+  }
+ ]
+}

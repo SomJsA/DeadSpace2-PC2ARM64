@@ -1,0 +1,10 @@
+{
+ "apk": "ds2.apk",
+ "x87_slot_modules": [],
+ "optnone_default": 12000,
+ "same_unit_wraps": [],
+ "wraps": {},
+ "edition": "ds2",
+ "optnone_lines": {},
+ "library": "ds2"
+}
