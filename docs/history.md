@@ -21,3 +21,4 @@
 | 15 | 2026-12-15 | 9d4dd257a18a | build(port): first arm64 libds2.so from the full lift (GLES configuration) |
 | 16 | 2026-12-15 | a7e301d83592 | feat(port): first on-device boot reaches D3D9, trap on an unlifted interior entry |
 | 17 | 2026-12-15 | 04b1eb4e766a | feat(port): game runs on device at 30 fps - window, D3D9, DInput, intro movie |
+| 18 | 2026-12-15 | 4bc5802f5b61 | docs(deliverables): add DS2Game APK hash and round 9 runtime facts to README |
