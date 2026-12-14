@@ -88,7 +88,7 @@ def main():
     rows = document.get('functions', [])
     starts = {row['address'] for row in rows}
 
-    pe = pefile.PE(str(source), fast_load=True)
+    pe = pefile.PE(str(source))
     roots = metadata_roots(pe)
     pe.close()
     print(f'{spec["name"]}: {len(roots)} metadata roots, {len(rows)} catalog entries',
@@ -106,7 +106,7 @@ def main():
     report = emit_functions(directory, imports, decoder, functions,
                             label=spec['file'], header_name='functions.h',
                             chunk_prefix='functions')
-    report.update(status='GENERATED', module=spec['file'], original_sha256=digest,
+    report.update(status='GENERATED', module=spec['file'], original_sha256=digest, image_sha256=digest,
                   metadata_roots=len(roots), rejected_entries=rejected,
                   dispatch_entries=[hex(a) for a in sorted(functions)])
     (directory / 'report.json').write_text(json.dumps(report, indent=1), encoding='utf-8')

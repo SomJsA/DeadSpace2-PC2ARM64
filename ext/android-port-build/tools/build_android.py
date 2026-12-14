@@ -87,6 +87,10 @@ NATIVE = port.NATIVE
 # The game layer (android/game): its C sources are built with the host's; build.json names the lifted bodies it
 # wraps (direct calls reach __wrap_<name>, which calls __real_<name>) and those whose callers may share a unit.
 HOST_DIRS = [port.HOST / "host", ROOT / "android/game"]
+# PORT_NO_NATIVE=1 builds the GLES/MojoShader path without DXVK, vkd3d-shader or
+# OpenAL Soft (audio then goes through the AAudio paths only).
+NO_NATIVE = __import__("os").environ.get("PORT_NO_NATIVE") == "1"
+_NO_NATIVE_HOST = {"d3d9_dxvk.c", "hlsl_vkd3d.c", "openal.c"}
 GAME_BUILD = port.BUILD
 WRAPS = list(GAME_BUILD["wraps"])
 SAME_UNIT_WRAPS = list(GAME_BUILD.get("same_unit_wraps", []))
@@ -96,7 +100,8 @@ def host_c_sources():
     """The host's C sources and the game layer's. The 64-bit host's files (host64*.c) belong to build_android64.py
     and are left out."""
     return sorted(source for folder in HOST_DIRS for source in folder.glob("*.c")
-                  if not (folder == port.HOST / "host" and source.name.startswith("host64")))
+                  if not (folder == port.HOST / "host" and source.name.startswith("host64"))
+                  and not (NO_NATIVE and source.name in _NO_NATIVE_HOST))
 
 # The inputs of the three optimisations of the lifted code that are on by default (see apply_protocol_defaults):
 # a ext/x86-recomp-lifter/tools/call_protocol.py summary and a ext/x86-recomp-lifter/tools/x87_locals.py plan (both made on first use, about 15 minutes, from
@@ -111,8 +116,12 @@ MOJO_SOURCES = ["mojoshader.c", "mojoshader_common.c", "mojoshader_assembler.c",
 
 
 def sha(path):
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 
 
 DISPATCH_ADD = re.compile(r'void_dispatch_add\(\s*([A-Za-z_][A-Za-z0-9_]*|0x[0-9A-Fa-f]+)u?\s*,')
@@ -163,6 +172,8 @@ def validate_native_call_contract(protocol):
 
 
 def native_dependencies(prepare=False):
+    if NO_NATIVE:
+        return {}, {}, set()
     if prepare:
         for tool in ("fetch_sources.py", "build_native_audio.py", "build_dxvk.py", "build_turnip.py", "build_vkd3d.py"):
             subprocess.run([sys.executable, str(NATIVE / "tools" / tool)], cwd=NATIVE, check=True)
@@ -534,11 +545,11 @@ def main():
     host_copies = set()
     for source in host_sources:
         flags = common + app_flags + ["-std=gnu11", "-Wall", "-Wno-unused-function", "-Wno-unused-variable"]
-        if source.name == "openal.c":
+        if not NO_NATIVE and source.name == "openal.c":
             flags.append("-I" + str(NATIVE / "build/src/openal-soft/include"))
-        if source.name == "hlsl_vkd3d.c":
+        if not NO_NATIVE and source.name == "hlsl_vkd3d.c":
             flags.append("-I" + str(NATIVE / "reference/vkd3d/include"))
-        if source.name == "d3d9_dxvk.c":
+        if not NO_NATIVE and source.name == "d3d9_dxvk.c":
             flags += ["-I" + str(NATIVE / "dxvk"), "-I" + str(NATIVE / "build/dxvk")]
         if args.rt_check and source.name.startswith("d3d9_"):
             flags.append("-DVOID_RT_CHECK")
@@ -621,9 +632,10 @@ def main():
                     *["-Wl,--wrap=" + name for name in WRAPS],
                     *(["-shared", "-Wl,-z,defs"] if args.shared else []),
                     "@" + str(response), "-o", str(out), "-lm", "-ldl", "-llog", "-landroid",
-                    str(NATIVE / "build/dxvk/libport_dxvk.a"),
-                    str(NATIVE / "build/vkd3d/libvkd3d_shader.a"), "-Wl,--exclude-libs,libvkd3d_shader.a",
-                    "-L" + str(runtime["libc++_shared.so"].parent), "-lc++_shared",
+                    *([] if NO_NATIVE else [
+                        str(NATIVE / "build/dxvk/libport_dxvk.a"),
+                        str(NATIVE / "build/vkd3d/libvkd3d_shader.a"), "-Wl,--exclude-libs,libvkd3d_shader.a",
+                        "-L" + str(runtime["libc++_shared.so"].parent), "-lc++_shared"]),
                     "-lEGL", "-lGLESv3", "-laaudio", "-lz"], cwd=ROOT, check=True)
     receipt = {"output": str(out), "sha256": sha(out), "compiler": compiler,
                "target": "aarch64-linux-android29", "cflags": common, "generated_cflags": generated_flags,

@@ -18,3 +18,4 @@
 | 12 | 2026-12-15 | 3be0822d42c9 | fix(aot): guest heap bounds and MEMSET32, lift 576 startup functions (M1 round 5) |
 | 13 | 2026-12-15 | 8c67ec407d9d | feat(port): adopt the upstream Win32/D3D9 host stack and start the full lift |
 | 14 | 2026-12-15 | e26ec2756b80 | lift(port): complete the full deadspace2 image lift (80,323 functions) |
+| 15 | 2026-12-15 | 9d4dd257a18a | build(port): first arm64 libds2.so from the full lift (GLES configuration) |
