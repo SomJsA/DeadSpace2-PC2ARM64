@@ -47,7 +47,7 @@
 - `work/android/java/io/github/ds2port/GameActivity.java`：VK 映射 + `nativeKey` 转发（同时声明 `nativeButton/nativePointer` 备用）。
 - `ext/android-win32-d3d9-host/host/network.c`：WSARecvFrom/WSARecv/WSASend/WSASendTo/WSAGetOverlappedResult。
 - `ext/android-win32-d3d9-host/host/d3d9_gl.c`：`VOID_TRACE_ALLTEX2` 转储 stage1–3 纹理。
-- `ext/android-win32-d3d9-host/host/d3d3_shader.c`（即 `d3d9_shader.c`）：`VOID_DUMP_SHADERS` 输出完整 VS/PS GLSL。
+- `ext/android-win32-d3d9-host/host/d3d9_shader.c`：`VOID_DUMP_SHADERS` 输出完整 VS/PS GLSL。
 - 工具：`tools/patch_network_overlapped.py`。
 - 调试环境变量说明见上（env.txt 调试后已从设备删除，`frames/` 已清理）。
 

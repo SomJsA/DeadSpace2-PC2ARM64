@@ -23,3 +23,4 @@
 | 17 | 2026-12-15 | 04b1eb4e766a | feat(port): game runs on device at 30 fps - window, D3D9, DInput, intro movie |
 | 18 | 2026-12-15 | 4bc5802f5b61 | docs(deliverables): add DS2Game APK hash and round 9 runtime facts to README |
 | 19 | 2026-12-15 | 08a17427eb0a | feat(port): virtual keyboard forwarding, overlapped Winsock shims, GL trace tooling |
+| 20 | 2026-12-15 | d53e228beec5 | docs(round10): summary json, README/SHA256SUMS for APK c9c782c4 |
