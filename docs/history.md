@@ -11,3 +11,4 @@
 | 5 | 2026-12-14 | 8a366111d2bb | fix(docs): keep the delivered APK hash in sync and document why arbitrary-directory import is not used |
 | 6 | 2026-12-14 | 5cda9dc96264 | feat(android): add import-to-local, Wi-Fi upload import and local external read |
 | 7 | 2026-12-15 | f3097777366f | test(device): validate the real 9.9 GB data on the OnePlus test device, add first-chapter roadmap |
+| 8 | 2026-12-15 | a9e26ac16c57 | probe(aot): measure the PC startup chain and its host dependencies (M1 groundwork) |

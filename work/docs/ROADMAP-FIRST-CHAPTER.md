@@ -61,6 +61,8 @@ PC 版是 32 位 Windows + D3D9 游戏。要让第一章跑起来，需要同时
 
 ## 立即下一步（按顺序）
 
+> 第 1 轮已完成启动链测量：207 个函数、10,098 条指令、lift 207/207、3 个陷阱；依赖以 KERNEL32(99)/USER32(18) 为主，深度 4 内未出现 Direct3DCreate9。详见 `work/docs/M1-STARTUP-CHAIN.md` 与 `evidence/m1_*.json`。
+
 1. 写“启动链提升”驱动：从 PE 入口闭包收集前 N 个函数，统计 traps 与导入依赖，产物落 `work/build/aot/startup/`。
 2. 实现最小 kernel32 宿主 + 无窗口 harness，把启动链跑到第一个缺失导入并记录。
 3. 引入 Null D3D9 设备，继续推进到引擎初始化。
