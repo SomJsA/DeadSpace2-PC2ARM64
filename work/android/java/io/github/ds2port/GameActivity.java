@@ -14,7 +14,8 @@ import android.view.WindowManager;
 /**
  * Bring-up activity for the statically recompiled Dead Space 2: loads libds2.so (the Win32 host,
  * the lifted game and MojoShader), points the host's game mount at the player's folder and starts
- * the guest on the GLES renderer.
+ * the guest on the GLES renderer. Hardware / adb key events are forwarded to the host's virtual
+ * keyboard as Windows virtual-key codes.
  */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
     private static final String TAG = "DS2Port";
@@ -31,6 +32,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                                    int width, int height, int executionMode);
     private native void nativePause(boolean pause);
     private native int nativeStatus();
+    private native void nativeKey(int vk, boolean down);
+    private native void nativeButton(boolean down);
+    private native boolean nativePointer(float x, float y, boolean relative);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,9 +109,55 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         nativePause(false);
     }
 
+    /** Android key code to Windows virtual-key code. */
+    private static int toVirtualKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: return 0x0D;
+            case KeyEvent.KEYCODE_SPACE: return 0x20;
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE: return 0x1B;
+            case KeyEvent.KEYCODE_TAB: return 0x09;
+            case KeyEvent.KEYCODE_DEL: return 0x08;
+            case KeyEvent.KEYCODE_FORWARD_DEL: return 0x2E;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return 0x25;
+            case KeyEvent.KEYCODE_DPAD_UP: return 0x26;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return 0x27;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return 0x28;
+            case KeyEvent.KEYCODE_SHIFT_LEFT:
+            case KeyEvent.KEYCODE_SHIFT_RIGHT: return 0x10;
+            case KeyEvent.KEYCODE_CTRL_LEFT:
+            case KeyEvent.KEYCODE_CTRL_RIGHT: return 0x11;
+            case KeyEvent.KEYCODE_ALT_LEFT:
+            case KeyEvent.KEYCODE_ALT_RIGHT: return 0x12;
+            case KeyEvent.KEYCODE_COMMA: return 0xBC;
+            case KeyEvent.KEYCODE_PERIOD: return 0xBE;
+            case KeyEvent.KEYCODE_MINUS: return 0xBD;
+            case KeyEvent.KEYCODE_EQUALS: return 0xBB;
+            default:
+                break;
+        }
+        if (keyCode >= KeyEvent.KEYCODE_A && keyCode <= KeyEvent.KEYCODE_Z) {
+            return 0x41 + (keyCode - KeyEvent.KEYCODE_A);
+        }
+        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+            return 0x30 + (keyCode - KeyEvent.KEYCODE_0);
+        }
+        if (keyCode >= KeyEvent.KEYCODE_F1 && keyCode <= KeyEvent.KEYCODE_F12) {
+            return 0x70 + (keyCode - KeyEvent.KEYCODE_F1);
+        }
+        return 0;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        Log.i(TAG, "key " + event.getKeyCode() + " " + event.getAction());
-        return super.dispatchKeyEvent(event);
+        int vk = toVirtualKey(event.getKeyCode());
+        int action = event.getAction();
+        if (vk != 0 && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)) {
+            nativeKey(vk, action == KeyEvent.ACTION_DOWN);
+            Log.i(TAG, "key " + event.getKeyCode() + " -> vk " + vk + " " + action);
+        }
+        return true;
     }
 }

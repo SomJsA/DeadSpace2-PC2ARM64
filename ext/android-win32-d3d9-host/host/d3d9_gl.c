@@ -1596,6 +1596,18 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
                 if (tt->surfaces && tt->surfaces[0]) trace_dump(d, tt->surfaces[0], "stage 0 texture");
             }
         }
+        if (getenv("VOID_TRACE_ALLTEX2")) {
+            static int alltex_traced;
+            for (int s = 1; s < 4 && alltex_traced < 48; ++s) {
+                d3d_texture *tt = (d3d_texture *)d->st.textures[s];
+                if (tt && tt->rtype == D3DRTYPE_TEXTURE && tt->surfaces && tt->surfaces[0]) {
+                    ++alltex_traced;
+                    char why[64];
+                    snprintf(why, sizeof why, "stage %d texture", s);
+                    trace_dump(d, tt->surfaces[0], why);
+                }
+            }
+        }
         if (vs || ps) d3d_shader_trace();
         if (!vs && !ps) {
             /* Fixed function: the declaration, stage 0 and the first vertices. */

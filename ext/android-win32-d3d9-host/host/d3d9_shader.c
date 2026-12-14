@@ -1474,6 +1474,15 @@ void d3d_shader_trace(void)
         void_log("[trace]   program %u injected alpha mode %d", p->gl, p->alpha_mode);
         if (p->vs) void_log("[trace]   vertex GLSL of program %u:\n%s", p->gl, p->vs->source);
         if (p->ps) void_log("[trace]   pixel GLSL of program %u:\n%s", p->gl, p->ps->source);
+        const char *sd = getenv("VOID_DUMP_SHADERS");
+        if (sd && *sd) {
+            char path[1100];
+            FILE *f;
+            if (p->vs) { snprintf(path, sizeof path, "%s/vs_%u.glsl", sd, (unsigned)p->gl);
+                f = fopen(path, "wb"); if (f) { fwrite(p->vs->source, 1, strlen(p->vs->source), f); fclose(f); } }
+            if (p->ps) { snprintf(path, sizeof path, "%s/ps_%u.glsl", sd, (unsigned)p->gl);
+                f = fopen(path, "wb"); if (f) { fwrite(p->ps->source, 1, strlen(p->ps->source), f); fclose(f); } }
+        }
     }
     char line[1024];
     size_t n = 0;
