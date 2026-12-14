@@ -522,6 +522,16 @@ WINAPI_EXPORT(SHL, PathRelativePathToW, 5)
 #define WINMM "winmm.dll"
 WINAPI_EXPORT(WINMM, timeGetTime, 0) { return void_tick_ms(); }
 WINAPI_EXPORT(WINMM, timeBeginPeriod, 1) { return 0; }
+
+/* TIMECAPS: the timer can resolve one millisecond through one second. */
+WINAPI_EXPORT(WINMM, timeGetDevCaps, 2)
+{
+    uint32_t caps = ARG(0), size = ARG(1);
+    if (!caps || size < 8) return 97;  /* MMSYSERR_INVALPARAM */
+    MEM32(caps) = 1;
+    MEM32(caps + 4) = 1000;
+    return 0;
+}
 WINAPI_EXPORT(WINMM, timeEndPeriod, 1) { return 0; }
 
 typedef struct {
