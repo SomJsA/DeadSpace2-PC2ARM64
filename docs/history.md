@@ -15,3 +15,4 @@
 | 9 | 2026-12-15 | 38d9a94c7fbc | exec(aot): run the lifted PC entry point in a host harness (M1 step) |
 | 10 | 2026-12-15 | 6516f656990e | fix(aot): map the PE at its image base and pop stdcall arguments (M1 round 3) |
 | 11 | 2026-12-15 | d6bd5eed59e0 | fix(host): return success from critical-section init, trace CRT entries (M1 round 4) |
+| 12 | 2026-12-15 | 3be0822d42c9 | fix(aot): guest heap bounds and MEMSET32, lift 576 startup functions (M1 round 5) |

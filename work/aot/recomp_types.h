@@ -35,8 +35,10 @@ extern uint32_t g_recomp_backedges;
 
 extern uint32_t eax, ebx, ecx, edx, esi, edi, ebp, esp;
 extern uint32_t g_flag_a, g_flag_b, g_flag_k, g_cf, g_df;
+extern uint64_t g_st_i64[8];
 
 int ds2_aot_init(void);
+int ds2_aot_init_size(uint32_t bytes);
 
 // Guest dispatch/imports. recomp_icall returns after running the target body or
 // the host import stub; unknown targets abort with a diagnostic.
@@ -60,6 +62,15 @@ extern void (*g_recomp_enter_hook)(uint32_t address);
 int recomp_predicate(uint32_t kind, uint32_t a, uint32_t b, uint32_t cf, int cc);
 uint32_t SSE_COMI(float a, float b);
 uint32_t recomp_xchg32(uint32_t address, uint32_t value);
+uint32_t recomp_cas32(uint32_t address, uint32_t expected, uint32_t desired);
+uint32_t recomp_xadd32(uint32_t address, uint32_t value);
+uint64_t void_cmpxchg8b(uint32_t address, uint64_t expected, uint64_t replacement,
+                        uint32_t site);
+int32_t sse_cvt_i32(double value, int truncate);
+uint32_t FPU_CMP(double a, double b);
+uint32_t recomp_eflags_setcf(uint32_t kind, uint32_t a, uint32_t b,
+                             uint32_t cf, uint32_t df);
+uint32_t recomp_parity(uint32_t value, uint32_t bits);
 void void_lift_trap(uint32_t address, const char* instruction);
 void recomp_x87_abort(uint32_t op);
 double recomp_x87_abort_value(uint32_t op);
@@ -79,7 +90,7 @@ double recomp_x87_abort_value(uint32_t op);
 #define SMEM64(a) (*(int64_t*)(MEM_BASE + (uint32_t)(a)))
 #define ADDR(a) ((void*)(MEM_BASE + (uint32_t)(a)))
 #define MEMSET32(dst, value, count) \
-  memset(ADDR(dst), (int)(value), (size_t)(count))
+  memset((void*)(dst), (int)(value), (size_t)(count))
 
 #define LO8(r) ((uint8_t)(r))
 #define LO16(r) ((uint16_t)(r))
@@ -147,7 +158,9 @@ enum {
 #define fp_pop_f32(v) recomp_x87_abort(0x00000008u)
 #define fp_pop_f64(v) recomp_x87_abort(0x00000009u)
 #define fp_pop_i64(v) recomp_x87_abort(0x0000000Au)
+#define fp_xch() recomp_x87_abort(0x0000000Bu)
 #define CPUID() recomp_cpuid()
+#define RECOMP_PF(v, bits) recomp_parity((v), (bits))
 
 static inline RecompXmm xmm_ld(uint32_t address) {
   RecompXmm value;
@@ -174,6 +187,7 @@ static inline uint32_t sse_bits(float value) {
 #define RECOMP_REGS_LOCALS    \
   RecompXmm _xmm[16];         \
   double _st[8];              \
+  uint32_t _fpu_cmp = 0;      \
   uint32_t _seg_gs = 0;       \
   uint32_t _seg_fs = 0;       \
   uint32_t _seg_es = 0;       \

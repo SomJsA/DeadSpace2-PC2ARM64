@@ -235,6 +235,57 @@ extern "C" uint32_t recomp_xchg32(uint32_t address, uint32_t value) {
   return old;
 }
 
+extern "C" uint32_t recomp_cas32(uint32_t address, uint32_t expected,
+                                 uint32_t desired) {
+  uint32_t old = MEM32(address);
+  if (old == expected) MEM32(address) = desired;
+  return old;
+}
+
+extern "C" uint32_t recomp_xadd32(uint32_t address, uint32_t value) {
+  uint32_t old = MEM32(address);
+  MEM32(address) = old + value;
+  return old;
+}
+
+extern "C" uint64_t void_cmpxchg8b(uint32_t address, uint64_t expected,
+                                   uint64_t replacement, uint32_t site) {
+  (void)site;
+  uint64_t old = MEM64(address);
+  if (old == expected) MEM64(address) = replacement;
+  return old;
+}
+
+extern "C" int32_t sse_cvt_i32(double value, int truncate) {
+  (void)truncate;
+  return static_cast<int32_t>(value);
+}
+
+extern "C" uint32_t recomp_eflags_setcf(uint32_t kind, uint32_t a,
+                                        uint32_t b, uint32_t cf,
+                                        uint32_t df) {
+  if ((kind & 0xFFu) == FK_EFLAGS) {
+    return (a & ~1u) | (cf & 1u);
+  }
+  return recomp_eflags(kind, a, b, cf, df);
+}
+
+extern "C" uint32_t recomp_parity(uint32_t value, uint32_t bits) {
+  uint32_t v = value;
+  if (bits < 32) v &= (1u << bits) - 1u;
+  v ^= v >> 16;
+  v ^= v >> 8;
+  v ^= v >> 4;
+  v &= 0xFu;
+  return (0x9669u >> v) & 1u;
+}
+
+extern "C" uint32_t FPU_CMP(double a, double b) {
+  (void)a;
+  (void)b;
+  return 0;
+}
+
 extern "C" void void_lift_trap(uint32_t address, const char* instruction) {
   std::fprintf(stderr, "recomp: lift trap at 0x%08X (%s); stopping\\n", address,
                instruction ? instruction : "");

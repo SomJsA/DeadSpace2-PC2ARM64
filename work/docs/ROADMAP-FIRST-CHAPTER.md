@@ -61,7 +61,7 @@ PC 版是 32 位 Windows + D3D9 游戏。要让第一章跑起来，需要同时
 
 ## 立即下一步（按顺序）
 
-> 第 4 轮越过 R6016（临界区初始化返回成功），现在卡在 SEH/编码指针调用 idiom；执行到 FlsSetValue 并进入 0x0143CC78。详见 `work/docs/M1-ROUND4.md`。\n>\n> 第 3 轮修复了 PE 装载基址与 Win32 stdcall 参数弹出，入口执行到 94 次调用后卡在 CRT 线程数据初始化（R6016）。详见 `work/docs/M1-ROUND3.md`。\n>\n> 第 2 轮已让入口在宿主里执行：64 次 guest 调用、62 次导入，停在 stdcall 参数弹出未建模（`0x0143CB4F` → 0x0）。详见 `work/docs/M1-EXECUTION.md`。\n>\n> 第 1 轮已完成启动链测量：207 个函数、10,098 条指令、lift 207/207、3 个陷阱；依赖以 KERNEL32(99)/USER32(18) 为主，深度 4 内未出现 Direct3DCreate9。详见 `work/docs/M1-STARTUP-CHAIN.md` 与 `evidence/m1_*.json`。
+> 第 5 轮修掉 guest 堆越界与 MEMSET32 双重偏移，lift 扩到 576 函数，执行到 CRT 环境初始化并卡在 R6009。详见 `work/docs/M1-ROUND5.md`。\n>\n> 第 4 轮越过 R6016（临界区初始化返回成功），现在卡在 SEH/编码指针调用 idiom；执行到 FlsSetValue 并进入 0x0143CC78。详见 `work/docs/M1-ROUND4.md`。\n>\n> 第 3 轮修复了 PE 装载基址与 Win32 stdcall 参数弹出，入口执行到 94 次调用后卡在 CRT 线程数据初始化（R6016）。详见 `work/docs/M1-ROUND3.md`。\n>\n> 第 2 轮已让入口在宿主里执行：64 次 guest 调用、62 次导入，停在 stdcall 参数弹出未建模（`0x0143CB4F` → 0x0）。详见 `work/docs/M1-EXECUTION.md`。\n>\n> 第 1 轮已完成启动链测量：207 个函数、10,098 条指令、lift 207/207、3 个陷阱；依赖以 KERNEL32(99)/USER32(18) 为主，深度 4 内未出现 Direct3DCreate9。详见 `work/docs/M1-STARTUP-CHAIN.md` 与 `evidence/m1_*.json`。
 
 1. 写“启动链提升”驱动：从 PE 入口闭包收集前 N 个函数，统计 traps 与导入依赖，产物落 `work/build/aot/startup/`。
 2. 实现最小 kernel32 宿主 + 无窗口 harness，把启动链跑到第一个缺失导入并记录。

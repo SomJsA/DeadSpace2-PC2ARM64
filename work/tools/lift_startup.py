@@ -36,7 +36,15 @@ def main():
     decoder = lift_game.BoundedDisassembler(raw, info.image_base, info.sections)
     entry = info.image_base + info.entry_point_rva
 
-    queue = deque([(entry, 0)])
+    seeds = [(entry, 0)]
+    extra_file = args.out / 'extra_targets.txt'
+    if extra_file.exists():
+        for line in extra_file.read_text(encoding='utf-8').splitlines():
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            seeds.append((int(line, 16), 0))
+    queue = deque(seeds)
     functions = {}
     while queue and len(functions) < args.max_functions:
         address, depth = queue.popleft()
@@ -102,7 +110,7 @@ def main():
     for chunk in sorted(generated.glob('*.c')):
         text = chunk.read_text(encoding='utf-8')
         for m in _re.finditer(r'void (sub_[0-9A-F]{8})\(void\) \{(.*?)\n\}\n', text, _re.S):
-            if '_st[' in m.group(2):
+            if any(x in m.group(2) for x in ('_st[', 'g_st_i64', '_fpu_cmp', 'fp_xch')):
                 x87.append(int(m.group(1)[4:], 16))
     x87.sort()
     (args.out / 'startup_tables.c').write_text(

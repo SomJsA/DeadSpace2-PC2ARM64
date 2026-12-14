@@ -8,7 +8,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include <windows.h>
@@ -19,6 +21,10 @@
 namespace {
 
 FILE* g_log = nullptr;
+bool g_discovery = false;
+bool g_full_trace = false;
+long g_unknown = 0;
+FILE* g_missing = nullptr;
 long g_guest_calls = 0;
 long g_import_calls = 0;
 std::string g_last_import = "none";
@@ -29,6 +35,7 @@ const uint32_t kStubStride = 16u;
 const uint32_t kHeapBase = 0x08000000u;
 const uint32_t kHeapTop = 0x0E000000u;
 uint32_t g_heap_next = kHeapBase;
+std::unordered_map<uint32_t, uint32_t> g_alloc_size;
 uint32_t g_stack_top = 0x00200000u;
 
 uint32_t g_last_error = 0;
@@ -74,6 +81,7 @@ uint32_t alloc_guest(uint32_t bytes) {
   }
   uint32_t result = g_heap_next;
   g_heap_next += aligned;
+  g_alloc_size[result] = aligned;
   return result;
 }
 
@@ -87,6 +95,11 @@ const char* cstr(uint32_t guest) {
 uint32_t host_import(const RecompImport& imp) {
   ++g_import_calls;
   g_last_import = imp.name;
+  if (g_trace && g_import_calls <= 400) {
+    std::fprintf(g_log, "enter import %s a0=0x%08X a1=0x%08X\n",
+                 imp.name, MEM32(esp + 4), MEM32(esp + 8));
+    std::fflush(g_log);
+  }
   const std::string name = imp.name;
   const char* dll = imp.dll;
   (void)dll;
@@ -100,8 +113,10 @@ uint32_t host_import(const RecompImport& imp) {
   auto ret = [&](uint32_t value) -> uint32_t {
     if (g_trace && g_import_calls <= 400) {
       std::fprintf(g_log,
-                   "import %-28s(0x%08X,0x%08X,0x%08X) = 0x%08X [from 0x%08X]\n",
-                   name.c_str(), a0, a1, a2, value, g_current_function);
+                   "import %-28s(0x%08X,0x%08X,0x%08X) = 0x%08X [from 0x%08X "
+                   "ebp=0x%08X ebp8=0x%08X]\n",
+                   name.c_str(), a0, a1, a2, value, g_current_function, ebp,
+                   MEM32(ebp + 8));
       std::fflush(g_log);
     }
     return value;
@@ -143,7 +158,12 @@ uint32_t host_import(const RecompImport& imp) {
   }
   if (name == "GetCommandLineA" || name == "GetCommandLineW") {
     const uint32_t text = alloc_guest(64);
-    std::strcpy(reinterpret_cast<char*>(g_recomp_mem + text), "deadspace2.exe");
+    if (name.back() == 'W') {
+      const wchar_t* wide = L"deadspace2.exe";
+      std::memcpy(g_recomp_mem + text, wide, (std::wcslen(wide) + 1) * 2);
+    } else {
+      std::strcpy(reinterpret_cast<char*>(g_recomp_mem + text), "deadspace2.exe");
+    }
     return ret(text);
   }
   if (name == "GetCurrentProcess" || name == "GetCurrentThread") {
@@ -183,11 +203,36 @@ uint32_t host_import(const RecompImport& imp) {
   if (name == "Sleep" || name == "timeBeginPeriod" || name == "timeEndPeriod") {
     return ret(0);
   }
+  if (name == "GetProcessHeap") return ret(kHeapBase);
   if (name == "HeapCreate") return ret(kHeapBase);
   if (name == "HeapDestroy") return ret(1);
-  if (name == "HeapAlloc") return ret(alloc_guest(a2 == 0 ? 64 : a2));
-  if (name == "HeapFree") return ret(1);
-  if (name == "HeapReAlloc") return ret(alloc_guest(a3 == 0 ? 64 : a3));
+  if (name == "HeapAlloc") {
+    const uint32_t size = a2 == 0 ? 64 : a2;
+    return ret(alloc_guest(size));
+  }
+  if (name == "HeapFree") {
+    g_alloc_size.erase(a2);
+    return ret(1);
+  }
+  if (name == "HeapReAlloc") {
+    const uint32_t size = a3 == 0 ? 64 : a3;
+    const uint32_t copy = g_alloc_size.count(a2) ? g_alloc_size[a2] : 0;
+    const uint32_t fresh = alloc_guest(size);
+    if (copy > 0) {
+      std::memcpy(g_recomp_mem + fresh, g_recomp_mem + a2,
+                  copy < size ? copy : size);
+    }
+    g_alloc_size.erase(a2);
+    return ret(fresh);
+  }
+  if (name == "HeapSize") {
+    return ret(g_alloc_size.count(a1) ? g_alloc_size[a1] : 0xFFFFFFFFu);
+  }
+  if (name == "LocalAlloc") return ret(alloc_guest(a1 == 0 ? 64 : a1));
+  if (name == "LocalFree") {
+    g_alloc_size.erase(a0);
+    return ret(0);
+  }
   if (name == "VirtualAlloc") {
     if (a0 == 0) return ret(alloc_guest(a1 == 0 ? 4096 : a1));
     return ret(a0);
@@ -220,9 +265,16 @@ uint32_t host_import(const RecompImport& imp) {
   if (name == "GetFileType") return ret(0);
   if (name == "SetHandleCount") return ret(a0);
   if (name == "GetEnvironmentStringsA" || name == "GetEnvironmentStringsW") {
-    const uint32_t block = alloc_guest(8);
-    MEM32(block) = 0;
-    MEM32(block + 4) = 0;
+    const uint32_t block = alloc_guest(64);
+    if (name.back() == 'W') {
+      const wchar_t* wide = L"PATH=C:\\";
+      std::memcpy(g_recomp_mem + block, wide, (std::wcslen(wide) + 1) * 2);
+      MEM16(block + (std::wcslen(wide) + 1) * 2) = 0;
+    } else {
+      const char* narrow = "PATH=C:\\";
+      std::strcpy(reinterpret_cast<char*>(g_recomp_mem + block), narrow);
+      MEM8(block + std::strlen(narrow) + 1) = 0;
+    }
     return ret(block);
   }
   if (name == "FreeEnvironmentStringsA" || name == "FreeEnvironmentStringsW") {
@@ -332,6 +384,25 @@ void resolver(uint32_t target) {
       return;
     }
   }
+  if (g_discovery) {
+    ++g_unknown;
+    if (g_missing != nullptr) {
+      std::fprintf(g_missing, "0x%08X\n", target);
+      std::fflush(g_missing);
+    }
+    if (g_unknown <= 200) {
+      std::fprintf(g_log, "missing 0x%08X from 0x%08X (discovery no-op)\n",
+                   target, g_current_function);
+      std::fflush(g_log);
+    }
+    if (g_unknown >= 5000) {
+      std::fprintf(stderr, "harness: discovery limit reached\n");
+      std::abort();
+    }
+    esp += 4;  // pop the sentinel return address
+    eax = 0;
+    return;
+  }
   std::fprintf(stderr,
                "harness: target 0x%08X is not lifted (called from 0x%08X); "
                "stopping\n",
@@ -396,6 +467,8 @@ LONG log_crash(EXCEPTION_POINTERS* info) {
                info->ExceptionRecord->ExceptionAddress, g_current_function,
                g_last_import.c_str(), g_guest_calls,
                (unsigned long long)av[0], (unsigned long long)av[1]);
+  std::fprintf(stderr, "guest base=%p module=%p\n", (void*)g_recomp_mem,
+               (void*)GetModuleHandleW(nullptr));
   std::fflush(stderr);
   if (g_log) {
     std::fprintf(g_log,
@@ -415,10 +488,12 @@ LONG log_crash(EXCEPTION_POINTERS* info) {
 int main(int argc, char** argv) {
   const char* exe = argc > 1 ? argv[1] : "inputs/game/deadspace2.exe";
   const char* log_path = argc > 2 ? argv[2] : "work/build/aot/startup_trace.log";
+  g_discovery = argc > 3 && std::strcmp(argv[3], "discover") == 0;
+  g_full_trace = argc > 4 && std::strcmp(argv[4], "full") == 0;
   g_log = std::fopen(log_path, "wb");
   if (!g_log) g_log = stdout;
 
-  if (ds2_aot_init() != 0) {
+  if (ds2_aot_init_size(0x10000000u) != 0) {  // 256 MiB: image + heap + stubs
     std::fprintf(stderr, "harness: guest memory allocation failed\n");
     return 1;
   }
@@ -436,14 +511,27 @@ int main(int argc, char** argv) {
     static const uint32_t watch[] = {0x01440790u, 0x0144186Eu, 0x0143CC3Bu,
                                      0x0143CC78u, 0x0143CB4Fu, 0x0143CAD4u,
                                      0x0142FF1Bu, 0x0143CF9Bu};
+    if (g_full_trace) {
+      std::fprintf(g_log, "entry 0x%08X esp=0x%08X\n", address, esp);
+      std::fflush(g_log);
+      return;
+    }
     for (uint32_t w : watch) {
       if (w == address) {
-        std::fprintf(g_log, "enter 0x%08X esp=0x%08X\n", address, esp);
+        std::fprintf(g_log,
+                     "enter 0x%08X esp=0x%08X [esp]=0x%08X [esp+4]=0x%08X "
+                     "[esp+8]=0x%08X\n",
+                     address, esp, MEM32(esp), MEM32(esp + 4), MEM32(esp + 8));
         std::fflush(g_log);
         break;
       }
     }
   };
+  std::fprintf(g_log, "guest base=%p\n", (void*)g_recomp_mem);
+  std::fflush(g_log);
+  if (g_discovery) {
+    g_missing = std::fopen("work/build/aot/startup/missing_targets.txt", "wb");
+  }
   ds2_recomp_set_resolver(resolver);
 
   // cdecl entry: push a sentinel return address, then call the PE entry.
