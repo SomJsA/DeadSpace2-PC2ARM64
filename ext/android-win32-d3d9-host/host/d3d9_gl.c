@@ -1370,6 +1370,14 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
     (void)prim_count; (void)min_index;
     ++draw_calls;
     d3d_shader *vs = (d3d_shader *)d->st.vs, *ps = (d3d_shader *)d->st.ps;
+    {
+        const char *sk = getenv("VOID_SKIP_PS");
+        if (sk && *sk && ps && shader_tag(ps) == (uint32_t)strtoul(sk, NULL, 16)) return 1;
+        if (getenv("VOID_SKIP_DARK_68") && ps && vs && shader_tag(ps) == 0x1D385A1Bu && shader_tag(vs) == 0x4B7740B1u) {
+            const float *tint = d->st.vs_f[6];
+            if (tint[0] + tint[1] + tint[2] < 1.5f && tint[3] >= 0.85f) return 1;
+        }
+    }
     /* POSITIONT vertices are already transformed: D3D9 runs no vertex shader
      * for them (Wine: use_vs() is false for a position_transformed
      * declaration), only the fixed-function pass-through. */

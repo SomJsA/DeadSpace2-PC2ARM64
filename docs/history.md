@@ -29,3 +29,4 @@
 | 23 | 2026-12-15 | 9984749c7251 | debug(text): trace PS 1D385A1B atlas draws, dump 8 MojoShader-failing vertex shaders (corrupt CTAB) |
 | 24 | 2026-12-15 | dc2061963db4 | fix(shader): translate 8 corrupt-CTAB vertex shaders via CTAB strip + synthetic table, trace shows glyphs are drawn then dimmed |
 | 25 | 2026-12-15 | 6f746b6601c1 | docs(round14): fix finalize script, update SHA256SUMS and README for APK 64ce8248 |
+| 26 | 2026-12-15 | e11a306cd36e | debug(render): skip-dim experiments show menu labels are never drawn (UI skin only), add VOID_SKIP_PS / VOID_SKIP_DARK_68 |
