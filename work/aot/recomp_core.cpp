@@ -11,6 +11,7 @@ uint32_t g_flag_k = FK_NONE;
 uint32_t g_cf = 0;
 uint32_t g_df = 0;
 uint32_t g_current_function = 0;
+void (*g_recomp_enter_hook)(uint32_t address) = nullptr;
 
 static void (*g_resolver)(uint32_t) = nullptr;
 
@@ -20,6 +21,7 @@ extern "C" void ds2_recomp_set_resolver(void (*resolver)(uint32_t)) {
 
 extern "C" void ds2_recomp_set_current(uint32_t address) {
   g_current_function = address;
+  if (g_recomp_enter_hook != nullptr) g_recomp_enter_hook(address);
 }
 
 static void unknown_target(uint32_t target, const char* kind) {

@@ -200,6 +200,10 @@ uint32_t host_import(const RecompImport& imp) {
   }
   if (name == "TlsGetValue") return ret(a0 < 64 ? g_tls[a0] : 0);
   if (name == "TlsFree") return ret(1);
+  if (name == "InitializeCriticalSectionAndSpinCount" ||
+      name == "InitializeCriticalSectionEx") {
+    return ret(1);
+  }
   if (name == "InitializeCriticalSection" || name == "DeleteCriticalSection" ||
       name == "EnterCriticalSection" || name == "LeaveCriticalSection") {
     return ret(0);
@@ -384,12 +388,14 @@ bool load_image(const char* path) {
 }
 
 LONG log_crash(EXCEPTION_POINTERS* info) {
+  const ULONG_PTR* av = info->ExceptionRecord->ExceptionInformation;
   std::fprintf(stderr,
                "harness: CRASH code=0x%08X at=0x%p current_fn=0x%08X "
-               "last_import=%s guest_calls=%ld\n",
+               "last_import=%s guest_calls=%ld access=%llu addr=0x%08llX\n",
                info->ExceptionRecord->ExceptionCode,
                info->ExceptionRecord->ExceptionAddress, g_current_function,
-               g_last_import.c_str(), g_guest_calls);
+               g_last_import.c_str(), g_guest_calls,
+               (unsigned long long)av[0], (unsigned long long)av[1]);
   std::fflush(stderr);
   if (g_log) {
     std::fprintf(g_log,
@@ -426,6 +432,18 @@ int main(int argc, char** argv) {
     const uint32_t stub = kStubBase + i * kStubStride;
     MEM32(g_recomp_imports[i].iat) = stub;
   }
+  g_recomp_enter_hook = [](uint32_t address) {
+    static const uint32_t watch[] = {0x01440790u, 0x0144186Eu, 0x0143CC3Bu,
+                                     0x0143CC78u, 0x0143CB4Fu, 0x0143CAD4u,
+                                     0x0142FF1Bu, 0x0143CF9Bu};
+    for (uint32_t w : watch) {
+      if (w == address) {
+        std::fprintf(g_log, "enter 0x%08X esp=0x%08X\n", address, esp);
+        std::fflush(g_log);
+        break;
+      }
+    }
+  };
   ds2_recomp_set_resolver(resolver);
 
   // cdecl entry: push a sentinel return address, then call the PE entry.

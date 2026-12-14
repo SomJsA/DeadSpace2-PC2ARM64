@@ -56,6 +56,7 @@ void recomp_cpuid(void);
 void ds2_recomp_set_current(uint32_t address);
 void ds2_recomp_set_resolver(void (*resolver)(uint32_t));
 extern uint32_t g_current_function;
+extern void (*g_recomp_enter_hook)(uint32_t address);
 int recomp_predicate(uint32_t kind, uint32_t a, uint32_t b, uint32_t cf, int cc);
 uint32_t SSE_COMI(float a, float b);
 uint32_t recomp_xchg32(uint32_t address, uint32_t value);
