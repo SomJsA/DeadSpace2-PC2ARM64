@@ -13,6 +13,7 @@ uint32_t void_vm_available(void);
 #include <sys/auxv.h>
 #include <unistd.h>
 #include <wctype.h>
+#include <wchar.h>
 
 #define K32 "kernel32.dll"
 
@@ -1342,4 +1343,86 @@ WINAPI_EXPORT(K32, RtlUnwind, 4)
     MEM32(g_fs_base) = target ? target : 0xFFFFFFFFu;
     g_eax = ARG(3);
     return ARG(3);
+}
+
+
+/* ----------------------------------------------------------------- volume */
+/* The guest sees one drive; volume queries report it. */
+WINAPI_EXPORT(K32, GetVolumePathNameW, 3)
+{
+    (void)ARG(0);
+    uint32_t buffer = ARG(1), length = ARG(2);
+    if (!buffer || length < 4) return 0;
+    MEM16(buffer + 0) = 'C';
+    MEM16(buffer + 2) = ':';
+    MEM16(buffer + 4) = '\\';
+    MEM16(buffer + 6) = 0;
+    return 1;
+}
+
+
+/* --------------------------------------------------------------- version */
+/* No file carries a version resource the port exposes: the guest sees size 0 and skips. */
+WINAPI_EXPORT("version.dll", GetFileVersionInfoSizeA, 2)
+{
+    (void)ARG(0);
+    if (ARG(1)) MEM32(ARG(1)) = 0;
+    return 0;
+}
+WINAPI_EXPORT("version.dll", GetFileVersionInfoSizeW, 2)
+{
+    (void)ARG(0);
+    if (ARG(1)) MEM32(ARG(1)) = 0;
+    return 0;
+}
+WINAPI_EXPORT("version.dll", GetFileVersionInfoA, 4)
+{
+    (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3);
+    return 0;
+}
+WINAPI_EXPORT("version.dll", GetFileVersionInfoW, 4)
+{
+    (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3);
+    return 0;
+}
+WINAPI_EXPORT("version.dll", VerQueryValueA, 4)
+{
+    (void)ARG(0); (void)ARG(1); (void)ARG(2);
+    if (ARG(3)) MEM32(ARG(3)) = 0;
+    return 0;
+}
+WINAPI_EXPORT("version.dll", VerQueryValueW, 4)
+{
+    (void)ARG(0); (void)ARG(1); (void)ARG(2);
+    if (ARG(3)) MEM32(ARG(3)) = 0;
+    return 0;
+}
+
+
+/* --------------------------------------------------------------- folders */
+/* SHGetFolderPathAndSubDirW: the guest's profile folders are the host's data mounts
+ * (files.c maps C:\Users\Player\Documents, AppData and Public\Documents). */
+static void copy_wide(uint32_t to, const unsigned short *from)
+{
+    for (unsigned i = 0; from[i]; ++i) MEM16(to + 2u * i) = from[i];
+    MEM16(to + 2u * (unsigned)wcslen((const wchar_t *)from)) = 0;
+}
+
+WINAPI_EXPORT("shell32.dll", SHGetFolderPathAndSubDirW, 6)
+{
+    uint32_t csidl = ARG(1), sub = ARG(4), path = ARG(5);
+    if (!path) return 0x80004005u;
+    const unsigned short *folder;
+    switch (csidl & 0xFFu) {
+    case 0x1au: folder = (const unsigned short *)L"C:\\Users\\Player\\AppData\\Roaming"; break;
+    case 0x1cu: folder = (const unsigned short *)L"C:\\Users\\Player\\AppData\\Local"; break;
+    default:    folder = (const unsigned short *)L"C:\\Users\\Player\\Documents"; break;
+    }
+    copy_wide(path, folder);
+    if (sub) {
+        unsigned used = (unsigned)wcslen((const wchar_t *)folder);
+        MEM16(path + 2u * used) = '\\';
+        copy_wide(path + 2u * (used + 1u), (const unsigned short *)GPTR(sub));
+    }
+    return 0;
 }

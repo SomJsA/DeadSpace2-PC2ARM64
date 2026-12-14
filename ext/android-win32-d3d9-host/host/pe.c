@@ -325,7 +325,10 @@ static int image_string(const void_module *m, uint32_t va)
 static int bind_table(void_module *m, uint32_t dll_va, uint32_t names, uint32_t slots,
                       int names_are_rva, int delayed)
 {
-    if (!image_string(m, dll_va) || !MEM8(dll_va) || !names || !slots) return 0;
+    if (!image_string(m, dll_va) || !MEM8(dll_va) || !names || !slots) {
+        void_log("[host] %s: bad import table dll=%08X names=%08X slots=%08X", m->name, dll_va, names, slots);
+        return 0;
+    }
     const char *dll = (const char *)GPTR(dll_va);
     void_module *target = find_by_name(dll);
     if (!delayed && target && target->kind != MOD_PSEUDO) {
@@ -338,13 +341,19 @@ static int bind_table(void_module *m, uint32_t dll_va, uint32_t names, uint32_t 
     }
     for (uint32_t i = 0; i < m->size / 4; ++i) {
         if (i > (UINT32_MAX - names) / 4 || i > (UINT32_MAX - slots) / 4 ||
-            !image_range(m, names + 4 * i, 4) || !image_range(m, slots + 4 * i, 4)) return 0;
+            !image_range(m, names + 4 * i, 4) || !image_range(m, slots + 4 * i, 4)) {
+            void_log("[host] %s: import slot %u out of range (names=%08X slots=%08X)", m->name, i, names, slots);
+            return 0;
+        }
         uint32_t entry = MEM32(names + 4 * i);
         if (!entry) return 1;
         uint32_t name = 0;
         if (!(entry & 0x80000000u)) {
             uint64_t full = (names_are_rva ? (uint64_t)m->base : 0) + entry + 2u;
-            if (full > UINT32_MAX || !image_string(m, (uint32_t)full) || !MEM8((uint32_t)full)) return 0;
+            if (full > UINT32_MAX || !image_string(m, (uint32_t)full) || !MEM8((uint32_t)full)) {
+                void_log("[host] %s: import name %u out of range (rva=%08X)", m->name, i, entry);
+                return 0;
+            }
             name = (uint32_t)full;
         }
         uint32_t value;
@@ -374,11 +383,21 @@ static int bind_imports(void_module *m)
             uint32_t d = m->base + rva + offset;
             if (!MEM32(d + 12)) { terminated = 1; break; }
             uint32_t names_rva = MEM32(d) ? MEM32(d) : MEM32(d + 16);
-            if (MEM32(d + 12) >= m->size || names_rva >= m->size || MEM32(d + 16) >= m->size ||
-                !bind_table(m, m->base + MEM32(d + 12), m->base + names_rva,
-                            m->base + MEM32(d + 16), 1, 0)) return 0;
+            if (MEM32(d + 12) >= m->size || names_rva >= m->size || MEM32(d + 16) >= m->size) {
+                void_log("[host] %s: import descriptor %u out of range (name=%08X first=%08X)",
+                         m->name, offset / 20, MEM32(d + 12), MEM32(d + 16));
+                return 0;
+            }
+            if (!bind_table(m, m->base + MEM32(d + 12), m->base + names_rva,
+                            m->base + MEM32(d + 16), 1, 0)) {
+                void_log("[host] %s: bind failed for %s", m->name,
+                         (const char *)GPTR(m->base + MEM32(d + 12)));
+                return 0;
+            }
         }
-        if (!terminated) return 0;
+        /* The directory size may exclude the terminating null descriptor (Dead Space 2's
+         * IMAGE_IMPORT_DESCRIPTOR array is exactly 17 * 20 bytes); accept that layout. */
+        if (!terminated) void_log("[host] %s: import directory has no null terminator", m->name);
     }
     rva = dir_rva(m->base, 13);
     size = dir_size(m->base, 13);

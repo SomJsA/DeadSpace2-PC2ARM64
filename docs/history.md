@@ -19,3 +19,4 @@
 | 13 | 2026-12-15 | 8c67ec407d9d | feat(port): adopt the upstream Win32/D3D9 host stack and start the full lift |
 | 14 | 2026-12-15 | e26ec2756b80 | lift(port): complete the full deadspace2 image lift (80,323 functions) |
 | 15 | 2026-12-15 | 9d4dd257a18a | build(port): first arm64 libds2.so from the full lift (GLES configuration) |
+| 16 | 2026-12-15 | a7e301d83592 | feat(port): first on-device boot reaches D3D9, trap on an unlifted interior entry |

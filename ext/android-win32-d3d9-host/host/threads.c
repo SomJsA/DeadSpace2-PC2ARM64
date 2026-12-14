@@ -811,6 +811,12 @@ WINAPI_EXPORT(K32, GetCurrentThread, 0) { return 0xFFFFFFFEu; }
 WINAPI_EXPORT(K32, GetCurrentProcess, 0) { return 0xFFFFFFFFu; }
 WINAPI_EXPORT(K32, GetCurrentProcessId, 0) { return 0x100u; }
 
+/* The port is one normal-priority process; guest priority changes are accepted and ignored. */
+WINAPI_EXPORT(K32, GetPriorityClass, 1) { (void)ARG(0); return 0x20u; }
+WINAPI_EXPORT(K32, SetPriorityClass, 2) { (void)ARG(0); (void)ARG(1); return 1; }
+/* APCs are never delivered: the guest thread functions are lifted, not native. */
+WINAPI_EXPORT(K32, QueueUserAPC, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 1; }
+
 WINAPI_EXPORT(K32, TlsAlloc, 0)
 {
     pthread_mutex_lock(&tls_lock);

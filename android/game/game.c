@@ -6,8 +6,10 @@
 const char *const port_game_pseudo_dlls[] = { "" };
 const size_t port_game_pseudo_dll_count = 0;
 
-const port_dll_alias port_game_dll_aliases[] = { {"", ""} };
-const size_t port_game_dll_alias_count = 0;
+/* D3DX9 43 (the game's) is answered by the host's D3DX9 25 exports: the two imported
+ * entry points (D3DXGetShaderConstantTable, D3DXLoadSurfaceFromSurface) exist there. */
+const port_dll_alias port_game_dll_aliases[] = { {"d3dx9_43.dll", "d3dx9_25.dll"} };
+const size_t port_game_dll_alias_count = 1;
 
 const port_reg_value port_game_registry[] = { {"", "", 0, 0, ""} };
 const size_t port_game_registry_count = 0;
