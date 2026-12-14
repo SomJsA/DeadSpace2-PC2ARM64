@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("ds2port", MODE_PRIVATE);
+        adoptIntentTree();
         setContentView(buildUi());
         showSavedSelection();
         worker.execute(new Runnable() {
@@ -238,8 +239,25 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------- tree access
 
-    private void pickDirectory() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+    // A tree URI delivered by an explicit intent (used by the automated device
+    // test). Normal users always go through the system picker.
+    private void adoptIntentTree() {
+        Intent intent = getIntent();
+        Uri data = intent == null ? null : intent.getData();
+        if (data == null) return;
+        String value = data.toString();
+        if (!value.contains("/tree/")) return;
+        try {
+            int flags = intent.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+            getContentResolver().takePersistableUriPermission(data, flags);
+        } catch (Exception e) {
+            Log.w(TAG, "tree grant is transient or not persistable", e);
+        }
+        prefs.edit().putString(KEY_TREE, value).apply();
+        Log.i(TAG, "adopted tree from intent: " + value);
+    }
+
+    private void pickDirectory() {        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
@@ -488,7 +506,7 @@ public class MainActivity extends Activity {
         postResult(shown.toString());
         post(summarize(text, opened, files.size(), missing.size(), vp6.size())
                         + " AOT " + aot.passed + "/" + aot.total + " 名→键一致，"
-                        + aot.resolved + " 项在真实数据包中定位到条目。",
+                        + aot.resolved + " 项在你选择的数据包中定位到条目。",
                 Color.rgb(150, 210, 170));
         Log.i(TAG, "aot checks: " + aot.text.replace('\n', ' '));
         Log.i(TAG, "report path: " + reportPath);

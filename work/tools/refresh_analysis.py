@@ -37,6 +37,9 @@ DERIVED = {
     'work/build/aot/keyhash_lift.json': 'lifted/keyhash_007423C0.json',
 }
 
+# Produced by build_catalog_summary.py; included in the manifest when present.
+CATALOG = ['catalog/functions.json.gz', 'catalog/summary.json']
+
 
 def sha256(path):
     digest = hashlib.sha256()
@@ -86,6 +89,16 @@ def manifest():
             'sha256': sha256(path),
             'bytes': path.stat().st_size,
             'rows': rows(path),
+        })
+    for target_rel in CATALOG:
+        path = ANALYSIS / target_rel
+        if not path.is_file():
+            continue
+        entries.append({
+            'path': f'analysis/{target_rel}',
+            'sha256': sha256(path),
+            'bytes': path.stat().st_size,
+            'rows': None,
         })
     return {
         'purpose': 'Function/symbol tables tracked with the project for reversibility.',
