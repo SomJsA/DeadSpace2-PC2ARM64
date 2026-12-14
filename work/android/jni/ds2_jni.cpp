@@ -4,11 +4,18 @@
 #include <android/log.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <mutex>
 #include <string>
 #include <vector>
 
 #include "ds2_core.h"
 #include "ds2_validate.h"
+
+// AOT part: the checked lift of the PC build's asset-name hash (0x007423C0).
+extern "C" uint32_t ds2_aot_keyhash(const char* text);
+extern "C" uint32_t ds2_aot_lifted_entries(void);
+extern "C" uint32_t ds2_aot_lifted_backedges(void);
 
 #define LOG_TAG "DS2PortNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -21,6 +28,16 @@ std::string to_string(JNIEnv* env, jstring value) {
   std::string out = utf == nullptr ? std::string() : std::string(utf);
   if (utf != nullptr) env->ReleaseStringUTFChars(value, utf);
   return out;
+}
+
+std::mutex g_state_mutex;
+ds2::ValidationReport g_last_report;
+bool g_have_report = false;
+
+std::string hex32(uint32_t value) {
+  char buffer[16];
+  std::snprintf(buffer, sizeof(buffer), "0x%08x", value);
+  return buffer;
 }
 
 }  // namespace
@@ -67,6 +84,11 @@ Java_io_github_ds2port_MainActivity_nativeValidate(
   }
 
   ds2::finish_report(&report);
+  {
+    std::lock_guard<std::mutex> lock(g_state_mutex);
+    g_last_report = report;
+    g_have_report = true;
+  }
   const std::string json = to_string(env, json_path);
   bool wrote = false;
   if (!json.empty()) wrote = ds2::write_validation_json(report, json.c_str());
@@ -80,4 +102,61 @@ Java_io_github_ds2port_MainActivity_nativeValidate(
        static_cast<unsigned long long>(report.total_entries),
        wrote ? "written" : "not written");
   return env->NewStringUTF(text.c_str());
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_ds2port_MainActivity_nativeAotHash(JNIEnv* env, jclass /*clazz*/,
+                                                  jstring text) {
+  const std::string value = to_string(env, text);
+  std::lock_guard<std::mutex> lock(g_state_mutex);
+  const uint32_t key = ds2_aot_keyhash(value.c_str());
+  LOGI("aot hash %s -> 0x%08x", value.c_str(), key);
+  return static_cast<jint>(key);
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_io_github_ds2port_MainActivity_nativeAotInfo(JNIEnv* env, jclass /*clazz*/) {
+  char buffer[192];
+  std::snprintf(buffer, sizeof(buffer),
+                "function=0x007423C0|instructions=21|bytes=48|calls=0|traps=0|"
+                "guest_entries=%u|guest_backedges=%u",
+                ds2_aot_lifted_entries(), ds2_aot_lifted_backedges());
+  return env->NewStringUTF(buffer);
+}
+
+// Uses the original hash to turn an asset name into the BIGH key, then resolves
+// that key in the packs that the last validation read.
+extern "C" JNIEXPORT jstring JNICALL
+Java_io_github_ds2port_MainActivity_nativeAotResolve(JNIEnv* env,
+                                                     jclass /*clazz*/,
+                                                     jstring text) {
+  const std::string name = to_string(env, text);
+  std::lock_guard<std::mutex> lock(g_state_mutex);
+  const uint32_t key = ds2_aot_keyhash(name.c_str());
+  std::string out = name + "|" + hex32(key) + "|";
+  if (!g_have_report) {
+    out += "-1|no_validation";
+    return env->NewStringUTF(out.c_str());
+  }
+  std::string hits;
+  int count = 0;
+  for (const ds2::PackValidation& pack : g_last_report.packs) {
+    if (pack.status != ds2::Status::Ok) continue;
+    for (const ds2::Entry& entry : pack.info.entries) {
+      if (entry.key != key) continue;
+      ++count;
+      if (count <= 4) {
+        if (!hits.empty()) hits += ",";
+        char buffer[96];
+        std::snprintf(buffer, sizeof(buffer), "%s#%u@%llu+%u",
+                      pack.name.c_str(), entry.index,
+                      static_cast<unsigned long long>(entry.offset),
+                      entry.size);
+        hits += buffer;
+      }
+    }
+  }
+  out += std::to_string(count) + "|" + (hits.empty() ? "-" : hits);
+  LOGI("aot resolve %s -> %s", name.c_str(), out.c_str());
+  return env->NewStringUTF(out.c_str());
 }

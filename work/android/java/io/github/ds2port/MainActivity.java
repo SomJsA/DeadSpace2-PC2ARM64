@@ -24,7 +24,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -85,12 +87,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static final class AotResult {
+        String text = "";
+        int total = 0;
+        int passed = 0;
+        int resolved = 0;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("ds2port", MODE_PRIVATE);
         setContentView(buildUi());
         showSavedSelection();
+        worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                AotResult aot = runAotChecks();
+                Log.i(TAG, "startup aot: " + aot.text.replace('\n', ' '));
+                postResult("启动自检（ARM64 上执行的原 PC 代码）:\n" + aot.text);
+            }
+        });
     }
 
     @Override
@@ -465,10 +482,15 @@ public class MainActivity extends Activity {
         StringBuilder shown = new StringBuilder();
         if (problems.length() > 0) shown.append(problems).append('\n');
         shown.append(text);
+        AotResult aot = runAotChecks();
+        shown.append("\n--- AOT：原始 PC 代码 0x007423C0（资源名→BIGH 键）---\n");
+        shown.append(aot.text);
         postResult(shown.toString());
-        post(summarize(text, opened, files.size(), missing.size(), vp6.size()),
+        post(summarize(text, opened, files.size(), missing.size(), vp6.size())
+                        + " AOT " + aot.passed + "/" + aot.total + " 名→键一致，"
+                        + aot.resolved + " 项在真实数据包中定位到条目。",
                 Color.rgb(150, 210, 170));
-        Log.i(TAG, "validation report: " + text.replace('\n', ' '));
+        Log.i(TAG, "aot checks: " + aot.text.replace('\n', ' '));
         Log.i(TAG, "report path: " + reportPath);
     }
 
@@ -504,8 +526,51 @@ public class MainActivity extends Activity {
                 packOk, packTotal, vp6Ok, vp6Total, entries, dup, opened, total, missing);
     }
 
-    private static String joinNames(List<String> names) {
-        StringBuilder sb = new StringBuilder();
+    private AotResult runAotChecks() {
+        AotResult result = new AotResult();
+        StringBuilder text = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                getAssets().open("aot_vectors.txt"), "UTF-8"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                int eq = line.lastIndexOf('=');
+                if (eq <= 0) continue;
+                String name = line.substring(0, eq);
+                String expected = line.substring(eq + 1).trim();
+                int got = nativeAotHash(name);
+                String gotHex = String.format(Locale.ROOT, "0x%08x", got);
+                boolean ok = gotHex.equalsIgnoreCase(expected);
+                result.total++;
+                if (ok) result.passed++;
+                String resolved = nativeAotResolve(name);
+                int hitCount = -1;
+                String[] parts = resolved.split("\\|");
+                if (parts.length >= 3) {
+                    try {
+                        hitCount = Integer.parseInt(parts[2]);
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                if (hitCount > 0) result.resolved++;
+                text.append(String.format(Locale.ROOT, "AOT|%s|%s|%s|hits=%d|%s\n",
+                        name, gotHex, ok ? "ok" : "MISMATCH", hitCount,
+                        parts.length >= 4 ? parts[3] : "-"));
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "AOT vector assets failed", e);
+            text.append("AOT|error|").append(e.getClass().getSimpleName())
+                    .append('|').append(String.valueOf(e.getMessage())).append('\n');
+        }
+        text.append("AOT_INFO|").append(nativeAotInfo()).append('\n');
+        text.append(String.format(Locale.ROOT, "AOT_TOTAL|vectors=%d|passed=%d|resolved=%d\n",
+                result.total, result.passed, result.resolved));
+        result.text = text.toString();
+        return result;
+    }
+
+    private static String joinNames(List<String> names) {        StringBuilder sb = new StringBuilder();
         for (String name : names) {
             if (sb.length() > 0) sb.append(", ");
             sb.append(name);
@@ -518,4 +583,10 @@ public class MainActivity extends Activity {
     private static native String nativeValidate(String[] names, int[] fds,
                                                 int[] kinds, String jsonPath,
                                                 String gameDir);
+
+    private static native int nativeAotHash(String name);
+
+    private static native String nativeAotResolve(String name);
+
+    private static native String nativeAotInfo();
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ds2core CXX)
+project(ds2core C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,4 +21,23 @@ if(MSVC)
   target_compile_definitions(ds2_host PRIVATE _CRT_SECURE_NO_WARNINGS)
 else()
   target_compile_options(ds2_host PRIVATE -Wall -Wextra -O2)
+endif()
+
+# Android-equivalent AOT module: the checked lift of one real PC function plus
+# the guest runtime, built on the host with the same sources the APK uses.
+set(DS2_AOT_BODY ${CMAKE_CURRENT_SOURCE_DIR}/build/aot/keyhash_body.c)
+if(NOT EXISTS ${DS2_AOT_BODY})
+  message(FATAL_ERROR
+    "Missing ${DS2_AOT_BODY}. Run: python -B work/tools/lift_keyhash.py")
+endif()
+add_executable(ds2_aot_host
+  host/aot_test.cpp
+  aot/aot_runtime.cpp
+  ${DS2_AOT_BODY})
+target_include_directories(ds2_aot_host PRIVATE aot)
+if(MSVC)
+  target_compile_options(ds2_aot_host PRIVATE /W4 /utf-8 /O2)
+  target_compile_definitions(ds2_aot_host PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+  target_compile_options(ds2_aot_host PRIVATE -Wall -Wextra -O2)
 endif()

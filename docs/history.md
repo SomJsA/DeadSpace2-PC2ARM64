@@ -6,3 +6,4 @@
 | --- | --- | --- | --- |
 | 1 | 2026-12-14 | 3aa02cd88c59 | chore: private local repository for the DS2 Android arm64 candidate |
 | 2 | 2026-12-14 | f401c3fc298f | feat(android): arm64-v8a signed internal APK reading the real BIGH packs and VP6 containers through SAF + JNI |
+| 3 | 2026-12-14 | 463de795533d | feat(aot): lift the real PC asset-key hash and run it on ARM64 inside the APK, track function tables |

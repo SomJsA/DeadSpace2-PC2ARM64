@@ -71,10 +71,30 @@ $sources = @(
     'work\core\ds2_core.cpp',
     'work\core\ds2_hash.cpp',
     'work\core\ds2_validate.cpp',
+    'work\aot\aot_runtime.cpp',
     'work\android\jni\ds2_jni.cpp'
 ) | ForEach-Object { Join-Path $root $_ }
+$liftedSource = Join-Path $root 'work\build\aot\keyhash_body.c'
+
+# Regenerate the lifted C from the real PC executable before compiling.
+Step "lifting PC function 0x007423C0"
+$liftOut = & python -B (Join-Path $root 'work\tools\lift_keyhash.py') 2>&1
+$liftOut | Add-Content -Path $logPath -Encoding utf8
+if ($LASTEXITCODE -ne 0) { throw "lift_keyhash.py failed" }
+Copy-Item (Join-Path $root 'work\build\aot\keyhash_lift.json') `
+    (Join-Path $evidence 'aot_lift.json') -Force
 
 $soPath = Join-Path $libDir 'libds2core.so'
+$objDir = Join-Path $out 'obj'
+New-Item -ItemType Directory -Force -Path $objDir | Out-Null
+$liftedObj = Join-Path $objDir 'keyhash_body.o'
+Run (Join-Path $ndkBin 'clang++.exe') @(
+    '--target=aarch64-linux-android24',
+    "--sysroot=$ndkSysroot",
+    '-x', 'c', '-std=c11', '-O2', '-fPIC',
+    '-Wall', '-Wextra', '-Wno-unused-variable', '-Wno-unused-label',
+    "-I$root\work\aot",
+    '-c', $liftedSource, '-o', $liftedObj)
 $clangArgs = @(
     '--target=aarch64-linux-android24',
     "--sysroot=$ndkSysroot",
@@ -84,9 +104,10 @@ $clangArgs = @(
     '-Wall', '-Wextra', '-Wno-unused-parameter',
     '-Wl,-z,max-page-size=16384',
     '-Wl,-z,common-page-size=16384',
+    '-Wl,--no-undefined',
     "-I$root\work\core",
-    '-o', $soPath
-) + $sources + @('-llog')
+    "-I$root\work\aot"
+) + $sources + @($liftedObj, '-o', $soPath, '-llog')
 Run (Join-Path $ndkBin 'clang++.exe') $clangArgs
 $soSize = (Get-Item $soPath).Length
 Step "native module built: $soPath ($soSize bytes)"
@@ -114,6 +135,7 @@ $baseApk = Join-Path $out 'base-unsigned.apk'
 Run (Join-Path $buildTools 'aapt2.exe') @(
     'link', '-o', $baseApk, '-I', $androidJar,
     '--manifest', $manifest,
+    '-A', (Join-Path $root 'work\android\assets'),
     '--min-sdk-version', '24', '--target-sdk-version', '35',
     '--version-code', "$versionCode", '--version-name', $versionName)
 
