@@ -492,6 +492,27 @@ static uint8_t *with_synthetic_ctab(const uint8_t *code, uint32_t size, int pixe
     return out;
 }
 
+/* Some game shaders carry a CTAB comment this MojoShader revision rejects as corrupt.
+ * Drop a leading CTAB comment so the synthetic-table path below can translate the
+ * shader; the instruction stream itself is untouched. */
+static uint8_t *strip_leading_ctab(const uint8_t *code, uint32_t size, uint32_t *out_size)
+{
+    if (size < 12) return NULL;
+    uint32_t token = 0;
+    memcpy(&token, code + 4, 4);
+    if ((token & 0xFFFFu) != 0xFFFEu) return NULL;
+    uint32_t toks = token >> 16;
+    if (toks < 2 || 8u + toks * 4u > size) return NULL;
+    if (memcmp(code + 8, "CTAB", 4) != 0) return NULL;
+    uint32_t drop = 4u + toks * 4u;
+    uint8_t *out = (uint8_t *)malloc(size - drop);
+    if (!out) return NULL;
+    memcpy(out, code, 4);
+    memcpy(out + 4, code + 4 + drop, size - 4 - drop);
+    *out_size = size - drop;
+    return out;
+}
+
 d3d_shader *d3d_shader_create(d3d_device *dev, int pixel, gva_t bytecode)
 {
     uint32_t size = d3d_shader_bytecode_size(bytecode);
@@ -512,6 +533,23 @@ d3d_shader *d3d_shader_create(d3d_device *dev, int pixel, gva_t bytecode)
         s->parse_code = patched;
         s->parse_size = patched_size;
         VLOG("[d3d9] %s shader given a synthetic CTAB for relative addressing", pixel ? "pixel" : "vertex");
+    }
+    if (s->parse && s->parse->error_count && strstr(s->parse->errors[0].error, "corrupt CTAB") && !s->parse_code) {
+        MOJOSHADER_freeParseData(s->parse);
+        s->parse = NULL;
+        uint32_t stripped_size = 0;
+        uint8_t *stripped = strip_leading_ctab(s->bytecode, size, &stripped_size);
+        if (stripped) {
+            uint32_t patched_size = 0;
+            uint8_t *patched = with_synthetic_ctab(stripped, stripped_size, pixel, &patched_size);
+            free(stripped);
+            s->parse = MOJOSHADER_parse(MOJOSHADER_PROFILE_GLSLES3, "main", patched, patched_size, NULL, 0, NULL, 0, NULL, NULL, NULL);
+            s->parse_code = patched;
+            s->parse_size = patched_size;
+            void_log("[d3d9] %s shader %08llX: corrupt CTAB stripped, synthetic table applied (%s)",
+                pixel ? "pixel" : "vertex", (unsigned long long)bytecode,
+                s->parse && s->parse->error_count ? s->parse->errors[0].error : "ok");
+        }
     }
     if (!s->parse || s->parse->error_count) {
         const uint32_t *w = (const uint32_t *)s->bytecode;
