@@ -28,3 +28,4 @@
 | 22 | 2026-12-15 | e4128b455f60 | docs(round12): deterministic UI entry, blind menu navigation to save-scan screen, frame-1000 trace |
 | 23 | 2026-12-15 | 9984749c7251 | debug(text): trace PS 1D385A1B atlas draws, dump 8 MojoShader-failing vertex shaders (corrupt CTAB) |
 | 24 | 2026-12-15 | dc2061963db4 | fix(shader): translate 8 corrupt-CTAB vertex shaders via CTAB strip + synthetic table, trace shows glyphs are drawn then dimmed |
+| 25 | 2026-12-15 | 6f746b6601c1 | docs(round14): fix finalize script, update SHA256SUMS and README for APK 64ce8248 |
