@@ -32,16 +32,35 @@ uint32_t g_heap_next = kHeapBase;
 uint32_t g_stack_top = 0x00200000u;
 
 uint32_t g_last_error = 0;
-std::vector<std::string> g_dyn_names;
+struct DynStub {
+  std::string name;
+  uint32_t arg_bytes;
+};
+std::vector<DynStub> g_dyn_names;
+
+uint32_t dyn_arg_bytes(const std::string& name) {
+  if (name == "EncodePointer" || name == "DecodePointer" ||
+      name == "GetProcAddress" || name == "GetModuleHandleA" ||
+      name == "GetModuleHandleW" || name == "LoadLibraryA" ||
+      name == "LoadLibraryW" || name == "FreeLibrary" ||
+      name == "GetLastError" || name == "SetLastError") {
+    return 4;
+  }
+  if (name == "GetProcAddress") return 8;
+  if (name == "FlsAlloc" || name == "FlsFree") return 4;
+  if (name == "FlsGetValue") return 4;
+  if (name == "FlsSetValue") return 8;
+  return 0;
+}
 
 uint32_t dyn_stub(const std::string& name) {
   for (size_t i = 0; i < g_dyn_names.size(); ++i) {
-    if (g_dyn_names[i] == name) {
+    if (g_dyn_names[i].name == name) {
       return 0x0E800000u + static_cast<uint32_t>(i) * 16u;
     }
   }
   if (g_dyn_names.size() >= 2048) return 0;
-  g_dyn_names.push_back(name);
+  g_dyn_names.push_back(DynStub{name, dyn_arg_bytes(name)});
   return 0x0E800000u + static_cast<uint32_t>(g_dyn_names.size() - 1) * 16u;
 }
 uint32_t g_tls[64] = {0};
@@ -80,8 +99,9 @@ uint32_t host_import(const RecompImport& imp) {
 
   auto ret = [&](uint32_t value) -> uint32_t {
     if (g_trace && g_import_calls <= 400) {
-      std::fprintf(g_log, "import %-28s(0x%08X,0x%08X,0x%08X) = 0x%08X\n",
-                   name.c_str(), a0, a1, a2, value);
+      std::fprintf(g_log,
+                   "import %-28s(0x%08X,0x%08X,0x%08X) = 0x%08X [from 0x%08X]\n",
+                   name.c_str(), a0, a1, a2, value, g_current_function);
       std::fflush(g_log);
     }
     return value;
@@ -132,6 +152,14 @@ uint32_t host_import(const RecompImport& imp) {
   if (name == "GetCurrentProcessId") return ret(1);
   if (name == "GetCurrentThreadId") return ret(1);
   if (name == "GetVersion") return ret(0x23F00206u);
+  if (name == "EncodePointer" || name == "DecodePointer") return ret(a0);
+  if (name == "FlsAlloc") return ret(g_tls_next++);
+  if (name == "FlsSetValue") {
+    if (a0 < 64) g_tls[a0] = a1;
+    return ret(1);
+  }
+  if (name == "FlsGetValue") return ret(a0 < 64 ? g_tls[a0] : 0);
+  if (name == "FlsFree") return ret(1);
   if (name == "GetLastError") return ret(g_last_error);
   if (name == "SetLastError") { g_last_error = a0; return ret(0); }
   if (name == "IsDebuggerPresent") return ret(0);
@@ -267,18 +295,20 @@ void resolver(uint32_t target) {
       target < kStubBase + g_recomp_import_count * kStubStride) {
     const unsigned index = (target - kStubBase) / kStubStride;
     const uint32_t value = host_import(g_recomp_imports[index]);
-    // The lifted caller pushed a sentinel return address; host stubs do not
-    // emulate the ret, so pop it here. Lifted callees pop it themselves.
-    esp += 4;
+    // stdcall import shims pop their arguments and the return address, exactly
+    // as the real API would; cdecl imports report 0 and the lifted caller
+    // cleans the arguments itself.
+    esp += 4 + g_recomp_imports[index].arg_bytes;
     eax = value;
     return;
   }
   if (g_dyn_names.size() > 0 && target >= 0x0E800000u &&
       target < 0x0E800000u + g_dyn_names.size() * 16u) {
     const unsigned index = (target - 0x0E800000u) / 16u;
-    RecompImport dyn{0, "dynamic", g_dyn_names[index].c_str()};
+    RecompImport dyn{0, "dynamic", g_dyn_names[index].name.c_str(),
+                     g_dyn_names[index].arg_bytes};
     const uint32_t value = host_import(dyn);
-    esp += 4;
+    esp += 4 + dyn.arg_bytes;
     eax = value;
     return;
   }
@@ -332,7 +362,8 @@ bool load_image(const char* path) {
   const uint16_t optional_size = *reinterpret_cast<const uint16_t*>(nt + 20);
   const uint32_t size_of_headers =
       *reinterpret_cast<const uint32_t*>(nt + 24 + 60);
-  std::memcpy(g_recomp_mem, image.data(),
+  const uint32_t kImageBase = 0x00400000u;
+  std::memcpy(g_recomp_mem + kImageBase, image.data(),
               size_of_headers < image.size() ? size_of_headers : image.size());
   const uint8_t* section = nt + 24 + optional_size;
   for (int i = 0; i < sections; ++i, section += 40) {
@@ -341,10 +372,10 @@ bool load_image(const char* path) {
     std::memcpy(&va, section + 12, 4);
     std::memcpy(&raw_size, section + 16, 4);
     std::memcpy(&raw, section + 20, 4);
-    if (va + vsize >= 0x04000000u) continue;
+    if (kImageBase + va + vsize >= 0x04000000u) continue;
     const size_t copy = raw_size;
     if (raw + copy <= image.size()) {
-      std::memcpy(g_recomp_mem + va, image.data() + raw, copy);
+      std::memcpy(g_recomp_mem + kImageBase + va, image.data() + raw, copy);
     }
     std::fprintf(g_log, "section va=0x%08X vsize=0x%08X raw=0x%08X\n", va,
                  vsize, raw_size);

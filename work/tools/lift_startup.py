@@ -66,7 +66,7 @@ def main():
     header.write_text(
         '#pragma once\n#include <stdint.h>\n'
         '#ifdef __cplusplus\nextern "C" {\n#endif\n'
-        'typedef struct { uint32_t iat; const char* dll; const char* name; } RecompImport;\n'
+        'typedef struct { uint32_t iat; const char* dll; const char* name; uint32_t arg_bytes; } RecompImport;\n'
         'typedef struct { uint32_t address; void (*fn)(void); } RecompEntry;\n'
         'extern const RecompImport g_recomp_imports[];\n'
         'extern const unsigned g_recomp_import_count;\n'
@@ -76,7 +76,24 @@ def main():
         'extern const unsigned g_recomp_x87_count;\n'
         '#ifdef __cplusplus\n}\n#endif\n',
         encoding='utf-8')
-    rows = [f'    {{0x{iat:08X}u, "{dll}", "{name}"}},'
+    import sys as _sys
+    _sys.path.insert(0, str(LIFTER / 'reference' / 'pcrecomp' / 'tools' / 'pe'))
+    from stdcall_argc import ArgcResolver as _ArgcResolver
+
+    _argc = _ArgcResolver()
+    unknown_args = []
+
+    def _arg_bytes(dll, name):
+        try:
+            count = _argc.lookup(dll, name)
+        except Exception:  # noqa: BLE001 - unknown imports are reported, not fatal
+            count = None
+        if count is None:
+            unknown_args.append(f'{dll}!{name}')
+            return 0
+        return count * 4
+
+    rows = [f'    {{0x{iat:08X}u, "{dll}", "{name}", {_arg_bytes(dll, name)}u}},'
             for iat, (dll, name) in sorted(imports.items())]
     entries = [f'    {{0x{address:08X}u, sub_{address:08X}}},'
                for address in sorted(functions)]
@@ -106,6 +123,7 @@ def main():
         'stats': {k: v for k, v in stats.items() if k != 'sources'},
         'sources': stats['sources'],
         'imports': {'0x%08X' % k: list(v) for k, v in imports.items()},
+        'unknown_arg_bytes': unknown_args,
     }
     (args.out / 'startup_meta.json').write_text(json.dumps(meta, indent=1),
                                                 encoding='utf-8')
