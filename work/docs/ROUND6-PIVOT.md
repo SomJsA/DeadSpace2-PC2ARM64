@@ -28,6 +28,13 @@
 - 全量 lift 已在后台运行（80,147 起点，解码/发射分阶段打印）。
 - `android/game/port_game.h`、`game.c`、`build.json` 骨架（DS2 标识、存储路径、空表）。
 
+## 全量 lift 结果（本轮完成）
+
+- **80,323 个函数**、**7,180,184 条指令**、804 个 C 分块、**715.4 MB** 生成 C（约 10 分钟完成）。
+- 808 个函数含显式陷阱（`int3` 等断言路径）；18 个目录条目被解码器拒绝。
+- `generated/modules.inc` 与 `generated/dispatch.c` 已生成；`evidence/port_lift_report.json`、`port_lift_summary.json` 记录统计。
+- 注意：`lift_deadspace.py` 用 `fast_load=True` 打开 pefile，导致 metadata roots=0；下一轮改为完整解析后重 lift，补上 vtable/TLS/导出根。
+
 ## 风险与待办
 
 - **全量 lift 规模**：预计 4–6 万个函数、数百 MB C；NDK 编译时间和内存是下一个瓶颈（`optnone_default` 已按参照设为 12000 行）。
