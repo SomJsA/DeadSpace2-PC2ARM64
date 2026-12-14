@@ -26,3 +26,4 @@
 | 20 | 2026-12-15 | d53e228beec5 | docs(round10): summary json, README/SHA256SUMS for APK c9c782c4 |
 | 21 | 2026-12-15 | 40b927949413 | fix(render): disable host EXT_buffer_storage ring vertex path for DS2, real UI on screen |
 | 22 | 2026-12-15 | e4128b455f60 | docs(round12): deterministic UI entry, blind menu navigation to save-scan screen, frame-1000 trace |
+| 23 | 2026-12-15 | 9984749c7251 | debug(text): trace PS 1D385A1B atlas draws, dump 8 MojoShader-failing vertex shaders (corrupt CTAB) |

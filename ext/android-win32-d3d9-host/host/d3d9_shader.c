@@ -519,6 +519,12 @@ d3d_shader *d3d_shader_create(d3d_device *dev, int pixel, gva_t bytecode)
         void_log("[d3d9] MojoShader failed on %s shader at %08llX (caller %08X, %u bytes: %08X %08X %08X %08X): %s",
             pixel ? "pixel" : "vertex", (unsigned long long)bytecode, g_icall_from[k], size, w[0], size > 4 ? w[1] : 0, size > 8 ? w[2] : 0,
             size > 12 ? w[3] : 0, s->parse && s->parse->error_count ? s->parse->errors[0].error : "no parse data");
+        {
+            char ddir[1100]; snprintf(ddir, sizeof ddir, "%s/shaderdump", void_data_dir()); mkdir(ddir, 0775);
+            snprintf(ddir, sizeof ddir, "%s/shaderdump/bad_%s_%08llX.bin", void_data_dir(), pixel ? "ps" : "vs", (unsigned long long)bytecode);
+            FILE *bf = fopen(ddir, "wb");
+            if (bf) { fwrite(s->bytecode, 1, size, bf); fclose(bf); }
+        }
         if (s->parse) MOJOSHADER_freeParseData(s->parse);
         free(s->bytecode);
         free(s);

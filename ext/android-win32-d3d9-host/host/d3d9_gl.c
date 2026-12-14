@@ -1615,6 +1615,14 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
                 if (tt->surfaces && tt->surfaces[0]) trace_dump(d, tt->surfaces[0], "stage 0 texture");
             }
         }
+        if (getenv("VOID_TRACE_FONT") && ps && shader_tag(ps) == 0x1D385A1Bu) {
+            static int font_traced;
+            d3d_texture *ft = (d3d_texture *)d->st.textures[0];
+            if (ft && ft->rtype == D3DRTYPE_TEXTURE && ft->surfaces && ft->surfaces[0] && font_traced < 4) {
+                ++font_traced;
+                trace_dump(d, ft->surfaces[0], "font atlas");
+            }
+        }
         if (getenv("VOID_TRACE_ALLTEX2")) {
             static int alltex_traced;
             for (int s = 1; s < 4 && alltex_traced < 48; ++s) {
