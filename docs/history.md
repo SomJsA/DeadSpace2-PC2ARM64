@@ -34,3 +34,4 @@
 | 28 | 2026-12-15 | dc0058466636 | docs(round17): real 181MB user VP6 playback completes from menu, readable in-engine diagnostic text, item3 settings, item5 EXIT |
 | 29 | 2026-12-15 | 564d321ca964 | feat(game): NEW GAME loading works, implement volume LockBox, lower movnti, reach real opening in-engine rendered frames |
 | 30 | 2026-12-15 | 45261a3ff0c9 | docs(round19): stage handoff, reproduce intro then deterministic SIGSEGV on poisoned VM context 0xDEAD0000 |
+| 31 | 2026-12-15 | 71ce7565fb45 | docs(round19): correct current APK size in deliverables README to 45,802,075 B |
