@@ -2459,3 +2459,6 @@ void d3d_gl_present(d3d_device *dev)
     d3d_rt_flush();
     d3d_rt_frame_wait(1);
 }
+
+/* Opaque value barrier used by tools/patch_vm_deadguard.py: keeps the compiler from folding the poisoned-guest-context test using stale value tracking. */
+uint32_t void_vm_ctx_barrier(uint32_t v) { __asm__ volatile("" : "+r"(v)); return v; }
