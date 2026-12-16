@@ -1,0 +1,34 @@
+{
+  "tag": "dev-033",
+  "kind": "internal",
+  "title": "修正缓冲区写入并适配画幅和原生渲染",
+  "notes": "加入按应用表面选取分辨率、帧率和图像后处理的构建与验证工具。",
+  "reference_build": "dev-033",
+  "android": {
+    "version_name": "0.2.13-internal",
+    "version_code": 15,
+    "file": "DS2Game-arm64-0.2.13-internal.apk",
+    "bytes": 44446299,
+    "sha256": "9a3810cbec8df98d495677e33096cac1c269f44bb7c4f298adbf801fd1cc2751",
+    "entries_sha256": {
+      "classes.dex": "03769f12ad76fcfbaadb5d42d70cd91b60f01a61dab8e090f124a0aad11c698a",
+      "lib/arm64-v8a/libds2.so": "323f5c2fb3f77bd7b0f15a2182a6dec90f24a80ce60d27499e97da653946199f"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/core/ds2_smart_display.h",
+    "work/docs/ROUND33-SMART.md",
+    "work/tests/FrameExportActivity.java",
+    "work/tests/ds2_display_test.c",
+    "work/tests/r33_aa_frame.py",
+    "work/tests/r33_aa_ui_check.py",
+    "work/tests/r33_aa_validate.py",
+    "work/tests/r33_aa_view.py",
+    "work/tests/r33_export_build.py",
+    "work/tests/r33_native_review.py",
+    "work/tools/build_r33.py",
+    "work/tools/ds2_variant.py",
+    "work/tools/r33_fxaa.py"
+  ]
+}
