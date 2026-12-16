@@ -1,0 +1,42 @@
+{
+  "tag": "dev-043",
+  "kind": "internal",
+  "title": "完善 Wi-Fi 分块续传、进度和安卓音频",
+  "notes": "跨进程恢复时跳过已校验的块。片头和读档后的环境声均获现场确认。",
+  "reference_build": "dev-043",
+  "android": {
+    "version_name": "0.2.20-internal",
+    "version_code": 22,
+    "file": "DS2Game-arm64-0.2.20-internal.apk",
+    "bytes": 43099064,
+    "sha256": "388ce2ebecda4a520bd3b1736235f5459d76fd5e6e1aa46f121e161b1c06a3e3",
+    "entries_sha256": {
+      "classes.dex": "746bf9d5cae649c13536b3dcaa6892cad6defd844831c9a2ccbc4b7515794dab",
+      "lib/arm64-v8a/libds2.so": "4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r43/Local.java",
+    "work/r43/NOTES.md",
+    "work/r43/ResumeImport.java",
+    "work/r43/WifiImportServer.java",
+    "work/r43/audio_fix.py",
+    "work/r43/build.py",
+    "work/r43/check_release.py",
+    "work/r43/device.py",
+    "work/r43/device_batch.py",
+    "work/r43/profile_http.py",
+    "work/r43/test_big.py",
+    "work/r43/test_full.py",
+    "work/r43/test_local.py",
+    "work/r43/verify_batch.py",
+    "work/r43/verify_progress.py",
+    "work/r43/wifi.html",
+    "work/r43/wifi_ui.txt",
+    "work/tester-0220/guide.py",
+    "work/wifi-0219-probe/Probe.java",
+    "work/wifi-0219-probe/progress.js",
+    "work/wifi-0219-probe/test.py"
+  ]
+}

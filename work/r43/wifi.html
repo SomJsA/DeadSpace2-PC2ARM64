@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>死亡空间 2 · 局域网导入</title>
+<style>
+*{box-sizing:border-box}body{color:#e7f3f5;background:#08151d;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;margin:0;padding:4.5vh 5vw 40px}main{max-width:840px;margin:auto}
+header,footer,.h,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer{color:#90adb9;font-size:13px}
+header strong{color:#8ddfd6;letter-spacing:.14em}header{border-bottom:1px solid #28404b;padding-bottom:17px}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:.04em;line-height:1.2;font-weight:650;margin:28px 0 8px}p{margin:4px 0;color:#afc7d0}
+section{margin:22px 0;border:1px solid #29434c;background:#10242e;border-radius:14px;padding:clamp(16px,3vw,29px)}
+.buttons{justify-content:flex-start;margin:0 0 14px}button,.pick{padding:11px 19px;border:0;border-radius:8px;font:600 15px system-ui;background:#244251;color:#e7f7fa;cursor:pointer}
+.pick{position:relative;overflow:hidden}.pick:focus-within,button:focus-visible{outline:2px solid white;outline-offset:3px}input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+button#b{background:#71eee0;color:#062126}button:disabled,.pick.disabled{opacity:.45;cursor:default}.pick.disabled input{cursor:default}
+#chosen,#file,#l,#guide{overflow-wrap:anywhere}#chosen{font-size:14px}#l{font-size:18px;font-weight:600;color:#94f4e7;margin:0;white-space:pre-line}
+#l.error{color:#ffc792}hr{border:none;border-top:1px solid #2a434c;margin:22px 0 17px}
+strong,b{font-weight:600}#pct{font:600 clamp(22px,4vw,31px) system-ui;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:12px;margin:10px 0;border:0;appearance:none;accent-color:#6aefdc}
+progress::-webkit-progress-bar{background:#264450;border-radius:7px}progress::-webkit-progress-value{background:#71eee0;border-radius:7px}progress::-moz-progress-bar{background:#71eee0;border-radius:7px}
+figure{margin:18px 0 0;display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+small{display:block;color:#a3bcc7;font-size:13px;margin-bottom:2px}figure b{font-size:clamp(15px,2.5vw,20px);font-variant-numeric:tabular-nums}
+#step{color:#c5dbe2;font-size:14px;margin-top:17px}.small{height:5px}#guide{color:#a9c3ce;font-size:14px}
+details{line-height:1.8;color:#a7c0ce;font-size:14px;margin-top:20px}summary{color:#d9e9ed;cursor:pointer;font-size:15px}footer{border-top:1px solid #25404b;padding-top:15px;margin-top:24px}
+@media(max-width:540px){figure{grid-template-columns:1fr 1fr}figure div:first-child{grid-column:span 2}button,.pick{padding:10px 14px}section{margin:16px 0}#l{font-size:16px}}
+</style>
+<main><header><strong>DS2　/　ANDROID</strong><span>局域网导入　·　0.2.20</span></header>
+<h1 id="title">游戏数据导入</h1><p id="desc"></p>
+<section>
+<div class="buttons"><label class="pick" id="choose">选择文件夹<input id="f" type="file" webkitdirectory multiple aria-label="选择游戏文件夹"></label>
+<button id="b" disabled>上传 / 续传</button><button id="pause" hidden>暂停</button></div>
+<p id="chosen">仅发送游戏数据，跳过 EXE、DLL 和 ASI。</p>
+<hr>
+<div class="h"><div id="l" role="status">等待选择目录</div><strong id="pct">0%</strong></div>
+<progress id="bar" aria-label="已校验的总进度" max="1" value="0"></progress>
+<figure>
+<div><small>手机已确认</small><b id="done">0 MB</b></div>
+<div><small>发送速度</small><b id="rate">—</b></div>
+<div><small>预计剩余</small><b id="eta">—</b></div></figure>
+<div class="h" id="step"><span id="file">尚未传输</span><span id="part"></span></div>
+<progress id="filebar" class="small" aria-label="当前文件发送进度" max="1" value="0"></progress>
+<div id="guide">进度以手机校验通过的分块为准。传输时请保持网页和手机导入页打开。</div>
+</section>
+<details><summary>中断后怎么继续？</summary>手机仍在导入页时，点「继续上传」。重新打开服务时，请在电脑上打开手机显示的新网址，选择原文件夹。已确认的分块会先校验再跳过。<br>换了游戏文件？请先在手机上点「清除断点」并确认。此操作只清除该模式未完成的副本。</details>
+<footer><span>仅在可信局域网使用，不要分享本页网址。</span><span>每块 8 MiB　·　CRC32 校验</span></footer>
+</main><script>
+'use strict';
+const patch=__PATCH__, B=8388608, max=14*1024**3, $=id=>document.getElementById(id);
+const f=$('f'),b=$('b'),l=$('l'),pause=$('pause'),fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB';
+const eta=t=>!isFinite(t)||t<=0?'—':Math.floor(Math.ceil(t)/60)+'分'+String(Math.ceil(t)%60).padStart(2,'0')+'秒';
+$('title').textContent=patch?'仅导入补丁':'完整导入游戏';
+$('desc').textContent=patch?'读取 0、2、3 号包和 MarkerPatch.ini。请一次选齐需要的补丁。':'请选择能直接看到 DS2DAT 文件和 movies 文件夹的游戏根目录。';
+const allow=patch?/^(?:DS2DAT[023]\.DAT|MarkerPatch\.ini)$/i:/^(?:DS2DAT[01236789]\.DAT|MarkerPatch\.ini|movies\/en\/[a-z0-9_. -]+\.vp6)$/i;
+function canonical(p){return !allow.test(p)||p.includes('..')?'':/^movie/i.test(p)?p.toLowerCase():/^mark/i.test(p)?'MarkerPatch.ini':p.toUpperCase()}
+function label(msg,err=false){l.textContent=msg;l.className=err?'error':''}
+function invalid(msg){throw Object.assign(new Error(msg),{final:true})}
+let files=[], pieces=[], total=0, confirmed=0, busy=false, stopped=false, request=null, ctrl=null;
+function totalBar(){
+  const r=total?confirmed/total:0;
+  $('bar').max=1;$('bar').value=r;
+  $('pct').textContent=(r===1?'100':(Math.floor(1000*r)/10).toFixed(1))+'%';
+  $('done').textContent=fmt(confirmed)+(total?' / '+fmt(total):'');
+}
+function clearStats(){
+  $('file').textContent='尚未传输';$('filebar').value=0;$('part').textContent='';
+  $('rate').textContent=$('eta').textContent='—';totalBar()
+}
+f.addEventListener('change',()=>{
+  if(busy)return;
+  files=[];pieces=[];total=confirmed=0;cache=null;clearStats();b.disabled=true;
+  $('chosen').textContent='';b.textContent='上传 / 续传';
+  try{
+    const seen=new Set();
+    for(const data of f.files){
+      const name=canonical(data.webkitRelativePath.split('/').slice(1).join('/'));
+      if(!name)continue;
+      if(seen.has(name))invalid('文件名重复 '+name);
+      if(!data.size||data.size>(name==='MarkerPatch.ini'?65536:4294967295))invalid('请检查文件大小 '+name);
+      seen.add(name);files.push({data,name});total+=data.size;
+    }
+    if(!files.length)invalid('所选目录没有可导入的数据');
+    if(total>max)invalid('超出单次导入上限 14 GiB');
+    if(!patch)for(const key of [...'016789'].map(i=>'DS2DAT'+i+'.DAT').concat('movies/en/vt_01_01.vp6'))
+      if(!seen.has(key))invalid('缺少 '+key+'，请检查文件夹层级');
+    files.sort((x,y)=>x.name===y.name?0:x.name<y.name?-1:1);
+    for(const [i,x] of files.entries())for(let off=0;off<x.data.size;off+=B)pieces.push({...x,idx:i+1,off,size:Math.min(B,x.data.size-off)});
+    $('chosen').textContent='已选 '+files.length+' 个文件，共 '+fmt(total)+'。其他文件会跳过。';
+    $('guide').textContent='将在传输前核对手机空间和已有断点。';label('可以开始');totalBar();b.disabled=false;
+  }catch(e){label(e.message,true)}
+});
+const table=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0});
+function crc(bytes){
+  let c=-1;
+  for(let j=0;j<bytes.length;j++)c=table[(c^bytes[j])&255]^(c>>>8);
+  return (~c)>>>0;
+}
+function guard(){if(stopped)throw Error('已暂停')}
+async function read(x){
+  guard();
+  try{
+    const blob=x.data.slice(x.off,x.off+x.size);
+    const buf=await blob.arrayBuffer();
+    if(buf.byteLength!==x.size)invalid('源文件长度改变，请重新选择');
+    return {sum:crc(new Uint8Array(buf))};
+  }catch(e){invalid('未能读取 '+x.name+'，请重新选择原目录')}
+}
+let cache=null;
+async function manifest(){
+  if(cache)return cache;
+  const out=[];
+  for(const [i,x] of files.entries()){
+    guard();label('正在核对文件 '+(i+1)+'/'+files.length);
+    const n=x.data.size;
+    let blob=n<=131072?x.data:new Blob([x.data.slice(0,65536),x.data.slice(-65536)]);
+    let crc0=crc(new Uint8Array(await blob.arrayBuffer()));
+    out.push([x.name,n,x.data.lastModified,crc0].join('\t'));
+  }
+  return cache=out.join('\n');
+}
+
+function validate(code,msg){
+  if(code<200||code>=300){
+    let text=msg||'连接失败';
+    if(code===403)invalid('网址已失效，请用手机上的新网址打开');
+    if(code>=400&&code<500&&![408,423,429].includes(code))invalid(text);
+    throw Error(text)
+  }
+  return msg
+}
+async function post(path,body){
+  guard();
+  ctrl=new AbortController();const signal=ctrl.signal;
+  const timer=setTimeout(()=>ctrl?.abort(),path==='plan'?180000:60000);
+  let pollBusy=false;
+  const ping=setInterval(async()=>{
+    if(pollBusy||signal.aborted)return;
+    pollBusy=true;
+    try{let r=await fetch('status',{signal}),text=await r.text();if(ctrl?.signal===signal&&r.ok)$('guide').textContent=text}catch(e){}
+    finally{pollBusy=false}
+  },1500);
+  try{
+    let res=await fetch(path,{method:'POST',body,signal});
+    return validate(res.status,await res.text());
+  }finally{clearTimeout(timer);clearInterval(ping);ctrl=null}
+}
+function pauseNow(){stopped=true;if(request)request.abort();if(ctrl)ctrl.abort()}
+pause.onclick=pauseNow;
+let ticks=[];
+function record(bytes){
+  const now=performance.now();
+  ticks.push([now,bytes]);
+  while(ticks.length>2&&ticks[1][0]<now-4500)ticks.shift();
+  const elapsed=(now-ticks[0][0])/1000;
+  if(elapsed<.25)return;
+  const speed=(bytes-ticks[0][1])/elapsed;
+  $('rate').textContent=(speed/1e6).toFixed(1)+' MB/s';
+  $('eta').textContent=eta((total-bytes)/speed);
+}
+function filebar(x,n){
+  $('file').textContent=x.idx+'/'+files.length+'  '+x.name;
+  $('filebar').value=n/x.data.size;
+  $('part').textContent=fmt(n)+' / '+fmt(x.data.size)
+}
+
+// Keep durable checkpoints small even when the link can fill a larger HTTP request.
+// Hash one 8 MiB slice at a time. The upload body stays file-backed.
+async function prepare(i,cap){
+  const x=pieces[i],sums=[];
+  let size=0;
+  for(let j=i;j<pieces.length&&j<i+cap&&pieces[j].idx===x.idx;j++){
+    const part=await read(pieces[j]);
+    sums.push(part.sum);size+=pieces[j].size;
+  }
+  return {sums,size,blob:x.data.slice(x.off,x.off+size)}
+}
+async function put(i,id,part){
+  guard();const x=pieces[i];
+  label('正在传输 '+x.idx+'/'+files.length);
+  filebar(x,x.off);
+  const message='每批确认后更新总进度。中断后重新选择原文件夹即可续传。';
+  $('guide').textContent=message;
+  return new Promise((resolve,reject)=>{
+    let changed=performance.now(),prev=0;
+    const req=new XMLHttpRequest();
+    req.open('PUT','chunk?sid='+id+'&i='+i+'&crc='+part.sums.join(','));
+    request=req;
+    const timer=setInterval(()=>{
+      const sec=(performance.now()-changed)/1000;
+      if(sec>=8){$('guide').textContent='已有 '+Math.floor(sec)+' 秒无新进度，正在等待手机。';$('rate').textContent='—'}
+      if(sec>=32)req.abort()
+    },500);
+    req.upload.onprogress=e=>{
+      if(e.loaded===prev)return;
+      prev=e.loaded;changed=performance.now();filebar(x,x.off+prev);record(confirmed+prev);
+      $('guide').textContent=prev===part.size?'本批已发送，等待手机校验。':message;
+    };
+    const cleanup=()=>{clearInterval(timer);request=null};
+    req.onload=()=>{
+      cleanup();
+      try{
+        if(validate(req.status,req.responseText)!==String(i+part.sums.length))invalid('确认序号不一致');
+        resolve()
+      }catch(e){reject(e)}
+    };
+    req.onerror=req.onabort=()=>{cleanup();reject(Error('连接中断或等待超时'))};
+    try{req.send(part.blob)}catch(e){cleanup();reject(e)}
+  })
+}
+
+let known=[];
+async function session(manifestText){
+  guard();label('手机正在核对已有进度');
+  const lines=(await post('plan',manifestText)).trim().split('\n');
+  guard();
+  const id=lines.shift();
+  if(id==='done')return lines.join('\n');
+  if(!/^[0-9a-f]{64}$/.test(id)||lines.length>pieces.length)invalid('手机响应异常，请检查网址');
+  confirmed=0;
+  for(const [index,s] of lines.entries()){
+    const x=pieces[index];
+    if(known[index]===undefined){
+      filebar(x,x.off);label('核对本机副本 '+(index+1)+'/'+lines.length);
+      $('guide').textContent='正在核对已传过的分块，不会重复发送。';
+      known[index]=(await read(x)).sum
+    }
+    if(String(known[index])!==s)invalid('断点与当前目录的 '+x.name+' 内容不一致，请选原目录');
+    confirmed+=x.size;totalBar();guard()
+  }
+  let buffered=null;
+  ticks=[[performance.now(),confirmed]];
+  let cap=1;
+  for(let i=lines.length;i<pieces.length;){
+    guard();
+    const part=buffered?await buffered:await prepare(i,cap);
+    if(part.error)throw part.error;
+    guard();
+    const next=i+part.sums.length,started=performance.now();
+    const sending=put(i,id,part);
+    buffered=next<pieces.length?prepare(next,cap).catch(error=>({error})):null;
+    part.sums.forEach((c,n)=>{known[i+n]=c});
+    await sending;
+    const secs=Math.max(.001,(performance.now()-started)/1000);
+    if(part.size>=B){
+      const mib=part.size/1048576/secs;
+      cap=mib>=38?8:mib>=18?4:mib>=9?2:1;
+    }
+    confirmed+=part.size;
+    record(confirmed);totalBar();filebar(pieces[i],pieces[i].off+part.size);
+    i=next;
+  }
+  guard();
+  pause.hidden=true;label('手机正在校验数据');
+  $('guide').textContent='全部分块已收到。手机验证通过后才会切换目录。';
+  return await post('commit?sid='+id)
+}
+
+
+async function start(){
+  if(busy||!files.length)return;
+  busy=true;stopped=false;
+  b.disabled=true;pause.hidden=false;f.disabled=true;$('choose').classList.add('disabled');
+  known=[];let finished=false;
+  try{
+    const data=await manifest();
+    let last=0;for(let retry=0;;retry++){
+      guard();
+      try{
+        const reply=await session(data);
+        label('导入完成');
+        $('guide').textContent=reply+'。请回到手机，点「停止 Wi-Fi」后再启动游戏。';
+        confirmed=total;totalBar();$('file').textContent='已通过手机校验';$('part').textContent='';
+        $('filebar').value=1;finished=true;break
+      }catch(e){
+        if(confirmed>last){retry=0;last=confirmed}
+        if(stopped||e.final||retry>=4)throw e;
+        pause.hidden=false;
+        $('guide').textContent='断点已保留。'+e.message;
+        for(let k=(1<<retry)*5;k>0;k--){
+          guard();label('重连 '+(retry+1)+'/4，'+Math.ceil(k/5)+' 秒后继续');
+          await new Promise(resolve=>setTimeout(resolve,200))
+        }
+      }
+    }
+  }catch(e){
+    label(stopped?'已暂停，断点已保留':e.message,true);
+    $('guide').textContent='手机仍在导入页可点继续。若已停止服务，请打开新网址，选择同一文件夹。';
+    b.textContent='继续上传'
+  }finally{
+    $('rate').textContent=$('eta').textContent='—';
+    b.disabled=f.disabled=finished;pause.hidden=true;
+    if(!finished)$('choose').classList.remove('disabled');
+    busy=false
+  }
+}
+b.onclick=start;
+
+</script></html>

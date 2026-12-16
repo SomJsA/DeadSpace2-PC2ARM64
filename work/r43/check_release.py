@@ -1,0 +1,44 @@
+from pathlib import Path
+import json, hashlib, re, zipfile
+base=Path.cwd().parents[1]
+d=base/'deliverables'
+e=base/'evidence/r43'
+f=d/'README.md'
+index="[安卓 R43 · Wi-Fi 续传和声音修复](README-R43.md) · [0.2.20 测试包](DS2-Android-0.2.20-Tester.zip) · [安装指南](DS2-Android-0.2.20-Guide.pdf) · [实测记录](../evidence/r43/RESULT.md)"
+doc={base/'work/r43/NOTES.md':"# R43 构建与回归\n\n本轮发布输入位于本目录。已交付版本使用 work/build/r43/w4，代码 22。签名包、说明和仅含四件的测试包见 [交付索引](../../deliverables/README-R43.md)。[实测记录](../../evidence/r43/RESULT.md) 区分真机、电脑回环和用户听音。\n\n## 增量与重建\n\n- 在本目录运行 `python -B build.py <新的小写标签>`，使用项目原有的 JDK、Android SDK 35、NDK、签名材料及 R41 缓存。构建目标为 Android ARM64，min API 29。已封包标签受保护，重建要用空目录。不要以 W1/W2/W3 作为分发包。\n- `audio_fix.py` 读取原 host 的 dsound.c，生成 Android 专用版本。确认原 R41 链接产物可逐字节复现后，重编译一个对象，另外 866 个复用。默认播放端点映射到 AAudio，枚举和 GetDeviceID 使用同一标识。输出符号改为强引用。已验证缓存见 work/build/r43/sound1/native/proof.json。旧包及 ext 原件保留。\n- `build.py` 从 R41 生成 Java 树，使用本目录的 WifiImportServer.java、ResumeImport.java、wifi_ui.txt 及 wifi.html，复用 R41 内容识别及备份切换，保留 R42 字幕额外分段提示。构建完成后核对载荷清单和 APK 签名。后续版本应带上音频修复和 Wi-Fi 页面资源。\n- `../tester-0220/guide.py` 生成安装 PDF。`../tester-0220/package_tester.py` 以 W4 固定摘要校验 APK、已试听的库、网页、界面、说明和归档，验证解压后校验值。发布新版本时需要重设版本号及摘要。\n\n## 断点工作方式\n\n手机应用文件目录内的 `.ds2-wifi-base-v1` 和 `.ds2-wifi-addons-v1` 互相独立。清单绑定文件名、长度、修改时间和抽样指纹。电脑按 8 MiB 计算 CRC32，允许合并同一文件内的 1、2、4 或 8 块。手机分块核实长度与校验值，按顺序写入检查记录。每块校验记录写入后强制更新状态，块内仍以 300 毫秒间隔更新，避免中断后停在旧百分比。接收时合并成 256 KiB 存储写入。4 个连接处理线程加单写入锁，避免空闲预连接独占入口或多个上传互相覆盖。\n\n重新打开服务后，手机复核已记录的连续数据，截去损坏或没有记录的末尾，电脑比对相同前缀再续传。失败时保护已安装目录。只有内容检查通过且收到最终提交才切换。清除断点需要在对应模式下单独确认。CRC32 用于发现传输错误，仍应只在可信局域网使用，避免在日志、聊天和截图里保存临时网址。\n\n## 本机回归\n\n以当前发布页和一致的编译标签在本目录运行，回环地址仅绑定本机。浏览器用 Edge，服务端使用发布 Java 源码与本地环境适配。各用例使用独立临时目录。\n\n| 命令 | 检查范围 |\n| --- | --- |\n| `python -B test_local.py w4` | 预连接、错误清单与校验值、断流、异常退出、损坏回退、仅补丁、71 件暂停与恢复、保留旧目录 |\n| `python -B verify_progress.py w4` | 逐块核对手机端状态文本与已确认字节 |\n| `python -B verify_batch.py w4` | 同一批第 2 块校验失败，重启保留第 1 块，后续按字节复核 |\n| `python -B test_big.py w4` | 约 2.2 GB 合成首件，丢一次确认，浏览器自动恢复和 71 件校验 |\n| `python -B test_full.py w4` | 只读本地本体及 Addons 组合成已处理目录，独立写入和提交 72 件，逐件比对预存 SHA-256。需另留至少一份完整数据空间 |\n\n实机由 Android 协调会话执行。`device_batch.py` 使用固定合成文件，拦截提交。cut 的已收块数以手机实存及返回值核对，resume 通过 DS2_TEST_SAVED 指定该数量。不要把临时网址写进测试记录。W1/W2 探针和首次单文件基线保留作参考。\n",e/'RESULT.md':"# Android R43 · 0.2.20-internal（22）验证记录\n\n2026-12-16 至 17 日，香港时间。安卓测试机为一加 PJE110。最终保留 w4，包名 `io.github.ds2port`，手机回读与[单独 APK](../../deliverables/DS2Game-arm64-0.2.20-internal.apk)和[测试 ZIP](../../deliverables/DS2-Android-0.2.20-Tester.zip)中的 APK 一致。APK 长度 43,099,064 字节，SHA-256 为 `388ce2ebecda4a520bd3b1736235f5459d76fd5e6e1aa46f121e161b1c06a3e3`。\n\n## 默认播放设备\n\n旧版 21 的音量项均为 100，系统媒体音量 60/160，无静音。23:36 冷启后第 8、16 秒没有观察到该进程的播放轨。检查代码发现默认播放设备解析路径会返回无驱动。R43 将默认端点映射到 Android AAudio，消除对空输出实现的依赖。原链接复现一致，只重编译 dsound.o，复用其余 866 个对象。[基线](audio/device/base/RESULT.md) · [单独替换音频实现](audio/device/sound1/RESULT.md) · [链接核验](../../work/build/r43/sound1/native/proof.json)\n\n| 实测 | 观察结果 |\n| --- | --- |\n| 23:41 片头，sound1 | 现场确认 PJE110 扬声器有声。两段峰值 / RMS 为 27342 / 4969、10987 / 2219。其他设备的声音不计入。 |\n| 23:44 主线 15，sound1 | 隔离副本加载至第五章存档台。现场确认环境声正常。入场后 32 秒未用脚本控制角色。两段为 7362 / 956、4744 / 940，48 kHz，轨道活跃。 |\n| w2 片头 | 48 kHz 活跃扬声器轨，峰值 / RMS 27342 / 4969。欠载、短写、掉帧和错误均为零，和两次听音的计数一致。 |\n| 最终 w4 | 与 sound1、w2、w3 的 libds2.so 逐件 SHA-256 一致。相对 w3 只更新 classes.dex 内的进度刷新。w4 实机验证聚焦导入，未重复听音。 |\n\n[片头原始记录](audio/device/listen/) · [主线 15](audio/device/load15/RESULT.md) · [w2 复核](device/w2/RESULT.md)\n\n## Wi-Fi 实机\n\n旧版上传单个文件时序号不动。[旧页复现记录](../../work/wifi-0219-probe/trace.json)说明在 1/71 时数据仍可能传输。测试者没有提供当时的文件名或流量数据，无法据此解释其超过 20 分钟的停留。新版本显示文件和总进度、已传字节、速度和时间估计。网页可暂停及重试，手机重启服务后可用新网址和原文件夹恢复。\n\n单次样本为 192 MiB 的合成大文件，附 6 件占位文件。电脑端 Edge 计时从首个大块发出到最后大块应答，排除选目录、浏览器启动和最终提交。以下数值是 MiB/s，启动器用十进制 MB/s 显示。\n\n| 版本 | 大文件耗时（秒） | 吞吐量（MiB/s） | 范围 |\n| --- | ---: | ---: | --- |\n| [旧上传页](device/old-front/RESULT.md) | 3.287 | 58.41 | 1 次，sound1 使用旧版启动器 |\n| [w1](device/w1/RESULT.md) | 6.692 | 28.69 | 1 次，初始分块 |\n| [w2](device/w2/RESULT.md) | 3.690 | 52.04 | 1 次，直接发送文件切片 |\n| [w3](device/w3/RESULT.md) | 3.430 / 4.316 / 3.391 | 55.98 / 44.49 / 56.62 | 3 次，自适应请求大小，中位 55.98 |\n\n同一网络仍存在波动，未证明稳定快于旧版。旧版另一次在页面载入阶段超时，未进入上传，未计入吞吐量。[超时记录](device/old/RESULT.md)\n\n**最终版断点测试通过。** 在手机确认第 0–5 块、合计 48 MiB 后停止服务并退出进程。重开进程及新网址后只发第 6–23 块、合计 144 MiB，用时 2.809 秒。120 字节 CRC32 记录及 7 个文件内容全部匹配。此前 w1→w2 同签升级时另有 40 MiB 保留、仅传剩余 152 MiB 的样本。旧版 0.2.19 未完成的传输没有此记录，必须重新开始一次。\n\n最后一次改动修复了进度显示。w3 中断时手机保存 48 MiB，但页面停留在 23.0%，原因是 300 毫秒刷新节流。w4 在每块校验记录写入后立即发布进度，实机显示「已校验」「25.0%  50.3 / 201.3 MB」，最终 100.0%，与文件和校验记录一致。该轮补传为 51.27 MiB/s。没有重跑 w4 三轮整传，表中三轮是相同网页和批量策略的 w3。\n\n[修复前](device/w3-resume/RESULT.md) · [中断](device/w4/cut.json) · [恢复](device/w4/resume.json) · [手机校验及归还](device/w4/timeline.txt) · [进度与记录对照](host/progress-w4.txt)\n\n实际手机各次均禁止提交合成数据。用启动器清除了本轮断点并核实，未改动个人存档、启动偏好、环境配置及已安装目录。00:08:47 复核无进程、无暂存，黑屏应用前台，保持解锁，100%，29.8°C。\n\n## 主机端提交和异常处理\n\n在 Windows 运行 Edge 与只绑定回环地址的 JVM 服务，使用最终网页和导入处理代码，临时目录与手机隔离。以下实测覆盖最终提交，不用于推算无线速度。\n\n- [71 件回归](host/tests-w4.txt)通过。空闲预连接期间打开页面约 31 毫秒，验证了暂停和重启、拒绝残缺提交、冲突、异常退出、损坏后回退、备份旧目录和补丁独立导入。\n- [批内故障](host/batch-w4.txt)故意给第二块错误校验值。重启后保留第一块，从第二块续传，结果逐字节一致。\n- [大文件断线](host/large-w4.json)使用含 2,200,768,512 字节首件的 71 件合成目录。模拟一次应答丢失，浏览器自动重连，最终 71 件完整匹配。\n- [72 件真实文件](host/local72-w4.json)使用只读本体和补丁目录组合成已处理文件列表。输出 13,192,015,351 字节，72 件路径、长度和 SHA-256 与预存清单全部一致。识别 Severed 第 3 号包及 Marker Patch 配置。未把真实游戏目录通过 Wi-Fi 重新写入手机。\n\n[安装说明](../../deliverables/README-R43.md) · [构建和回归方法](../../work/r43/NOTES.md) · [交付件摘要](../../work/tester-0220/output/verified.json)\n", d/'README-R43.md':"# Android R43 · Wi-Fi 续传及声音修复\n\n[测试包（内含 APK、PDF、纯文字说明和校验值）](DS2-Android-0.2.20-Tester.zip) · [单独 APK](DS2Game-arm64-0.2.20-internal.apk) · [安装指南](DS2-Android-0.2.20-Guide.pdf) · [文字版](DS2-Android-0.2.20-Readme.txt) · [实测记录](../evidence/r43/RESULT.md)\n\n**0.2.20-internal（22）** 可直接覆盖同签名旧版。请保留应用数据。已成功导入的本体、补丁和存档都能继续使用。包内不含 PC 游戏数据。\n\n## 给停在 1/71 的测试者\n\n1. 旧版传到一半时，先停止旧 Wi-Fi 服务。直接安装新版，打开「Wi-Fi 导入」。\n2. 电脑用 Edge 或 Chrome 打开手机当前显示的完整网址。选原游戏根目录，点「上传 / 续传」。0.2.19 没有分块记录，未完成的上传需要重新传一次。\n3. 第一个文件可能有几 GB。文件序号不动时，查看当前文件、进度条、已传字节和速度。手机保持导入页在前台。\n4. 如需中断，点「暂停」。同一页可点「继续上传」。如关闭服务或进程，重新选择同一导入模式，用新网址选原文件夹，保持文件内容及修改时间不变。双方会核对分块，再从上次校验通过的位置继续。仅在决定放弃当前断点时使用「清除断点」。\n5. 看到「导入完成」后，在手机点「停止 Wi-Fi」再启动。请不要分享含随机路径的导入网址。如仍很慢，请反馈卡住的文件名、已传字节、速度和等待时长。也可以走「选择目录读取」→「导入到本机」。\n\n## 这次验证了什么\n\n- 修复默认播放设备识别。PJE110 的片头和主线 15 号档环境声均经现场听音确认。最终 APK 沿用同一份已验证的音频实现。\n- 手机端支持每 8 MiB 记一次进度，读写错误可从通过校验的部分恢复。完整导入和仅补丁各自保存进度。浏览器根据实测速率合并同一文件的分块，减少等待。\n- PJE110 同一局域网使用相同导入策略的上一构建三轮 192 MiB 上传中位速度为 55.98 MiB/s。旧版单次为 58.41 MiB/s，尚不能认定峰值或稳定速度有提升。最终版在 192 MiB 的文件上传到 25% 时停止服务，重开后只补传剩下的 144 MiB，校验通过。不同路由器、无线信号和存储性能会影响结果。\n- 未改变 iOS 版本。安卓 APK 的 SHA-256 为 `388ce2ebecda4a520bd3b1736235f5459d76fd5e6e1aa46f121e161b1c06a3e3`。\n"}
+read=lambda p:json.loads(p.read_text('utf-8-sig'))
+sha=lambda b:hashlib.sha256(b).hexdigest()
+for p,value in doc.items():
+    if p.exists():assert value==p.read_text('utf8'),p
+    for target in re.findall(r'\]\(([^)]+)\)',value):
+        hit=(p.parent/target).resolve()
+        assert hit.is_relative_to(base) and (hit.exists() or hit in doc),hit
+for item in ('w4/cut','w4/resume','w3-resume/cut','w3-resume/resume','w3/speed1','w3/speed2','w3/speed3'):
+    x=read(e/('device/'+item+'.json'))
+    expected=range(6) if item.endswith('cut') else (range(6,24) if item.endswith('resume') else range(24))
+    assert x['commit']==False and x['pieces']==list(expected) and x['payload']==len(expected)*8388608 and x['exit']==0 and set(x['http'])=={200}
+assert read(e/'host/local72-w4.json')['verified'] and read(e/'host/large-w4.json')['all_match']
+def byname(filename):
+    return (d/filename).read_bytes()
+checks=read(base/'work/tester-0220/output/verified.json')
+assert len(checks)==4
+for key,value in checks.items():
+    data=byname(key)
+    assert value['bytes']==len(data) and value['sha256']==sha(data)
+with zipfile.ZipFile(d/'DS2-Android-0.2.20-Tester.zip') as z:
+    assert z.testzip() is None and len(z.namelist())==4
+    for name in z.namelist():
+        if name!='SHA256SUMS.txt':assert z.read(name)==byname(name)
+assert '388ce2ebecda4a520bd3b1736235f5459d76fd5e6e1aa46f121e161b1c06a3e3' in (e/'device/w4/timeline.txt').read_text('utf-8-sig')
+original=f.read_bytes()
+head,sep,rest=original.partition(b'\n')
+assert head.decode('utf-8-sig').strip().startswith('# ') and sep
+lineend=b'\r\n' if head.endswith(b'\r') else b'\n'
+for dest,content in doc.items():
+    if not dest.exists():
+        with dest.open('xb') as output:output.write(content.encode('utf8'))
+if index.encode() not in rest:
+    assert b'README-R43' not in original and f.read_bytes()==original
+    f.write_bytes(head+sep+lineend+index.encode()+lineend+rest)
+assert f.read_bytes().count(index.encode())==1
+print('PASS docs and links, 4 artifacts, 4 ZIP entries, 3 complete and 4 split Wi-Fi measurements, W4 on device.')

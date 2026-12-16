@@ -1,0 +1,69 @@
+    private final Runnable refreshWifi=new Runnable(){
+        public void run(){
+            WifiImportServer active=wifiServer;
+            if(active==null)return;
+            String mode=wifiPatch?"仅补丁":"完整导入";
+            String msg=mode+"  ·  在电脑浏览器打开\n"+active.url()+"\n"+active.status();
+            if(!msg.contentEquals(statusView.getText())){
+                statusView.setTextColor(Color.rgb(169,228,222));
+                statusView.setText(msg);
+            }
+            forgetWifi.setVisibility(active.hasProgress()?View.VISIBLE:View.GONE);
+            ui.postDelayed(this,500);
+        }
+    };
+    private android.widget.Button forgetWifi;
+    private boolean wifiPatch;
+    private void forgetIncomplete(){
+        final WifiImportServer current=wifiServer;
+        if(current==null||!current.hasProgress()||busy)return;
+        new AlertDialog.Builder(this)
+            .setTitle("清除"+(wifiPatch?"补丁":"本体")+"导入断点？")
+            .setMessage("请先在电脑端暂停。只删除这次 Wi-Fi 导入的未完成副本。已安装的数据和存档保留。")
+            .setNegativeButton("取消",null)
+            .setPositiveButton("清除断点",(dialog,which)->{
+                if(wifiServer!=current||busy)return;
+                busy=true;
+                worker.execute(()->{
+                    try{current.clearProgress();}
+                    catch(java.io.IOException error){ui.post(()->toast(error.getMessage()));}
+                    finally{ui.post(()->{busy=false;});}
+                });
+            }).show();
+    }
+    private void importControls(boolean enabled){
+        for(Button x:new Button[]{pickButton,importButton,localButton,validateButton,clearDataButton,clearButton}){
+            x.setEnabled(enabled);x.setAlpha(enabled?1f:.4f);
+        }
+        originalOnly.setEnabled(enabled);
+        useAddons.setEnabled(enabled&&!originalOnly.isChecked());
+        statusView.setTextIsSelectable(!enabled);
+    }
+    private void startWifiImport(File base){
+        if(busy||wifiServer!=null)return;
+        try(java.io.InputStream input=getAssets().open("ds2-wifi.html");
+            java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream()){
+            byte[] data=new byte[8192];
+            for(int n;(n=input.read(data))>0;)bytes.write(data,0,n);
+            wifiPatch=base!=null;
+            wifiServer=new WifiImportServer(targetDir(base),base,WIFI_PORT,MAX_WIFI_BYTES,
+                  bytes.toString("UTF-8"),message->imported(base,message));
+            wifiServer.start();
+            importControls(false);
+            wifiButton.setText("停止 Wi-Fi");
+            refreshWifi.run();
+        }catch(Throwable error){
+            stopWifiImport();
+            post("Wi-Fi 导入启动失败："+error.getMessage(),Color.rgb(235,150,130));
+        }
+    }
+    private void stopWifiImport(){
+        ui.removeCallbacks(refreshWifi);
+        if(wifiServer!=null){
+            wifiServer.stop();
+            wifiServer=null;
+            wifiButton.setText("Wi-Fi 导入");
+            forgetWifi.setVisibility(View.GONE);
+            importControls(true);
+        }
+    }
