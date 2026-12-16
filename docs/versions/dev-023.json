@@ -1,0 +1,24 @@
+{
+  "tag": "dev-023",
+  "kind": "internal",
+  "title": "补齐反向索引表并阻止启动重试",
+  "notes": "补回 14 个地址。温度和电量保护实测有效，已到菜单及原始影片，菜单文字仍缺失。",
+  "reference_build": "dev-023",
+  "android": {
+    "version_name": "0.2.3-internal",
+    "version_code": 5,
+    "file": "DS2Game-arm64-0.2.3-internal.apk",
+    "bytes": 38658651,
+    "sha256": "07cf27830d921010c0d509130cf149e3c3693065faf41f7c645c414f8b3f9515",
+    "entries_sha256": {
+      "classes.dex": "d9c0bf1bf1c7844a3868be39e7c30bdad8b01dcdd05c2e0b58f8c688376890fc",
+      "lib/arm64-v8a/libds2.so": "457becd6a7b1af95c26a7caa629ad8ebc51b650c212a6bce0fd8a638c4c9f577"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "tools/prepare_globals.py",
+    "work/android/java/io/github/ds2port/GamePower.java",
+    "work/docs/ROUND20-23-ANDROID.md"
+  ]
+}
