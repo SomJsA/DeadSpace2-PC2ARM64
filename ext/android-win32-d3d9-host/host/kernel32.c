@@ -1402,27 +1402,35 @@ WINAPI_EXPORT("version.dll", VerQueryValueW, 4)
 /* --------------------------------------------------------------- folders */
 /* SHGetFolderPathAndSubDirW: the guest's profile folders are the host's data mounts
  * (files.c maps C:\Users\Player\Documents, AppData and Public\Documents). */
-static void copy_wide(uint32_t to, const unsigned short *from)
-{
-    for (unsigned i = 0; from[i]; ++i) MEM16(to + 2u * i) = from[i];
-    MEM16(to + 2u * (unsigned)wcslen((const wchar_t *)from)) = 0;
-}
-
 WINAPI_EXPORT("shell32.dll", SHGetFolderPathAndSubDirW, 6)
 {
     uint32_t csidl = ARG(1), sub = ARG(4), path = ARG(5);
-    if (!path) return 0x80004005u;
-    const unsigned short *folder;
+    if (!path) return 0x80070057u;
+    /* Android wchar_t is 32 bits. A cast to unsigned short would terminate
+     * the guest's UTF-16 string after the first drive letter. */
+    const char *folder;
     switch (csidl & 0xFFu) {
-    case 0x1au: folder = (const unsigned short *)L"C:\\Users\\Player\\AppData\\Roaming"; break;
-    case 0x1cu: folder = (const unsigned short *)L"C:\\Users\\Player\\AppData\\Local"; break;
-    default:    folder = (const unsigned short *)L"C:\\Users\\Player\\Documents"; break;
+    case 0x1au: folder = "C:\\Users\\Player\\AppData\\Roaming"; break;
+    case 0x1cu: folder = "C:\\Users\\Player\\AppData\\Local"; break;
+    case 0x23u: folder = "C:\\ProgramData"; break;
+    default:    folder = "C:\\Users\\Player\\Documents"; break;
     }
-    copy_wide(path, folder);
-    if (sub) {
-        unsigned used = (unsigned)wcslen((const wchar_t *)folder);
-        MEM16(path + 2u * used) = '\\';
-        copy_wide(path + 2u * (used + 1u), (const unsigned short *)GPTR(sub));
+    uint16_t tail[260];
+    uint32_t count = 0, used = (uint32_t)strlen(folder);
+    while (sub && count < 260) {
+        if (!void_vm_readable(sub + 2u*count, 2)) return 0x80070057u;
+        uint16_t ch = MEM16(sub + 2u*count);
+        if (!ch) break;
+        tail[count++] = ch;
+    }
+    uint32_t total = used + (count ? 1u : 0u) + count + 1;
+    if (total > 260) return 0x8007007au;
+    if (!void_vm_writable(path, 2u*total)) return 0x80070057u;
+    void_utf8_to_gw(folder, path, used+1);
+    if (count) {
+        MEM16(path + 2u*used) = '\\';
+        memcpy(GPTR(path + 2u*(used+1)), tail, 2u*count);
+        MEM16(path + 2u*(total-1)) = 0;
     }
     return 0;
 }

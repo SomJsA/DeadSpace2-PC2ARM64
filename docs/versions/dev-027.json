@@ -1,0 +1,25 @@
+{
+  "tag": "dev-027",
+  "kind": "internal",
+  "title": "设置安卓默认值并校验构建数据",
+  "notes": "留存启动检查、标题与内部构建说明。",
+  "reference_build": "dev-027",
+  "android": {
+    "version_name": "0.2.7-internal",
+    "version_code": 9,
+    "file": "DS2Game-arm64-0.2.7-internal.apk",
+    "bytes": 38662747,
+    "sha256": "8124d56163a8b01a28da0054d009398bc777f3219367bd7b1603e0a1e6881cbe",
+    "entries_sha256": {
+      "classes.dex": "f869baa565e70b912ec1043261644436a1301fabee5dfa08606f10de250044ac",
+      "lib/arm64-v8a/libds2.so": "a6c7b3f22707b021ef2a0a7cdb52cd6ece9d86e394525779fb26fcc3ec2ef3d5"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/kernel32.c",
+    "tools/check_apk_data.py",
+    "tools/patch_android_defaults.py",
+    "work/docs/ROUND27-BUILD.md"
+  ]
+}
