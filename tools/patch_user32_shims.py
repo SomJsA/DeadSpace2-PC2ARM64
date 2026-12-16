@@ -1,17 +1,18 @@
 from pathlib import Path
 
-p = Path(r'F:\DS2-Android-DSH\ext\android-win32-d3d9-host\host\user32.c')
+p = Path(__file__).resolve().parents[1] / 'ext/android-win32-d3d9-host/host/user32.c'
 t = p.read_text(encoding='utf-8')
 
-t += '''
+batch = '''
 
 /* --------------------------------------------------- single instance etc. */
 /* The port is one guest process: no other window exists to find, the keyboard
  * is the virtual one and notifications are not delivered. */
 WINAPI_EXPORT(U32, FindWindowW, 2) { (void)ARG(0); (void)ARG(1); return 0; }
 WINAPI_EXPORT(U32, FindWindowA, 2) { (void)ARG(0); (void)ARG(1); return 0; }
-WINAPI_EXPORT(U32, GetKeyNameTextW, 4) { (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3); return 0; }
-WINAPI_EXPORT(U32, GetKeyNameTextA, 4) { (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3); return 0; }
+/* x86 stdcall: lParam, lpString, cchSize. Never pop the saved ESI slot. */
+WINAPI_EXPORT(U32, GetKeyNameTextW, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
+WINAPI_EXPORT(U32, GetKeyNameTextA, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, MapVirtualKeyExA, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, MapVirtualKeyExW, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, GetKeyboardLayout, 1) { (void)ARG(0); return 0x04090409u; }
@@ -41,5 +42,9 @@ WINAPI_EXPORT(U32, UnregisterDeviceNotification, 1) { (void)ARG(0); return 1; }
 WINAPI_EXPORT("imm32.dll", ImmDisableIME, 1) { (void)ARG(0); return 1; }
 '''
 
-p.write_text(t, encoding='utf-8')
+if 'WINAPI_EXPORT(U32, GetKeyNameTextW,' in t:
+    if batch.strip() not in t:
+        raise SystemExit('existing shims differ, review instead of appending duplicates')
+    raise SystemExit(0)
+p.write_text(t + batch, encoding='utf-8')
 print('added user32 batch shims')

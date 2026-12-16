@@ -1,0 +1,22 @@
+{
+  "tag": "dev-020",
+  "kind": "internal",
+  "title": "修正 GetKeyNameTextW 的栈清理",
+  "notes": "真机通过此前的崩溃点，后续仍遇 Lua 返回路径崩溃。早期包含 PC 映像，仅保存校验值。",
+  "reference_build": "dev-020",
+  "android": {
+    "version_name": "0.2.0-internal",
+    "version_code": 2,
+    "file": "DS2Game-arm64-0.2.0-internal.apk",
+    "bytes": 45806171,
+    "sha256": "5ecba7b341f72332817320c77ad585bba18adc685b24d636496796a0e999207f",
+    "entries_sha256": {
+      "classes.dex": "a6c2d92aee447c42da9d7af9b4b0cf9301dd42d5a65313b1c1ce72c77c2fe735",
+      "lib/arm64-v8a/libds2.so": "205b014be1ede69cd7ba413af2378f77b3dd5bdca1a354017c52c396393e7c8f"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "tools/patch_user32_shims.py"
+  ]
+}
