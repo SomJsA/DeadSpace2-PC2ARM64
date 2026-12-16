@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抗锯齿与超采样 · DS2 Android</title>
+<style>
+:root{color-scheme:dark;--a:#72e6da;--b:#ffbf86;--rule:#29404a;--sub:#a5bec7;--card:#10242e}
+*{box-sizing:border-box}body{background:#08141b;color:#f3f8fa;font:16px/1.7 "Microsoft YaHei",system-ui,sans-serif;margin:0}
+main{max-width:1300px;margin:auto;padding:30px clamp(15px,4vw,58px) 56px}
+a{color:var(--a);text-underline-offset:4px}h1,h2,p,figure{margin:0}
+.kicker{font:600 12px/2.9 Consolas,monospace;letter-spacing:.15em;color:var(--a)}
+h1{font-size:clamp(25px,3.3vw,40px);font-weight:600;line-height:1.35}
+h2{font-size:22px;margin-top:34px}p{color:var(--sub);margin:8px 0 14px}strong{color:#ecf7fa}nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+button,select{font:inherit;font-size:15px;color:#d6e5eb;border-radius:9px;background:var(--card);border:1px solid var(--rule);padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{color:#072027;background:var(--a);font-weight:600;border-color:var(--a)}
+button:hover,select:hover{border-color:#92c8ca}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center;gap:14px;margin:10px 0}
+select{max-width:100%;width:100%}#lhs{color:var(--a)}#rhs{color:var(--b)}
+#viewer{position:relative;border:1px solid var(--rule);overflow:hidden;border-radius:10px;cursor:ew-resize;touch-action:pan-y;aspect-ratio:2.2;background:#000}
+#viewer canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+#divider{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 12px #000;pointer-events:none}
+#divider::after{content:'‹  ›';position:absolute;top:50%;left:1px;white-space:pre;transform:translate(-50%,-50%);font:bold 22px/32px system-ui;text-align:center;background:#071b24e8;width:32px;border:1px solid white;border-radius:50%}
+#slider{width:100%;accent-color:var(--a);height:18px;margin:12px 0 2px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:14px}.foot a:last-child{color:var(--b)}
+.callout{background:var(--card);border-left:3px solid var(--a);padding:12px 18px;margin:18px 0;border-radius:0 8px 8px 0;font-size:15px}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:15px}td,th{padding:11px 14px;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}th{color:var(--sub);font-weight:500}tr:nth-of-type(4){color:var(--a)}
+section{margin-top:20px;border-top:1px solid var(--rule)}small{color:var(--sub);font-size:14px}details{margin-top:14px}summary{cursor:pointer}
+figure{margin:14px 0 22px}figure img{border-radius:10px;width:100%;display:block}figcaption{margin-bottom:6px;color:var(--sub)}
+@media(max-width:640px){.kicker{letter-spacing:.045em;font-size:11px;word-spacing:0}main{padding-top:18px}nav{gap:6px}button,select{font-size:13px;padding:6px 8px}.choices{gap:5px}.foot{font-size:13px}#viewer{aspect-ratio:1.27}#divider::after{width:26px;line-height:26px}p{font-size:14px}}
+</style></head>
+<body><main>
+<div class="kicker">DS2　/　ANDROID　/　0.2.15　·　2026-12-15</div>
+<h1>抗锯齿、锐化与超采样</h1>
+<p>OnePlus PJE110　·　第一章主线 02　·　基础分辨率 1080p　·　输出 2376 × 1080</p>
+<nav id="pairs" aria-label="比较项目"></nav>
+<div class="choices">
+<select id="lhs" aria-label="左侧画面"></select><button id="swap">⇄ 交换</button><select id="rhs" aria-label="右侧画面"></select></div>
+<div id="viewer"><canvas id="one"></canvas><canvas id="two"></canvas><div id="divider"></div></div>
+<input type="range" min="0" max="1000" value="500" id="slider" aria-label="左右分界线">
+<div class="foot"><a id="raw1">左图原始 PNG</a><span>拖动分界线对照同一区域</span><a id="raw2">右图原始 PNG</a></div>
+<nav id="zooms" aria-label="局部放大"></nav>
+<nav id="moments" aria-label="取样时刻"></nav>
+<div class="callout" id="summary" aria-live="polite"></div>
+<small>局部视图按整数倍最近邻放大。所有画面来自同一台安卓手机的原始 PNG。读档后没有操作角色，待机姿势和场景光照有轻微差别。</small>
+<section><h2>在启动器里设置</h2>
+<p>「游戏设置」直接选择抗锯齿，进入「全部设置项」的「显示」组可分别更改超采样倍率和画面锐化。保存后重新启动游戏。这里的超采样倍率乘在宽度和高度上。</p>
+<p>对比「FXAA / 组合」时，右侧将 1.5×、SMAA 1× 与轻度锐化叠加。点「1.5× / 组合」可以在相同内部像素数下观察组合效果。</p><figure><a href="options.png"><img src="options.png" alt="FXAA、SMAA、组合模式和 2× 超采样"></a></figure></section>
+<section><h2>先看肩甲和灯带</h2>
+<p>四组没有额外超采样，分别是抗锯齿关闭、FXAA、SMAA 1× 和 FXAA 配中等锐化。放大查看肩甲分界线，留意细节和锯齿的变化。</p>
+<figure><a href="effects.png"><img src="effects.png" alt="抗锯齿与锐化四组原像素截图"></a></figure>
+<h2>提高内部渲染分辨率</h2>
+<p>四组都关掉 FXAA、SMAA 和锐化，只改变宽高倍率。2× 时处理的像素数量是 1× 时的四倍。点击图卡可查看原尺寸。</p>
+<figure><a href="resolution.png"><img src="resolution.png" alt="1 倍至 2 倍超采样原像素截图"></a></figure></section><section><h2>原图和日志</h2>
+<p>目标上限 30 FPS，记录每组实景最后两次帧率统计。内存为取图后单次抽样。</p>
+<div style="overflow:auto"><table><thead><tr><th>条件</th><th>实际渲染尺寸</th><th>FPS</th><th>进程 PSS</th><th>查看</th></tr></thead><tbody id="stats"></tbody></table></div>
+
+<details open><summary>测试说明与记录</summary>
+<p>原生关闭抗锯齿和 FXAA 原设置沿用同机 R35 的两组实测。其他组来自 R36 试验包，正式包与试验包的原生库、设置与启动器代码按哈希核对。每组读入同一个 2026 年 2 月的主线 02 存档，取两张原始输出。按启动器选定的基础分辨率计算倍率，先渲染，再按面积缩回。SMAA 在还原到基础分辨率之后运行，锐化最后处理。</p>
+<p>仅限这一个静止机位。加载耗时、打斗时帧率、长时间温升和画面闪烁没有在此测试。</p>
+<a href="RESULT.md">配置与测试结果</a>　<a href="measures/metrics.json">原图校验和取样数据</a>　<a href="../r35-clarity/index.html">上轮分辨率和模糊对照</a>
+</details></section></main><script>
+const data=__MODELS__, order=['b','a','smaa','sharp','s125','s150','s200','mix'];
+const $=id=>document.getElementById(id);
+const base=k=>['a','b'].includes(k)?'../r35-clarity/device/'+k+'/':'device/'+k+'/';
+const file=(key,n)=>base(key)+'frame'+n+'.png';
+const pairs=[
+ ['FXAA / SMAA','a','smaa','比较两种抗锯齿。着重看护甲边缘的斜线与细纹，以及高亮区域的边缘。'],
+ ['FXAA / 中锐化','a','sharp','两边都开 FXAA，右侧追加中等锐化。'],
+ ['无抗锯齿 / SMAA','b','smaa','两边游戏渲染尺寸相同，右侧开启三步 SMAA 1×。'],
+ ['原生 / 1.25×','b','s125','两边均关后处理抗锯齿。右侧先以 2970 × 1350 渲染。'],
+ ['原生 / 1.5×','b','s150','右侧以 3564 × 1620 渲染，每个输出像素平均对应 2.25 个渲染像素。'],
+ ['1.5× / 2×','s150','s200','两边都关闭后处理抗锯齿。比较肩甲细线、存档终端和斜边。'],
+ ['FXAA / 组合','a','mix','左侧为原来的 1080p 和 FXAA，右侧为 1.5× 超采样还原后叠加 SMAA 和轻度锐化。'],
+ ['1.5× / 组合','s150','mix','两边都渲染 3564 × 1620，右侧增加 SMAA 与轻度锐化。'],
+ ['FXAA / 2×','a','s200','左侧沿用你的 1080p 和 FXAA。右侧将宽高分别加倍，关闭 FXAA 后缩回屏幕。']
+];
+const views=[['全画面',1188,540,0],['臂甲',797,542,2],['背部灯带',603,507,2],['终端',1195,535,2],['墙面',1706,468,2],['地板斜线',358,900,2]];
+let current=1, frame=1, gen=0;
+const cache=new Map();
+function photo(key,n=frame){
+ const id=key+n;
+ if(!cache.has(id)){const im=new Image();im.src=file(key,n);cache.set(id,im.decode().then(()=>im));}
+ return cache.get(id);
+}
+function mark(group,i){Array.from($(group).children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)))}
+function add(group,label,fn){const el=document.createElement('button');el.textContent=label;el.onclick=fn;$(group).appendChild(el)}
+function slide(){
+ const value=Number($('slider').value)/10;
+ $('two').style.clipPath='inset(0 0 0 '+value+'%)';
+ $('divider').style.left=value+'%';$('divider').style.display=value===0||value===100?'none':'block';
+}
+async function draw(){
+ const seq=++gen;
+ const l=$('lhs').value,r=$('rhs').value;
+ const i=pairs.findIndex(p=>p[1]===l&&p[2]===r);
+ mark('pairs',i);mark('zooms',current);mark('moments',frame-1);
+ $('summary').textContent=i<0?data[l].long+'　对照　'+data[r].long:pairs[i][3];
+ $('raw1').href=file(l,frame);$('raw2').href=file(r,frame);
+ const images=await Promise.all([photo(l),photo(r)]);if(seq!==gen)return;
+ const [,cx,cy,z]=views[current],box=$('viewer'),w=box.clientWidth,h=box.clientHeight;
+ images.forEach((im,index)=>{
+    const c=index?$('two'):$('one');c.width=w;c.height=h;
+    const ctx=c.getContext('2d',{alpha:false});ctx.imageSmoothingEnabled=!z;
+    if(!z){const s=Math.min(w/2376,h/1080);ctx.drawImage(im,(w-2376*s)/2,(h-1080*s)/2,2376*s,1080*s)}
+    else {
+       let x=Math.max(w-2376*z,Math.min(0,Math.round(w/2-cx*z))),y=Math.max(h-1080*z,Math.min(0,Math.round(h/2-cy*z)));
+       ctx.drawImage(im,x,y,2376*z,1080*z);
+    }
+ });
+ slide();document.body.dataset.loaded=String(seq);
+}
+order.forEach(k=>{
+ const d=data[k];['lhs','rhs'].forEach(id=>$(id).add(new Option(d.label,k)));
+ const row=$('stats').insertRow();
+ [d.long,d.render.join(' × '),d.samples.map(s=>s[1].toFixed(1)).join(' / '),d.pss?d.pss+' MiB':'—'].forEach(s=>row.insertCell().textContent=s);
+ const links=row.insertCell();
+ for(const [title,target] of [['图 1',file(k,1)],['图 2',file(k,2)],['日志',base(k)+'ds2.log'],['配置',base(k)+'configuration.json']]){
+   const a=document.createElement('a');a.textContent=title;a.href=target;links.append(a,'　');
+ }
+});
+function preset(i){$('lhs').value=pairs[i][1];$('rhs').value=pairs[i][2];$('slider').value=500;draw()}
+pairs.forEach((p,i)=>add('pairs',p[0],()=>preset(i)));
+views.forEach(([v],i)=>add('zooms',v+(i?' ×2':''),()=>{current=i;draw()}));
+['第一帧','约 1 秒后'].forEach((t,i)=>add('moments',t,()=>{frame=i+1;draw()}));
+$('lhs').onchange=$('rhs').onchange=draw;
+$('swap').onclick=()=>{const tmp=$('lhs').value;$('lhs').value=$('rhs').value;$('rhs').value=tmp;draw()};
+$('slider').oninput=slide;
+function move(e){let b=$('viewer').getBoundingClientRect();$('slider').value=1000*(e.clientX-b.left)/b.width;slide()}
+$('viewer').onpointerdown=e=>{$('viewer').setPointerCapture(e.pointerId);move(e)};
+$('viewer').onpointermove=e=>{if($('viewer').hasPointerCapture(e.pointerId))move(e)};
+window.addEventListener('resize',draw);preset(8);
+</script></body></html>

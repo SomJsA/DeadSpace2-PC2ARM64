@@ -1,0 +1,709 @@
+{
+ "version": 36,
+ "items": [
+  {
+   "id": "mode",
+   "title": "操作方式",
+   "section": "操控",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "labels": [
+    "灵活切换",
+    "智能滑动",
+    "双摇杆"
+   ],
+   "default": 0,
+   "note": "灵活切换可在游戏中换布局。智能滑动时左半屏轻推慢走、推远疾跑，右半屏滑动转向。",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": true
+  },
+  {
+   "id": "resolution",
+   "title": "分辨率",
+   "section": "显示",
+   "values": [
+    0,
+    540,
+    720,
+    900,
+    1080
+   ],
+   "labels": [
+    "原生 1∶1",
+    "智能 540p",
+    "智能 720p",
+    "智能 900p",
+    "智能 1080p"
+   ],
+   "default": 720,
+   "note": "原生匹配应用窗口。智能按屏幕比例适配，数字为基础短边上限。",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": true
+  },
+  {
+   "id": "fps",
+   "title": "帧率",
+   "section": "显示",
+   "values": [
+    30,
+    45,
+    60
+   ],
+   "labels": [
+    "30 FPS",
+    "45 FPS",
+    "60 FPS"
+   ],
+   "default": 30,
+   "note": "45 和 60 帧为实验档。实际帧率受负载和刷新率影响。",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": true
+  },
+  {
+   "id": "fxaa",
+   "title": "抗锯齿",
+   "section": "显示",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "labels": [
+    "关",
+    "FXAA",
+    "SMAA 1×"
+   ],
+   "default": 1,
+   "note": "FXAA 更柔和，SMAA 1× 侧重斜边。超采样与锐化在全部设置项的显示组。",
+   "game": "QualityOptions.EdgeAA",
+   "kind": "bool",
+   "marker": true,
+   "quick": true
+  },
+  {
+   "id": "af",
+   "title": "各向异性过滤",
+   "section": "显示",
+   "values": [
+    0,
+    2,
+    4,
+    8,
+    16
+   ],
+   "labels": [
+    "游戏默认",
+    "2×",
+    "4×",
+    "8×",
+    "16×"
+   ],
+   "default": 0,
+   "note": "改善斜视地面与墙面的纹理清晰度，倍率受设备支持限制。",
+   "game": "",
+   "kind": "bool",
+   "marker": true,
+   "quick": false
+  },
+  {
+   "id": "Shadows",
+   "title": "阴影",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "低",
+    "高"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Shadows",
+   "kind": "int",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "ShaderQuality",
+   "title": "着色质量",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "低",
+    "高"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.ShaderQuality",
+   "kind": "int",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "HighLightQuality",
+   "title": "高质量光照",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.HighLightQuality",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Decals",
+   "title": "表面贴花",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Decals",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Bloom",
+   "title": "泛光",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Bloom",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Glow",
+   "title": "发光",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Glow",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "DoF",
+   "title": "景深",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.DoF",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Blur",
+   "title": "画面模糊",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Blur",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "ActorMotionBlur",
+   "title": "角色动态模糊",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.ActorMotionBlur",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Distortion",
+   "title": "扭曲效果",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Distortion",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "Flare",
+   "title": "镜头光晕",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.Flare",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "ManipColor",
+   "title": "色彩处理",
+   "section": "图像细节",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "QualityOptions.ManipColor",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "subtitles",
+   "title": "字幕",
+   "section": "声音与字幕",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "Audio.Subtitles",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "MusicVol",
+   "title": "音乐",
+   "section": "声音与字幕",
+   "values": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "labels": [
+    "0%",
+    "10%",
+    "20%",
+    "30%",
+    "40%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%"
+   ],
+   "default": 100,
+   "note": "",
+   "game": "Audio.MusicVol",
+   "kind": "pct",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "SFXVol",
+   "title": "音效",
+   "section": "声音与字幕",
+   "values": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "labels": [
+    "0%",
+    "10%",
+    "20%",
+    "30%",
+    "40%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%"
+   ],
+   "default": 100,
+   "note": "",
+   "game": "Audio.SFXVol",
+   "kind": "pct",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "VoiceVol",
+   "title": "语音",
+   "section": "声音与字幕",
+   "values": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+   ],
+   "labels": [
+    "0%",
+    "10%",
+    "20%",
+    "30%",
+    "40%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%"
+   ],
+   "default": 100,
+   "note": "",
+   "game": "Audio.VoiceVol",
+   "kind": "pct",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "sensitivity",
+   "title": "滑动视角灵敏度",
+   "section": "操控",
+   "values": [
+    50,
+    75,
+    100,
+    125,
+    150,
+    175,
+    200
+   ],
+   "labels": [
+    "50%",
+    "75%",
+    "100%",
+    "125%",
+    "150%",
+    "175%",
+    "200%"
+   ],
+   "default": 100,
+   "note": "只调节智能滑动的右半屏视角。",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "opacity",
+   "title": "屏幕按键不透明度",
+   "section": "操控",
+   "values": [
+    25,
+    40,
+    55,
+    70,
+    85,
+    100
+   ],
+   "labels": [
+    "25%",
+    "40%",
+    "55%",
+    "70%",
+    "85%",
+    "100%"
+   ],
+   "default": 100,
+   "note": "",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "invertX",
+   "title": "反转水平视角",
+   "section": "操控",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 0,
+   "note": "",
+   "game": "Control.InvertX",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "invertY",
+   "title": "反转垂直视角",
+   "section": "操控",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 0,
+   "note": "",
+   "game": "Control.InvertY",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "assist",
+   "title": "辅助瞄准",
+   "section": "操控",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "",
+   "game": "Control.AimAssistEnabled",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  },
+  {
+   "id": "history",
+   "title": "摇杆输入历史修正",
+   "section": "补丁选项",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 1,
+   "note": "改善摇杆回中后的输入残留。",
+   "game": "",
+   "kind": "bool",
+   "marker": true,
+   "quick": false
+  },
+  {
+   "id": "abxy",
+   "title": "交换 ABXY 按键",
+   "section": "补丁选项",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 0,
+   "note": "同步交换虚拟按键的位置和触发动作。",
+   "game": "",
+   "kind": "bool",
+   "marker": true,
+   "quick": false
+  },
+  {
+   "id": "skip",
+   "title": "跳过片头标志",
+   "section": "补丁选项",
+   "values": [
+    0,
+    1
+   ],
+   "labels": [
+    "关",
+    "开"
+   ],
+   "default": 0,
+   "note": "跳过开场标志影片，保留剧情过场。",
+   "game": "",
+   "kind": "bool",
+   "marker": true,
+   "quick": false
+  },
+  {
+   "id": "supersample",
+   "title": "超采样倍率",
+   "section": "显示",
+   "values": [
+    100,
+    125,
+    150,
+    200
+   ],
+   "labels": [
+    "关",
+    "1.25×",
+    "1.5×",
+    "2×"
+   ],
+   "default": 100,
+   "note": "在选定分辨率上提高渲染宽高后缩回。2× 需要四倍像素，显存和耗电增加。过大时自动降低倍率。",
+   "game": "",
+   "kind": "bool",
+   "marker": true,
+   "quick": false
+  },
+  {
+   "id": "sharpen",
+   "title": "画面锐化",
+   "section": "显示",
+   "values": [
+    0,
+    25,
+    50,
+    75
+   ],
+   "labels": [
+    "关",
+    "轻度",
+    "中等",
+    "强"
+   ],
+   "default": 0,
+   "note": "增强游戏画面中的纹理与细线。建议从轻度开始，过强可能突出锯齿。",
+   "game": "",
+   "kind": "bool",
+   "marker": false,
+   "quick": false
+  }
+ ],
+ "groups": [
+  "操控",
+  "显示",
+  "图像细节",
+  "声音与字幕",
+  "补丁选项"
+ ],
+ "intro": "本软件依赖玩家自备的《死亡空间 2》PC 游戏数据。运行时使用 ARM64 静态重编译和 OpenGL ES 3，无需 JIT。",
+ "patch": "本软件集成了 Wemino / MarkerPatch 的 FXAA 和 SMAA 1× 着色器及查找表，并移植了部分图像和输入修正。超采样和锐化由安卓端实现。Logo 来自原项目。无需安装 Windows 插件，启动器选项优先于 MarkerPatch.ini。",
+ "parts": [
+  "Marker Patch  ·  Wemino\nFXAA、SMAA 与补丁功能参考，随附项目许可文本。\ngithub.com/Wemino/MarkerPatch",
+  "Plastiquewind  ·  移植工具链\nx86-recomp-lifter 离线重编译，android-win32-d3d9-host 提供 Win32 / D3D9 兼容层。宿主源自 phys-winner 的移植工作。GPL-3.0-or-later。",
+  "渲染与运行库\nMojoShader 负责着色器转换，使用 zlib 许可。dlmalloc 负责内存分配，使用 MIT-0 许可。包含 FSR 1 相关代码与 MIT 许可声明。",
+  "内容与存档\n本体使用 DAT 与 movies/en。汉化和 Severed 需另备对应数据。软件不提供原版游戏资源包。游戏名称和标识归各自权利人所有。本项目为非官方移植。"
+ ],
+ "ios": "iOS 15 或更高版本 · ARM64 · OpenGL ES 3 · AudioQueue。此包按 LiveContainer 文稿目录适配。",
+ "android": "Android 10 或更高版本 · ARM64 · OpenGL ES 3 · AAudio。"
+}

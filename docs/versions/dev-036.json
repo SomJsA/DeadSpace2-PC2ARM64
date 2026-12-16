@@ -1,0 +1,47 @@
+{
+  "tag": "dev-036",
+  "kind": "internal",
+  "title": "加入超采样、SMAA 和锐化",
+  "notes": "验证 1.25、1.5、2 倍超采样和单独、组合后处理。",
+  "reference_build": "dev-036",
+  "android": {
+    "version_name": "0.2.15-internal",
+    "version_code": 17,
+    "file": "DS2Game-arm64-0.2.15-internal.apk",
+    "bytes": 43049846,
+    "sha256": "e029ce868d20d10da378ffbcb730203b8e1702daaeb32132cf4a224d1e9c0271",
+    "entries_sha256": {
+      "classes.dex": "89450250077f29b25253973688261e9250e4151814f9956a72c402c77fd55217",
+      "lib/arm64-v8a/libds2.so": "0e58609b36791b3db5c96f82c8ab686354f4499f579125b83e2fd79fa7aa8801"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r36/LauncherSettings.java",
+    "work/r36/README.md",
+    "work/r36/SMAA-license.txt",
+    "work/r36/assets/MarkerPatch-LICENSE.txt",
+    "work/r36/assets/Notices.txt",
+    "work/r36/assets/ds2-settings.json",
+    "work/r36/audit.py",
+    "work/r36/compare.html",
+    "work/r36/extract.py",
+    "work/r36/pack.py",
+    "work/r36/port.py",
+    "work/r36/post.inc",
+    "work/r36/prepare.py",
+    "work/r36/profile.inc",
+    "work/r36/publish.py",
+    "work/r36/release.py",
+    "work/r36/report.py",
+    "work/r36/scale.inc",
+    "work/r36/settings.py",
+    "work/r36/shaders.py",
+    "work/r36/sheet.js",
+    "work/r36/test.c",
+    "work/r36/test_resolve.py",
+    "work/r36/translate.c",
+    "work/r36/translate.sh",
+    "work/r36/write_report.py"
+  ]
+}
