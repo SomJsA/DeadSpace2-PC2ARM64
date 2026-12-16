@@ -1152,6 +1152,39 @@ WINAPI_EXPORT(U32, GetSystemMetrics, 1)
 }
 
 /* -------------------------------------------------------- cursor & keys */
+/* The DS2 input window requests TME_LEAVE and TME_NONCLIENT|TME_LEAVE.
+ * The virtual pointer is confined to the full-screen client. There is no
+ * separate non-client area and no leave until the tracked window changes. */
+WINAPI_EXPORT(U32, TrackMouseEvent, 1)
+{
+    static __thread uint32_t tracked_window, tracked_flags;
+    uint32_t in = ARG(0);
+    if (!in || !void_vm_readable(in, 16) || MEM32(in) != 16) {
+        void_set_last_error(87);
+        return 0;
+    }
+    uint32_t flags = MEM32(in+4), hwnd = MEM32(in+8);
+    if (flags & 0x40000000u) {
+        if (!void_vm_writable(in, 16)) { void_set_last_error(998); return 0; }
+        MEM32(in+4) = tracked_flags;
+        MEM32(in+8) = tracked_window;
+        MEM32(in+12) = 0;
+        return 1;
+    }
+    if (!find_window(hwnd)) { void_set_last_error(1400); return 0; }
+    if (flags & 0x80000000u) {
+        if (hwnd == tracked_window) tracked_flags = tracked_window = 0;
+        return 1;
+    }
+    if (!(flags & 2u) || (flags & ~0x12u)) { void_set_last_error(87); return 0; }
+    if (tracked_window && tracked_window != hwnd && find_window(tracked_window))
+        void_post_message(tracked_window, (tracked_flags & 16) ? 0x2a2 : 0x2a3, 0, 0);
+    if (!tracked_window) void_log("[ds2-input] tracking mouse hwnd=%08X flags=%X", hwnd, flags);
+    tracked_window = hwnd;
+    tracked_flags = flags;
+    return 1;
+}
+
 WINAPI_EXPORT(U32, GetCursorPos, 1)
 {
     if (!ARG(0) || !void_vm_writable(ARG(0), 8)) { void_set_last_error(998); return 0; }
@@ -1343,8 +1376,9 @@ WINAPI_EXPORT(U32, ValidateRect, 2) { return 1; }
  * is the virtual one and notifications are not delivered. */
 WINAPI_EXPORT(U32, FindWindowW, 2) { (void)ARG(0); (void)ARG(1); return 0; }
 WINAPI_EXPORT(U32, FindWindowA, 2) { (void)ARG(0); (void)ARG(1); return 0; }
-WINAPI_EXPORT(U32, GetKeyNameTextW, 4) { (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3); return 0; }
-WINAPI_EXPORT(U32, GetKeyNameTextA, 4) { (void)ARG(0); (void)ARG(1); (void)ARG(2); (void)ARG(3); return 0; }
+/* x86 stdcall: lParam, lpString, cchSize. Never pop the saved ESI slot. */
+WINAPI_EXPORT(U32, GetKeyNameTextW, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
+WINAPI_EXPORT(U32, GetKeyNameTextA, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, MapVirtualKeyExA, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, MapVirtualKeyExW, 3) { (void)ARG(0); (void)ARG(1); (void)ARG(2); return 0; }
 WINAPI_EXPORT(U32, GetKeyboardLayout, 1) { (void)ARG(0); return 0x04090409u; }

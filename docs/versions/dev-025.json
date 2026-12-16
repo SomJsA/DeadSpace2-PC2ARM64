@@ -1,0 +1,22 @@
+{
+  "tag": "dev-025",
+  "kind": "internal",
+  "title": "追查菜单文字缺失和窗口调用",
+  "notes": "菜单轮廓与高亮可见，英文菜单文字仍缺失。",
+  "reference_build": "dev-025",
+  "android": {
+    "version_name": "0.2.5-internal",
+    "version_code": 7,
+    "file": "DS2Game-arm64-0.2.5-internal.apk",
+    "bytes": 38662747,
+    "sha256": "508a68e8ce5398555ee482922d4a2afcca55ce22a35fd0605822c67b208a71cc",
+    "entries_sha256": {
+      "classes.dex": "f869baa565e70b912ec1043261644436a1301fabee5dfa08606f10de250044ac",
+      "lib/arm64-v8a/libds2.so": "64470431daa3db68192f607aa9bdfa75b1c09f4b2e1d4044238b6c63c107f0e7"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/user32.c"
+  ]
+}
