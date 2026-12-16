@@ -1,0 +1,30 @@
+{
+  "tag": "dev-044",
+  "kind": "internal",
+  "title": "启动时建立存档目录并验证可写性",
+  "notes": "在缺少两级目录时复现旧包错误。更新后可新建空白槽位并在冷启动后读回。",
+  "reference_build": "dev-044",
+  "android": {
+    "version_name": "0.2.21-internal",
+    "version_code": 23,
+    "file": "DS2Game-arm64-0.2.21-internal.apk",
+    "bytes": 43107256,
+    "sha256": "7d74bb80ca99056a9546a2cf2a60e15eae24db57861807078110aef096319211",
+    "entries_sha256": {
+      "classes.dex": "eec7a6449f466205569edec29e95db282545ec7fca8074834a269cf30a3769e8",
+      "lib/arm64-v8a/libds2.so": "4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r44/NOTES.md",
+    "work/r44/SaveStorage.java",
+    "work/r44/SaveStorageTest.java",
+    "work/r44/SourcePathTest.java",
+    "work/r44/check_source.py",
+    "work/r44/check_storage.py",
+    "work/r44/package44.py",
+    "work/r44/save_activity.txt",
+    "work/tester-0221/guide.py"
+  ]
+}

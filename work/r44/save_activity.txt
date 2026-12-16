@@ -1,0 +1,29 @@
+        prepareSaveStorage(source, extra, packs);
+    }
+
+    private void prepareSaveStorage(java.io.File source, java.io.File extra, ContentPacks packs) {
+        final java.io.File data = source.getParentFile();
+        try {
+            int created = SaveStorage.prepare(data);
+            Log.i(TAG, "[save44] directory ready created=" + created + " probe=ok");
+        } catch (java.io.IOException | SecurityException failure) {
+            Log.w(TAG, "[save44] storage check failed", failure);
+            String why = failure instanceof java.io.IOException ? failure.getMessage() :
+                "系统拒绝访问应用存储，请检查存储状态。";
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("当前可能无法存档")
+                .setMessage(why + "\n请勿卸载应用或清除数据。继续游戏可能丢失本次进度。")
+                .setPositiveButton("重试", (d, w) -> prepareSaveStorage(source, extra, packs))
+                .setNegativeButton("返回", (d, w) -> finish())
+                .setNeutralButton("仍然启动", (d, w) -> startPrepared(source, extra, packs))
+                .setOnCancelListener(d -> finish())
+                .show();
+            return;
+        }
+        startPrepared(source, extra, packs);
+    }
+
+    private void startPrepared(java.io.File source, java.io.File extra, ContentPacks packs) {
+        if (isFinishing() || isDestroyed()) return;
+        dataPath = source.getParentFile().getAbsolutePath();
+        Log.i(TAG, "loading native game library");
