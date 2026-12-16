@@ -241,9 +241,93 @@ static uint32_t thunk_for(const char *dll, const char *name, uint32_t ordinal, i
 /* pe_images.c: the prepared image of a lifted module, made from the game data or linked in. */
 uint8_t *void_pe_image(const char *file, uint32_t base, size_t *size);
 
+/* DS2 is already native. Restore only its initial variables, import/export
+ * metadata, TLS and compiler lookup tables. There is no x86 image to open. */
+static uint32_t data_word(const uint8_t *p)
+{
+    uint32_t word;
+    memcpy(&word, p, sizeof word);
+    return word;
+}
+
+static int map_globals(void_module *m, const uint8_t *data, size_t n, uint32_t expected)
+{
+    if (n < 52 || memcmp(data, "DS2AOT02", 8)) return 0;
+    uint32_t base = data_word(data+8), size = data_word(data+12);
+    uint32_t start = data_word(data+16), count = data_word(data+20);
+    if (base != expected || size < 0x1000 || (uint64_t)base+size > void_vm_user_top() ||
+        start >= size || count > (n-48)/8) return 0;
+    if (!void_vm_claim(base, size, 0x04u)) return 0;
+    /* Minimal virtual module metadata, matching the host's pseudo modules.
+     * Guest exports, imports and TLS use the original RVAs. */
+    MEM16(base) = 0x5A4D;
+    MEM32(base+0x3C) = 0x80;
+    uint32_t nt = base+0x80;
+    MEM32(nt) = 0x4550;
+    MEM16(nt+4) = 0x14c;
+    MEM16(nt+0x14) = 0xe0;
+    MEM16(nt+0x16) = void_vm_user_top() > 0x80000000u ? 0x122u : 0x102u;
+    MEM16(nt+0x18) = 0x10b;
+    MEM32(nt+0x28) = start;
+    MEM32(nt+0x34) = base;
+    MEM32(nt+0x50) = size;
+    MEM32(nt+0x54) = 0x1000;
+    MEM32(nt+0x74) = 16;
+    static const unsigned directories[] = {0, 1, 9};
+    for (unsigned i = 0; i < 3; ++i) {
+        uint32_t rva = data_word(data+24+i*8), bytes = data_word(data+28+i*8);
+        if (rva >= size || bytes > size-rva) return 0;
+        MEM32(nt+0x78+directories[i]*8) = rva;
+        MEM32(nt+0x7c+directories[i]*8) = bytes;
+    }
+    /* The CRT checks section permissions via _IsNonwritableInCurrentImage.
+     * Without this metadata its float formatting table keeps the R6002 stub. */
+    uint32_t sections = data_word(data+48);
+    if (!sections || sections > (0x1000-0x80-0xf8)/40 || sections > (n-52)/20) return 0;
+    MEM16(nt+6) = (uint16_t)sections;
+    MEM32(nt+0x38) = 0x1000;
+    size_t pos = 52;
+    uint32_t end = 0x1000;
+    for (uint32_t i = 0; i < sections; ++i, pos += 20) {
+        uint32_t sh = nt+0xf8+i*40;
+        uint32_t rva = data_word(data+pos+8), bytes = data_word(data+pos+12);
+        if (rva < end || rva >= size || !bytes || bytes > size-rva) return 0;
+        memcpy(GPTR(sh), data+pos, 8);
+        MEM32(sh+8) = bytes;
+        MEM32(sh+12) = rva;
+        MEM32(sh+36) = data_word(data+pos+16);
+        end = rva+bytes;
+    }
+    end = 0x1000;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (n-pos < 8) return 0;
+        uint32_t rva = data_word(data+pos), bytes = data_word(data+pos+4);
+        pos += 8;
+        if (rva < end || rva >= size || !bytes || bytes > size-rva || bytes > n-pos) return 0;
+        memcpy(GPTR(base+rva), data+pos, bytes);
+        pos += bytes;
+        end = rva+bytes;
+    }
+    if (pos != n) return 0;
+    m->base = base;
+    m->size = size;
+    m->entry = base+start;
+    m->state = ST_MAPPED;
+    void_dispatch_image(base, base+size);
+    uint32_t tls = dir_rva(base, 9);
+    if (tls && !void_tls_register(base, base+tls)) return 0;
+    void_log("[ds2] AOT globals loaded: %u ranges, %zu bytes; no PC image", count, n);
+    return 1;
+}
+
 /* Maps the image bytes `file` (owned: freed here) of the module named `path`. */
 static int map_image(void_module *m, const char *path, uint8_t *file, size_t file_size, uint32_t expected_base)
 {
+    if (m->kind == MOD_LIFTED_EXE && file_size >= 8 && !memcmp(file, "DS2AOT02", 8)) {
+        int ok = map_globals(m, file, file_size, expected_base);
+        free(file);
+        return ok;
+    }
     uint32_t lfanew = file_size > 0x40 ? *(uint32_t *)(file + 0x3C) : 0;
     if (file_size < 0x40 || file[0] != 'M' || file[1] != 'Z' || (uint64_t)lfanew + 0xF8 > file_size ||
         memcmp(file + lfanew, "PE\0\0", 4) || *(uint16_t *)(file + lfanew + 4) != 0x14C ||

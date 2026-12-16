@@ -1,0 +1,23 @@
+{
+  "tag": "dev-022",
+  "kind": "internal",
+  "title": "恢复 PE 区段属性并检查启动条件",
+  "notes": "通过运行库检查，反向表复制仍跳到空地址。",
+  "reference_build": "dev-022",
+  "android": {
+    "version_name": "0.2.2-internal",
+    "version_code": 4,
+    "file": "DS2Game-arm64-0.2.2-internal.apk",
+    "bytes": 38658651,
+    "sha256": "2ec5afaaa4fd9d8a035e40f6744eceb26ebcf4aaf204d9e5bc4b38ecdc6c07d6",
+    "entries_sha256": {
+      "classes.dex": "c647a0e5b5338ca0b5e12c0bf9a51583846013ad35dbc75434867d37bccff894",
+      "lib/arm64-v8a/libds2.so": "236727750048d42ee1b5db3d1f405125a53f3f39a3e4ee422e6b2da7c71d3d8d"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/pe.c",
+    "work/android/AndroidManifest.xml.in"
+  ]
+}
