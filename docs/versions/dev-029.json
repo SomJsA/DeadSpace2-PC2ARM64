@@ -1,0 +1,22 @@
+{
+  "tag": "dev-029",
+  "kind": "internal",
+  "title": "跟踪标题精灵和着色器绘制",
+  "notes": "留存着色器探针，标题采样仍有背景渲染问题。",
+  "reference_build": "dev-029",
+  "android": {
+    "version_name": "0.2.9-internal",
+    "version_code": 11,
+    "file": "DS2Game-arm64-0.2.9-internal.apk",
+    "bytes": 38666843,
+    "sha256": "0f18fccf07a5b6bb8346a52257590e3d0c31fe74895881241d6cac8723d7f321",
+    "entries_sha256": {
+      "classes.dex": "4306a17e2ca6311289a3a4dd72e27e5cbeb6d5b727e17ad30ceb1c010dded215",
+      "lib/arm64-v8a/libds2.so": "ca2df9ac998aa3af6e1d45e77bc329ed55e74e02f5157580c24fbd00730b31fe"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/d3d9_shader.c"
+  ]
+}

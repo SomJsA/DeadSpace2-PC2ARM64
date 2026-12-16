@@ -1509,6 +1509,20 @@ void d3d_shader_trace(void)
             t && t->fmt ? t->fmt->depth : 0, t ? t->levels : 0, t ? t->lod : 0,
             ss[5], ss[6], ss[7], ss[9]);
     }
+    if (getenv("VOID_TRACE_RAWVERT") && p->vs) {
+        const MOJOSHADER_parseData *pd=p->vs->parse;
+        for (int i=0; i<pd->uniform_count; ++i) {
+            const MOJOSHADER_uniform *u=&pd->uniforms[i];
+            if (!u->constant || !u->name || u->type!=MOJOSHADER_UNIFORM_FLOAT) continue;
+            for (int j=0;j<u->array_count && j<12;j++) {
+                char name[128]; float got[4]={0};
+                snprintf(name,sizeof name,"%s[%d]",u->name,j);
+                GLint loc=glGetUniformLocation(p->gl,name);
+                if (loc>=0) glGetUniformfv(p->gl,loc,got);
+                void_log("[ds2-quad] literal %s loc=%d gpu=(%g %g %g %g)",name,loc,got[0],got[1],got[2],got[3]);
+            }
+        }
+    }
     static program_t *shown[256];
     static int shown_count;
     int seen = 0;
