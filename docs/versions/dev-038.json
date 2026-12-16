@@ -1,0 +1,44 @@
+{
+  "tag": "dev-038",
+  "kind": "internal",
+  "title": "加入刷新率匹配、垂直同步与实验高帧率",
+  "notes": "45 帧档在 90 Hz 时呈现更均匀。120 帧请求在本机实测仍为约 60 帧。",
+  "reference_build": "dev-038",
+  "android": {
+    "version_name": "0.2.16-internal",
+    "version_code": 18,
+    "file": "DS2Game-arm64-0.2.16-internal.apk",
+    "bytes": 43058038,
+    "sha256": "59b764b2dfa77470bac836bca32dcf2e4ece91c17b37e50951121dc78111d0a5",
+    "entries_sha256": {
+      "classes.dex": "b957979f15a6b3b89ce526654e13a79a1f75b9501bffa9cf4eef71e354e11a90",
+      "lib/arm64-v8a/libds2.so": "5a90a786e810aae8babc0d2f4e4b6939baa88da0605710d142c762f3ee26efea"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r38/LauncherSettings.java",
+    "work/r38/README.md",
+    "work/r38/RefreshMatch.java",
+    "work/r38/RefreshPlan.java",
+    "work/r38/SMAA-license.txt",
+    "work/r38/TestRefresh.java",
+    "work/r38/alt.py",
+    "work/r38/assets/MarkerPatch-LICENSE.txt",
+    "work/r38/assets/Notices.txt",
+    "work/r38/assets/ds2-settings.json",
+    "work/r38/extract.py",
+    "work/r38/integrate.py",
+    "work/r38/pack.py",
+    "work/r38/port.py",
+    "work/r38/post.inc",
+    "work/r38/prepare.py",
+    "work/r38/profile.inc",
+    "work/r38/publish.py",
+    "work/r38/scale.inc",
+    "work/r38/settings.py",
+    "work/r38/shaders.py",
+    "work/r38/test.c",
+    "work/r38/verify.py"
+  ]
+}
