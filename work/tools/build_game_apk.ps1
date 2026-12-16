@@ -16,7 +16,7 @@ $out = Join-Path $root 'work\build\android'
 $keys = Join-Path $root 'work\keys'
 $deliverables = Join-Path $root 'deliverables'
 $evidence = Join-Path $root 'evidence'
-$logPath = Join-Path $evidence ("build_android_{0}.log" -f $Variant)
+$logPath = Join-Path $evidence ("build_android_r32_{0}.log" -f $Variant)
 
 $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
 $env:PATH = "$jdk;$env:PATH"
@@ -54,8 +54,8 @@ function Run([string]$exe, [string[]]$arguments) {
     return $output
 }
 
-$versionName = if ($Variant -eq 'internal') { '0.1.0-internal' } else { '0.1.0' }
-$versionCode = 1
+$versionName = if ($Variant -eq 'internal') { '0.2.12-internal' } else { '0.2.12' }
+$versionCode = 14
 
 Step "variant=$Variant versionName=$versionName"
 Step "root=$root"
@@ -91,14 +91,14 @@ $objDir = Join-Path $out 'obj'
 New-Item -ItemType Directory -Force -Path $objDir | Out-Null
 $liftedObj = Join-Path $objDir 'keyhash_body.o'
 Run (Join-Path $ndkBin 'clang++.exe') @(
-    '--target=aarch64-linux-android24',
+    '--target=aarch64-linux-android29',
     "--sysroot=$ndkSysroot",
     '-x', 'c', '-std=c11', '-O2', '-fPIC',
     '-Wall', '-Wextra', '-Wno-unused-variable', '-Wno-unused-label',
     "-I$root\work\aot",
     '-c', $liftedSource, '-o', $liftedObj)
 $clangArgs = @(
-    '--target=aarch64-linux-android24',
+    '--target=aarch64-linux-android29',
     "--sysroot=$ndkSysroot",
     '-std=c++17', '-O2', '-fPIC', '-shared',
     '-fno-exceptions', '-fno-rtti',
@@ -134,7 +134,7 @@ Run (Join-Path $jdk 'javac.exe') @(
 $classFiles = Get-ChildItem $classes -Recurse -Filter *.class | ForEach-Object { $_.FullName }
 Step "java classes: $($classFiles.Count)"
 Run (Join-Path $buildTools 'd8.bat') (@(
-    '--release', '--min-api', '24', '--lib', $androidJar,
+    '--release', '--min-api', '29', '--lib', $androidJar,
     '--output', $dexDir) + $classFiles)
 $dexPath = Join-Path $dexDir 'classes.dex'
 Step "classes.dex: $((Get-Item $dexPath).Length) bytes"
@@ -145,7 +145,7 @@ Run (Join-Path $buildTools 'aapt2.exe') @(
     'link', '-o', $baseApk, '-I', $androidJar,
     '--manifest', $manifest,
     '-A', (Join-Path $root 'work\android\assets'),
-    '--min-sdk-version', '24', '--target-sdk-version', '35',
+    '--min-sdk-version', '29', '--target-sdk-version', '35',
     '--version-code', "$versionCode", '--version-name', $versionName)
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -194,7 +194,7 @@ if (Test-Path $apkPath) { Remove-Item $apkPath }
 Run (Join-Path $buildTools 'apksigner.bat') @(
     'sign', '--ks', $keystore, '--ks-key-alias', 'ds2',
     '--ks-pass', "pass:$storePass", '--key-pass', "pass:$storePass",
-    '--min-sdk-version', '24',
+    '--min-sdk-version', '29',
     '--v1-signing-enabled', 'true', '--v2-signing-enabled', 'true',
     '--v3-signing-enabled', 'true', '--v4-signing-enabled', 'false',
     '--out', $apkPath, $alignedApk)
@@ -216,6 +216,8 @@ Add-Content -Path $logPath -Value ($badging | Out-String) -Encoding utf8
 $permissions = Run (Join-Path $buildTools 'aapt2.exe') @('dump', 'permissions', $apkPath)
 Add-Content -Path $logPath -Value ($permissions | Out-String) -Encoding utf8
 
+$check = Run 'python.exe' @('-B', (Join-Path $root 'tools/check_apk_data.py'), $apkPath)
+$check | ForEach-Object { Step $_ }
 $sha = (Get-FileHash -Algorithm SHA256 -Path $apkPath).Hash.ToLowerInvariant()
 $size = (Get-Item $apkPath).Length
 $entries = [System.IO.Compression.ZipFile]::OpenRead($apkPath).Entries |
@@ -235,13 +237,14 @@ $summary = [ordered]@{
     package = 'io.github.ds2port'
     version_name = $versionName
     version_code = $versionCode
-    min_sdk = 24
+    min_sdk = 29
     target_sdk = 35
     abi = 'arm64-v8a'
-    native_lib_bytes = $soSize
+    native_lib_bytes = (Get-Item $gameSo).Length
+    validation_lib_bytes = $soSize
     dex_bytes = (Get-Item $dexPath).Length
     signer_v1 = ($verifyLegacyText -match 'Verified using v1 scheme \(JAR signing\): true')
-    signer_v2 = ($verifyText -match 'Verified using v2 scheme \(APK Signature Scheme v2\): true')
+    signer_v2 = ($verifyLegacyText -match 'Verified using v2 scheme \(APK Signature Scheme v2\): true')
     signer_v3 = ($verifyText -match 'Verified using v3 scheme \(APK Signature Scheme v3\): true')
     zipalign_ok = $zipAlignOk
     permissions = @($permissions | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
@@ -250,7 +253,7 @@ $summary = [ordered]@{
     forbidden_entries = @($forbidden | ForEach-Object { $_.name })
     build_log = $logPath
 }
-$jsonPath = Join-Path $evidence ("build_android_{0}.json" -f $Variant)
+$jsonPath = Join-Path $evidence ("build_android_r32_{0}.json" -f $Variant)
 $summary | ConvertTo-Json -Depth 6 | Set-Content -Path $jsonPath -Encoding utf8
 
 Step "APK: $apkPath"

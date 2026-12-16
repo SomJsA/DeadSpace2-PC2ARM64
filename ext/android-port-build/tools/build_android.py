@@ -364,7 +364,17 @@ def main():
     generated = args.generated.resolve()
     if not (generated / "modules.inc").is_file():
         parser.error(f"missing module list {generated / 'modules.inc'}")
+    if GAME_BUILD.get("edition") == "ds2":
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/patch_lua_unwind.py"), str(generated)], check=True)
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/patch_android_defaults.py"), str(generated)], check=True)
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/patch_android_severed.py"), str(generated)], check=True)
     lifted, pinned = generated_sources(generated)
+    # All x86 instructions are lifted. Link only data and switch tables.
+    if GAME_BUILD.get("edition") == "ds2":
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/prepare_globals.py"),
+                        "--generated", str(generated)], check=True)
+        globals_path = generated / "input/ds2-globals.bin"
+        pinned[globals_path] = sha(globals_path)
     pinned.update(native_pinned)
     out = args.output.resolve()
     if args.shared and out == ROOT / f"build/android/{port.LIBRARY}-arm64":

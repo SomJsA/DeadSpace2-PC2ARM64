@@ -5,7 +5,6 @@ import android.util.Log;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -37,11 +36,14 @@ public final class WifiImportServer {
         void onState(String text);
 
         void onUploaded(String relative, long bytes);
+        void onComplete(String summary);
     }
 
     private static final String TAG = "DS2PortWifi";
 
-    private final File root;
+    private final File root, base;
+    private DataImport batch;
+    private volatile Socket active;
     private final int requestedPort;
     private final long maxBytes;
     private final Listener listener;
@@ -53,7 +55,8 @@ public final class WifiImportServer {
     private Thread acceptThread;
     private int boundPort;
 
-    public WifiImportServer(File root, int port, long maxBytes, Listener listener) {
+    public WifiImportServer(File root, File base, int port, long maxBytes, Listener listener) {
+        this.base = base;
         this.root = root;
         this.requestedPort = port;
         this.maxBytes = maxBytes;
@@ -102,6 +105,8 @@ public final class WifiImportServer {
 
     public void stop() {
         running = false;
+        Socket client = active;
+        if (client != null) try { client.close(); } catch (IOException ignored) {}
         if (serverSocket != null) {
             try {
                 serverSocket.close();
@@ -135,25 +140,34 @@ public final class WifiImportServer {
     }
 
     private void acceptLoop() {
+        ServerSocket server = serverSocket;
         while (running) {
             Socket socket;
             try {
-                socket = serverSocket.accept();
+                socket = server.accept();
             } catch (IOException e) {
                 if (running) Log.w(TAG, "accept failed", e);
                 continue;
             }
             try {
-                handle(socket);
+                active = socket;
+                if (running) handle(socket);
             } catch (Throwable t) {
                 Log.w(TAG, "request failed", t);
             } finally {
+                active = null;
                 try {
                     socket.close();
                 } catch (IOException ignored) {
                 }
             }
         }
+        discard();
+    }
+
+    private void discard() {
+        if (batch != null) batch.close();
+        batch = null;
     }
 
     private void handle(Socket socket) throws IOException {
@@ -215,91 +229,53 @@ public final class WifiImportServer {
             out.flush();
             return;
         }
-        if (method.equals("PUT") || method.equals("POST")) {
-            if (!rest.equals("/upload")) {
-                respond(out, 404, "not found");
-                return;
+        if (method.equals("POST") && (rest.equals("/begin") || rest.equals("/abort"))) {
+            discard();
+            if (rest.equals("/begin")) {
+                batch = new DataImport(root, base);
+                receivedBytes.set(0);
+                fileCount.set(0);
             }
-            if (contentLength < 0) {
-                respond(out, 411, "length required");
-                return;
-            }
-            if (contentLength == 0) {
-                respond(out, 400, "empty body");
-                return;
-            }
-            if (receivedBytes.get() + contentLength > maxBytes) {
-                respond(out, 413, "too large");
-                return;
-            }
-            String relative = null;
-            for (String pair : queryString.split("&")) {
-                int eq = pair.indexOf('=');
-                if (eq <= 0) continue;
-                if (pair.substring(0, eq).equals("path")) {
-                    relative = URLDecoder.decode(pair.substring(eq + 1), "UTF-8");
-                }
-            }
-            String safe = normalize(relative);
-            if (safe == null) {
-                respond(out, 400, "unsupported path: " + relative);
-                return;
-            }
-            File targetFile = new File(root, safe);
-            File parent = targetFile.getParentFile();
-            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
-                respond(out, 500, "cannot create directory");
-                return;
-            }
-            long written = copyBody(raw, targetFile, contentLength);
-            if (written != contentLength) {
-                respond(out, 500, "short write");
-                return;
-            }
-            receivedBytes.addAndGet(written);
-            fileCount.incrementAndGet();
-            listener.onUploaded(safe, written);
             respond(out, 200, "ok");
             return;
         }
-        respond(out, 405, "method not allowed");
-    }
-
-    private static String normalize(String rawPath) {
-        if (rawPath == null) return null;
-        String path = rawPath.replace('\\', '/');
-        while (path.startsWith("/")) path = path.substring(1);
-        if (path.length() == 0 || path.contains("..") || path.contains(":")) return null;
-        for (int i = 0; i < 3 && !allowed(path) && path.contains("/"); i++) {
-            path = path.substring(path.indexOf('/') + 1);
-        }
-        return allowed(path) ? path : null;
-    }
-
-    private static boolean allowed(String path) {
-        if (path.matches("(?i)DS2DAT[0-9]+\\.DAT")) return true;
-        return path.matches("(?i)movies/en/[^/]+\\.vp6");
-    }
-
-    private static long copyBody(InputStream in, File target, long length)
-            throws IOException {
-        FileOutputStream out = null;
-        long done = 0;
-        try {
-            out = new FileOutputStream(target);
-            byte[] buffer = new byte[1 << 20];
-            while (done < length) {
-                int want = (int) Math.min(buffer.length, length - done);
-                int read = in.read(buffer, 0, want);
-                if (read <= 0) break;
-                out.write(buffer, 0, read);
-                done += read;
+        if (method.equals("POST") && rest.equals("/commit")) {
+            if (batch == null || !running) { respond(out, 400, "尚未开始导入"); return; }
+            try {
+                String summary = batch.publish();
+                listener.onComplete(summary);
+                respond(out, 200, summary);
+            } catch (IOException e) {
+                respond(out, 400, String.valueOf(e.getMessage()));
+            } finally {
+                discard();
             }
-            out.flush();
-        } finally {
-            if (out != null) out.close();
+            return;
         }
-        return done;
+        if (method.equals("PUT") && rest.equals("/upload")) {
+            if (batch == null) { respond(out, 400, "请重新开始导入"); return; }
+            if (contentLength <= 0 || contentLength > maxBytes - receivedBytes.get()) {
+                discard();
+                respond(out, 413, "文件大小无效或超出限制");
+                return;
+            }
+            String safe = queryString.startsWith("path=")
+                    ? ContentPacks.canonical(URLDecoder.decode(queryString.substring(5), "UTF-8"), base != null)
+                    : null;
+            if (safe == null) { discard(); respond(out, 400, "不支持此文件"); return; }
+            try {
+                long written = batch.copy(safe, raw, contentLength);
+                receivedBytes.addAndGet(written);
+                fileCount.incrementAndGet();
+                listener.onUploaded(safe, written);
+                respond(out, 200, "ok");
+            } catch (IOException e) {
+                discard();
+                respond(out, 400, String.valueOf(e.getMessage()));
+            }
+            return;
+        }
+        respond(out, 405, "method not allowed");
     }
 
     private String html() {
@@ -307,20 +283,27 @@ public final class WifiImportServer {
                 + "<style>body{font-family:sans-serif;max-width:900px;margin:2em auto;padding:0 1em}"
                 + "pre{background:#111;color:#9fc;padding:1em;white-space:pre-wrap}</style>"
                 + "<h2>死亡空间 2 · 安卓候选 · Wi-Fi 导入</h2>"
-                + "<p>在 PC 上选择包含 <code>DS2DAT*.DAT</code> 与 <code>movies/en</code> 的游戏文件夹，"
-                + "点“上传”。文件只写入手机本应用目录，不覆盖你的原数据。</p>"
+                + (base == null
+                    ? "<p>完整导入 · 选择含本体数据和 movies/en 的游戏目录。支持已装 Severed 和 Marker Patch 的游戏目录。</p>"
+                    : "<p>仅补丁 · 选择已装补丁的游戏目录。只传 0、2、3 号包和 MarkerPatch.ini，沿用手机上的本体和影片。</p>")
+                + "<p>自动跳过 EXE、DLL 和 ASI。校验成功后启用，旧目录会保留为备份。</p>"
                 + "<input id=\"f\" type=\"file\" webkitdirectory multiple>"
                 + "<button id=\"b\" onclick=\"go()\">上传</button>"
                 + "<pre id=\"l\">等待选择文件夹…</pre>"
                 + "<script>"
                 + "const l=document.getElementById('l'),f=document.getElementById('f'),b=document.getElementById('b');"
-                + "async function go(){const fs=[...f.files];if(!fs.length){l.textContent='请先选择文件夹';return;}"
-                + "b.disabled=true;let ok=0,bad=0;"
-                + "for(const x of fs){l.textContent='上传中 '+(ok+bad)+'/'+fs.length+'  '+x.webkitRelativePath;"
-                + "try{const r=await fetch('upload?path='+encodeURIComponent(x.webkitRelativePath),{method:'PUT',body:x});"
-                + "if(r.ok){ok++}else{bad++;l.textContent+='\\n失败 '+r.status+' '+x.webkitRelativePath;}}"
-                + "catch(e){bad++;l.textContent+='\\n错误 '+e;}}"
-                + "b.disabled=false;l.textContent='完成：成功 '+ok+' 个，失败 '+bad+' 个。\\n回到手机点“开始校验”。';}"
+                + "const allowed=" + (base == null
+                    ? "/^(?:DS2DAT[01236789]\\.DAT|MarkerPatch\\.ini|movies\\/en\\/[a-z0-9_. -]+\\.vp6)$/i;"
+                    : "/^(?:DS2DAT[023]\\.DAT|MarkerPatch\\.ini)$/i;")
+                + "const name=x=>x.webkitRelativePath.split('/').slice(1).join('/');"
+                + "async function req(url,body){const r=await fetch(url,{method:body?'PUT':'POST',body});"
+                + "const msg=await r.text();if(!r.ok)throw Error(msg);return msg;}"
+                + "async function go(){const fs=[...f.files].filter(x=>allowed.test(name(x)));"
+                + "if(!fs.length){l.textContent='所选文件夹没有可导入的数据';return;}b.disabled=true;let ok=0;"
+                + "try{await req('begin');for(const x of fs){l.textContent='上传中 '+(++ok)+'/'+fs.length+'  '+name(x);"
+                + "await req('upload?path='+encodeURIComponent(name(x)),x);}"
+                + "l.textContent='导入完成，回到手机停止 Wi-Fi 导入。\\n'+await req('commit');}"
+                + "catch(e){l.textContent='导入中断 '+e;try{await req('abort')}catch(ignore){}}finally{b.disabled=false;}}"
                 + "</script>";
     }
 

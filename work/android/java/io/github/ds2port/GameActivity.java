@@ -20,9 +20,22 @@ import android.view.WindowManager;
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
     private static final String TAG = "DS2Port";
 
-    static {
-        System.loadLibrary("ds2");
+    private GamePower guard;
+    private TouchPad pad;
+    private native void nativeSecondaryButton(boolean down);
+    native void nativeOverlayPad(boolean active, int buttons, int lt, int rt,
+                                 int lx, int ly, int rx, int ry);
+
+    native void nativeOverlaySwipe(float dx, float dy);
+
+    void padKey(int vk, boolean down) {
+        if (vk == 1) nativeButton(down);
+        else if (vk == 2) nativeSecondaryButton(down);
+        else nativeKey(vk, down);
+        Log.i(TAG, "pad vk=" + vk + " down=" + down);
     }
+
+    void padLook(float dx, float dy) { nativePointer(dx, dy, true); }
 
     private SurfaceView surfaceView;
     private boolean started;
@@ -32,6 +45,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                                    int width, int height, int executionMode);
     private native void nativePause(boolean pause);
     private native int nativeStatus();
+    private native void nativeContent(boolean addons, boolean severed, int anisotropy, boolean skipIntro, boolean fixInputHistory);
     private native void nativeKey(int vk, boolean down);
     private native void nativeButton(boolean down);
     private native boolean nativePointer(float x, float y, boolean relative);
@@ -39,6 +53,28 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        guard = new GamePower(this);
+        guard.start();
+        boolean original = getIntent().getBooleanExtra(GameFiles.ORIGINAL, false);
+        java.io.File source = GameFiles.find(this, original);
+        if (source == null) {
+            android.widget.Toast.makeText(this, "请先准备 6 个 DAT 文件及 movies/en 目录", android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        java.io.File extra = GameFiles.addons(source, !original && getIntent().getBooleanExtra(GameFiles.EXTRAS, true));
+        ContentPacks packs;
+        try {
+            packs = ContentPacks.inspect(source, extra);
+        } catch (java.io.IOException error) {
+            android.widget.Toast.makeText(this, error.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        Log.i(TAG, "loading native game library");
+        System.loadLibrary("ds2");
+        nativeContent(extra != null, packs.severed, packs.anisotropy, packs.skipIntro, packs.fixInputHistory);
+        Log.i(TAG, "content " + packs.describe() + " overlay=" + extra);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -47,7 +83,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (Exception error) {
             Log.w(TAG, "PortCrypto.init: " + error);
         }
-        final String gameDir = new java.io.File(getExternalFilesDir(null), "game").getAbsolutePath();
+        final String gameDir = source.getAbsolutePath();
         try {
             Os.setenv("PORT_PART_GAME", gameDir, true);
         } catch (Exception error) {
@@ -81,7 +117,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Log.i(TAG, "game folder " + gameDir);
         surfaceView = new SurfaceView(this);
         surfaceView.getHolder().addCallback(this);
-        setContentView(surfaceView);
+        android.widget.FrameLayout content = new android.widget.FrameLayout(this);
+        content.addView(surfaceView);
+        pad = new TouchPad(this);
+        pad.setInvertABXY(packs.invertABXY);
+        content.addView(pad);
+        setContentView(content);
         hideSystemUi();
     }
 
@@ -125,13 +166,22 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override
     protected void onPause() {
         super.onPause();
-        nativePause(true);
+        guard.pause();
+        if (pad != null) { pad.reset(); nativePause(true); }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        nativePause(false);
+        guard.resume();
+        if (pad != null) { pad.resume(); nativePause(false); }
+    }
+
+    @Override
+    protected void onDestroy() {
+        guard.close();
+        super.onDestroy();
+        if (started) guard.stop("game activity destroyed");
     }
 
     /** Android key code to Windows virtual-key code. */
@@ -179,7 +229,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     public boolean dispatchKeyEvent(KeyEvent event) {
         int vk = toVirtualKey(event.getKeyCode());
         int action = event.getAction();
-        if (vk != 0 && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)) {
+        if (pad != null && vk != 0 && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)) {
             nativeKey(vk, action == KeyEvent.ACTION_DOWN);
             Log.i(TAG, "key " + event.getKeyCode() + " -> vk " + vk + " " + action);
         }

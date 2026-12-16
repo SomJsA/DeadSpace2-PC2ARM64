@@ -26,6 +26,19 @@ static int game_result = INT_MIN, frame_ready;
 static uint64_t pause_state;
 static float pointer_remainder_x, pointer_remainder_y;
 static char game_dir[1024], data_dir[1024];
+
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeContent)(JNIEnv *env, jobject self,
+        jboolean addons, jboolean severed, jint aniso, jboolean skip_intro_video, jboolean fix_history)
+{
+    (void)env; (void)self;
+    extern int ds2_use_addons, ds2_severed_content, ds2_anisotropy, ds2_skip_intro;
+    extern int ds2_fix_input_history;
+    ds2_fix_input_history = fix_history == JNI_TRUE;
+    ds2_skip_intro = skip_intro_video == JNI_TRUE;
+    ds2_use_addons = addons == JNI_TRUE;
+    ds2_severed_content = severed == JNI_TRUE;
+    ds2_anisotropy = aniso >= 1 && aniso <= 16 ? aniso : 0;
+}
 static JavaVM *crypto_vm;
 static jclass crypto_class;
 static jmethodID crypto_transform, crypto_adapter_mac;
@@ -545,6 +558,12 @@ JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeButton)(JNIEnv *env, jclass 
 {
     (void)env; (void)type;
     void_input_mouse_button(0, down);
+}
+
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeSecondaryButton)(JNIEnv *env, jclass type, jboolean down)
+{
+    (void)env; (void)type;
+    void_input_mouse_button(1, down);
 }
 
 extern void void_power_android_snapshot(int plugged, int present, int level, int scale, int status);

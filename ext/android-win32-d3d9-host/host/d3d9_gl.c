@@ -14,6 +14,8 @@ static EGLContext egl_context = EGL_NO_CONTEXT;
 static EGLSurface egl_surface = EGL_NO_SURFACE;
 static int window_mode;
 static int egl_swap_interval = 1;
+extern int ds2_anisotropy;
+static GLfloat sampler_aniso_limit;
 static float frame_limit = 60.0f;
 static int dump_every;
 d3d_gl_limits_t d3d_gl_limits;
@@ -226,6 +228,10 @@ static int gl_init(void)
     glGetIntegerv(GL_MAX_DRAW_BUFFERS, &value); d3d_gl_limits.max_draw_buffers = (uint32_t)value;
     const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
     d3d_gl_limits.astc_ldr = extensions && strstr(extensions, "GL_KHR_texture_compression_astc_ldr") != NULL;
+    sampler_aniso_limit = 0;
+    if (extensions && (strstr(extensions, "GL_EXT_texture_filter_anisotropic") ||
+                       strstr(extensions, "GL_ARB_texture_filter_anisotropic")))
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &sampler_aniso_limit);
     gpu_profile_init(extensions);
     void_log("[gl] limits: texture %u, 3D texture %u, draw buffers %u, ASTC %s", d3d_gl_limits.max_texture,
         d3d_gl_limits.max_3d_texture, d3d_gl_limits.max_draw_buffers, d3d_gl_limits.astc_ldr ? "yes" : "no");
@@ -740,8 +746,10 @@ static GLuint sampler_for(const uint32_t key[9], int *cached)
     else minf = linear ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
     glSamplerParameteri(s, GL_TEXTURE_MIN_FILTER, (GLint)minf);
     float aniso = (min == 3 || mag == 3) ? (float)(key[7] ? key[7] : 1) : 1.0f;
-    if (aniso > 16.0f) aniso = 16.0f;
-    glSamplerParameterf(s, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
+    if (ds2_anisotropy && (min == 3 || mag == 3 || (min == 2 && mag == 2 && mip == 2)))
+        aniso = (float)ds2_anisotropy;
+    if (sampler_aniso_limit >= 1.0f)
+        glSamplerParameterf(s, GL_TEXTURE_MAX_ANISOTROPY_EXT, fminf(aniso, fminf(16.0f, sampler_aniso_limit)));
     glSamplerParameterf(s, GL_TEXTURE_MIN_LOD, (float)key[8]);
     if (sampler_count < 512) {
         memcpy(sampler_cache[sampler_count].key, key, 9 * sizeof *key);
@@ -1553,8 +1561,90 @@ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uin
         if (!(want & bit) && (enabled_attribs & bit)) glDisableVertexAttribArray((GLuint)i);
     }
     enabled_attribs = want;
+    /* DS2 font batches use float3 position, normalized RGBA and float2 UV.
+     * Read exactly the indices submitted, independent of the GL upload. */
+    static unsigned glyph_log_mask;
+    if (d->frame < 2400 && vs && ps && indexed && attr_count==3 && elements[0] && elements[0]->type==2 &&
+        vertex_count >= 6 && vertex_count%6==0 && glyph_log_mask!=0xffffu) {
+        unsigned group = vertex_count/6;
+        if (group>15) group=0;
+        if (!(glyph_log_mask & (1u<<group)) && shader_tag(vs)==0xc170d89bu) {
+            glyph_log_mask |= (1u<<group);
+            d3d_buffer *ib=(d3d_buffer *)d->st.indices;
+            d3d_buffer *vb=(d3d_buffer *)d->st.streams[0];
+            const uint8_t *data=up_vertices ? (const uint8_t *)up_vertices :
+                vb ? (const uint8_t *)GPTR(BUF_RT(vb)->rt_shadow) : NULL;
+            uint32_t stride=up_vertices ? up_stride : d->st.stream_stride[0];
+            uint32_t bytes=up_vertices ? up_vertex_bytes : vb ? vb->size : 0;
+            uint32_t offset=up_vertices ? 0 : d->st.stream_offset[0];
+            int wide=up_indices ? up_index32 : ib && ib->format==102;
+            const uint8_t *idx=up_indices ? (const uint8_t *)up_indices :
+                ib ? (const uint8_t *)GPTR(BUF_RT(ib)->rt_shadow) : NULL;
+            void_log("[ds2-glyph] f%u count=%u up=%d stride=%u bytes=%u off=%u base=%d min=%u start=%u bounds=%u,%u local=%d glbase=%d",
+                d->frame,vertex_count,up_vertices!=NULL,stride,bytes,offset,(int)base_vertex,min_index,
+                start_index,first_vertex,last_vertex,local_streams,draw_base);
+            for(unsigned k=0; k<6 && data && idx && stride>=24; ++k) {
+                uint32_t id=0, sz=wide?4:2;
+                uint64_t at=(uint64_t)(start_index+k)*sz;
+                if(!up_indices && (!ib || at+sz>ib->size)) break;
+                memcpy(&id,idx+at,sz);
+                uint64_t vo=(uint64_t)offset+(uint64_t)(id+base_vertex)*stride;
+                if(vo+24>bytes) break;
+                float xyz[3], uv[2]; uint32_t color;
+                memcpy(xyz,data+vo,12); memcpy(&color,data+vo+12,4); memcpy(uv,data+vo+16,8);
+                void_log("[ds2-glyph] id=%u xyz=%g,%g,%g rgba=%08X uv=%g,%g",
+                         id,xyz[0],xyz[1],xyz[2],color,uv[0],uv[1]);
+            }
+        }
+    }
     GLuint trace_query = 0;
     if (tracing(d)) {
+        /* Inspect indexed billboard inputs on the requested trace frame only.
+         * Compare the corner stream and the actual GLES constants with the D3D state. */
+        if (getenv("VOID_TRACE_RAWVERT") && indexed && !up_indices && !up_vertices &&
+            d->st.indices && find_element(d,1,0) && stream_end[1]) {
+            GLint program=0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+            const d3d_buffer *ib=(d3d_buffer *)d->st.indices;
+            const uint8_t *idx=(const uint8_t *)GPTR(BUF_RT(ib)->rt_shadow);
+            unsigned sz=ib->format==102 ? 4u : 2u;
+            void_log("[ds2-quad] gl=%d base=%d start=%u bounds=%u,%u local=%d sparse=%u instances=%u",
+                program,(int)base_vertex,start_index,first_vertex,last_vertex,local_streams,sparse_count,instances);
+            for (int i=0;i<attr_count;i++) {
+                const d3d_vertex_element *e=elements[i];
+                if (!e) continue;
+                const attr_state *a=&attr_cache[i];
+                void_log("[ds2-quad] attr%d %d.%d stream%u freq=%x gl=%u+%lu stride=%d type=%x norm=%d",
+                    i,attr_usage[i],attr_index[i],e->stream,d->st.stream_freq[e->stream],
+                    a->buffer,(unsigned long)a->offset,a->stride,a->type,a->norm);
+            }
+            for (unsigned stream=0;stream<2;stream++) {
+                d3d_buffer *b=(d3d_buffer *)d->st.streams[stream];
+                if (!b || !BUF_RT(b)->rt_shadow || !idx) continue;
+                unsigned stride=d->st.stream_stride[stream];
+                for (uint32_t k=0;k<vertex_count && k<6;k++) {
+                    uint32_t id=0;
+                    uint64_t at=((uint64_t)start_index+k)*sz;
+                    if (at+sz>ib->size) break;
+                    memcpy(&id,idx+at,sz);
+                    uint64_t off=(uint64_t)d->st.stream_offset[stream]+(uint64_t)(id+base_vertex)*stride;
+                    if (off+stream_end[stream]>b->size) break;
+                    const uint8_t *data=(const uint8_t *)GPTR(BUF_RT(b)->rt_shadow)+off;
+                    char hex[129]={0};
+                    for (unsigned j=0;j<stream_end[stream] && j<64;j++) snprintf(hex+j*2,3,"%02x",data[j]);
+                    void_log("[ds2-quad] s%u idx=%u stride=%u off=%lu raw=%s",stream,id,stride,(unsigned long)off,hex);
+                }
+            }
+            for (unsigned k=0;k<31 && program;k++) {
+                char name[80]; float got[4]={0};
+                snprintf(name,sizeof name,"vs_uniforms_vec4[%u]",k);
+                GLint loc=glGetUniformLocation(program,name);
+                if (loc<0) continue;
+                glGetUniformfv(program,loc,got);
+                const float *v=d->st.vs_f[k];
+                void_log("[ds2-quad] c%u=(%g %g %g %g) GPU=(%g %g %g %g)",k,v[0],v[1],v[2],v[3],got[0],got[1],got[2],got[3]);
+            }
+        }
         /* The first vertex as the draw reads it, and the transform constants. */
         const d3d_vertex_element *pe = find_element(d, 0, 0);
         uint32_t index = start_vertex;
@@ -2459,6 +2549,3 @@ void d3d_gl_present(d3d_device *dev)
     d3d_rt_flush();
     d3d_rt_frame_wait(1);
 }
-
-/* Opaque value barrier used by tools/patch_vm_deadguard.py: keeps the compiler from folding the poisoned-guest-context test using stale value tracking. */
-uint32_t void_vm_ctx_barrier(uint32_t v) { __asm__ volatile("" : "+r"(v)); return v; }

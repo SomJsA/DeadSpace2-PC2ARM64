@@ -29,7 +29,6 @@ import android.widget.Toast;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -59,10 +58,8 @@ public class MainActivity extends Activity {
     private static final int WIFI_PORT = 8088;
     private static final long MAX_WIFI_BYTES = 14L * 1024 * 1024 * 1024;
 
-    private static final String[] EXPECTED_DATS = {
-            "DS2DAT0.DAT", "DS2DAT1.DAT", "DS2DAT6.DAT",
-            "DS2DAT7.DAT", "DS2DAT8.DAT", "DS2DAT9.DAT"
-    };
+    private static final String[] EXPECTED_DATS = ContentPacks.BASE;
+    private android.widget.CheckBox originalOnly, useAddons;
 
     static {
         System.loadLibrary("ds2core");
@@ -110,6 +107,7 @@ public class MainActivity extends Activity {
     }
 
     private static final class DirScan {
+        File base;
         final List<File> dats = new ArrayList<>();
         final List<File> vp6 = new ArrayList<>();
         final List<String> missing = new ArrayList<>();
@@ -118,6 +116,7 @@ public class MainActivity extends Activity {
     }
 
     private static final class TreeScan {
+        Doc marker;
         final List<Doc> dats = new ArrayList<>();
         final List<Doc> vp6 = new ArrayList<>();
         final List<String> missing = new ArrayList<>();
@@ -169,13 +168,54 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("读取你原有的 PC 数据包（DS2DAT*.DAT 与 movies/en）：可原地读取、"
-                + "导入到本机、或从 PC 浏览器 Wi-Fi 上传。不复制时数据留在原位；"
-                + "导入和上传只写入本应用私有目录。");
+        subtitle.setText("读取 6 个本体 DAT 和 movies/en。已安装本体可单独导入 Severed、汉化及 MarkerPatch.ini，无需 EXE。");
         subtitle.setTextColor(Color.rgb(170, 178, 190));
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         subtitle.setPadding(0, dp(6), 0, dp(14));
         root.addView(subtitle);
+
+        LinearLayout playRow = new LinearLayout(this);
+        addButton(playRow, "启动游戏", () -> {
+            if (busy) { toast("请先等待本轮文件操作结束"); return; }
+            if (wifiServer != null) { toast("请先停止 Wi-Fi 导入"); return; }
+            File base = selectedBase();
+            if (base == null) {
+                toast("请先导入完整本体，或切换数据来源");
+                return;
+            }
+            try {
+                ContentPacks.inspect(base, selectedAddons(base));
+            } catch (java.io.IOException e) {
+                post(e.getMessage() + "\n可取消勾选独立补丁，或切回原目录。", Color.rgb(235, 150, 130));
+                return;
+            }
+            startActivity(new Intent(this, GameActivity.class)
+                    .putExtra(GameFiles.ORIGINAL, originalOnly.isChecked())
+                    .putExtra(GameFiles.EXTRAS, useAddons.isChecked()));
+        });
+        root.addView(playRow);
+
+        originalOnly = new android.widget.CheckBox(this);
+        originalOnly.setText("只用原目录 files/game，停用独立补丁");
+        originalOnly.setTextColor(Color.WHITE);
+        originalOnly.setChecked(prefs.getBoolean(GameFiles.ORIGINAL, false) && GameFiles.find(this, true) != null);
+        originalOnly.setVisibility(GameFiles.find(this, true) == null ? View.GONE : View.VISIBLE);
+        root.addView(originalOnly);
+        useAddons = new android.widget.CheckBox(this);
+        useAddons.setText("加载独立补丁 files/Addons");
+        useAddons.setTextColor(Color.WHITE);
+        useAddons.setChecked(prefs.getBoolean(GameFiles.EXTRAS, true));
+        useAddons.setEnabled(!originalOnly.isChecked());
+        root.addView(useAddons);
+        originalOnly.setOnCheckedChangeListener((v, checked) -> {
+            prefs.edit().putBoolean(GameFiles.ORIGINAL, checked).apply();
+            useAddons.setEnabled(!checked);
+            showSavedSelection();
+        });
+        useAddons.setOnCheckedChangeListener((v, checked) -> {
+            prefs.edit().putBoolean(GameFiles.EXTRAS, checked).apply();
+            showSavedSelection();
+        });
 
         statusView = new TextView(this);
         statusView.setTextColor(Color.rgb(200, 210, 225));
@@ -194,13 +234,14 @@ public class MainActivity extends Activity {
         importButton = addButton(row1, "导入到本机", new Runnable() {
             @Override
             public void run() {
-                startImport();
+                chooseImport(false);
             }
         });
         wifiButton = addButton(row1, "Wi-Fi 导入", new Runnable() {
             @Override
             public void run() {
-                toggleWifiImport();
+                if (wifiServer == null) chooseImport(true);
+                else { stopWifiImport(); showSavedSelection(); }
             }
         });
         root.addView(row1);
@@ -246,10 +287,10 @@ public class MainActivity extends Activity {
         root.addView(resultView);
 
         TextView footer = new TextView(this);
-        footer.setText("数据目录：\n· 原地读取：系统选择器授权的文件夹（只读，不复制）\n"
+        footer.setText("· 选择目录后可原地校验。启动游戏前请导入数据。\n"
                 + "· 本机导入目录：" + localDataDirPath() + "\n"
                 + "· Wi-Fi 导入：PC 浏览器打开应用显示的地址，选择游戏文件夹上传\n"
-                + "本版本只读取并校验原始数据，尚未运行游戏逻辑。无全盘权限；"
+                + "完整导入写入 files/DS2。独立补丁只读取 0、2、3 号包和 MarkerPatch.ini。\n"
                 + "Wi-Fi 导入只在局域网内监听，关闭后端口即释放。");
         footer.setTextColor(Color.rgb(140, 146, 158));
         footer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
@@ -326,13 +367,28 @@ public class MainActivity extends Activity {
     }
 
     private DirScan scanLocalDir() {
+        return scanData(localDataDir(), null);
+    }
+
+    private DirScan scanActiveDir() {
+        boolean original = prefs.getBoolean(GameFiles.ORIGINAL, false);
+        File dir = GameFiles.find(this, original);
+        return dir == null ? scanLocalDir() : scanData(dir,
+                GameFiles.addons(dir, !original && prefs.getBoolean(GameFiles.EXTRAS, true)));
+    }
+
+    private DirScan scanData(File dir, File extra) {
         DirScan scan = new DirScan();
-        File dir = localDataDir();
+        scan.base = dir;
         if (!dir.isDirectory()) return scan;
         for (String name : EXPECTED_DATS) {
-            File file = new File(dir, name);
+            File file = ContentPacks.pick(dir, extra, name);
             if (file.isFile() && file.length() > 0) scan.dats.add(file);
             else scan.missing.add(name);
+        }
+        for (String name : ContentPacks.OPTIONAL) {
+            File file = ContentPacks.pick(dir, extra, name);
+            if (file.isFile()) scan.dats.add(file);
         }
         File movies = new File(dir, "movies");
         scan.hasMoviesDir = movies.isDirectory();
@@ -444,11 +500,23 @@ public class MainActivity extends Activity {
         String saved = prefs.getString(KEY_TREE, null);
         DirScan local = scanLocalDir();
         StringBuilder text = new StringBuilder();
+        File playable = selectedBase();
+        if (playable != null) {
+            File extra = selectedAddons(playable);
+            try {
+                ContentPacks packs = ContentPacks.inspect(playable, extra);
+                post("可启动 · " + playable.getName() + (extra == null ? "" : " + Addons")
+                        + "\n" + packs.describe(), Color.rgb(150, 210, 170));
+            } catch (java.io.IOException e) {
+                post("数据检查未通过\n" + e.getMessage() + "\n请关闭独立补丁或切回原目录。", Color.rgb(235, 150, 130));
+            }
+            return;
+        }
         boolean complete = local.missing.isEmpty() && !local.dats.isEmpty();
         if (complete) {
-            text.append("本机已有导入数据：").append(localDataDirPath())
-                    .append("\n数据包 ").append(local.dats.size()).append("/6，影片 ")
-                    .append(local.vp6.size()).append(" 个；点“开始校验”直接读取本机数据。");
+            text.append("游戏数据尚不完整，请检查 movies/en 目录和 DAT 文件大小。\n").append(localDataDirPath())
+                    .append("\n数据包 ").append(local.dats.size()).append(" 个，影片 ")
+                    .append(local.vp6.size()).append(" 个；点“开始校验”检查本机数据。");
             post(text.toString(), Color.rgb(150, 210, 170));
             return;
         }
@@ -459,7 +527,7 @@ public class MainActivity extends Activity {
             return;
         }
         post("尚未选择数据来源。三种方式：\n"
-                + "1) “选择目录读取”：只读原目录，不复制；\n"
+                + "1) 选择原目录可直接校验。\n"
                 + "2) “导入到本机”：复制到 " + localDataDirPath() + "；\n"
                 + "3) “Wi-Fi 导入”：PC 浏览器打开应用显示的地址上传整个文件夹。",
                 Color.rgb(200, 210, 225));
@@ -533,9 +601,15 @@ public class MainActivity extends Activity {
         }
         for (String name : EXPECTED_DATS) {
             Doc doc = byName.get(name);
-            if (doc == null) scan.missing.add(name);
+            if (doc == null || doc.isDir()) scan.missing.add(name);
             else scan.dats.add(doc);
         }
+        for (String name : ContentPacks.OPTIONAL) {
+            Doc doc = byName.get(name);
+            if (doc != null && !doc.isDir()) scan.dats.add(doc);
+        }
+        Doc ini = byName.get(ContentPacks.INI.toUpperCase(Locale.ROOT));
+        if (ini != null && !ini.isDir()) scan.marker = ini;
         Doc movies = byName.get("MOVIES");
         if (movies != null && !movies.isDir()) movies = null;
         scan.hasMoviesDir = movies != null;
@@ -545,7 +619,7 @@ public class MainActivity extends Activity {
         if (en != null) {
             for (Doc doc : children(en.id)) {
                 if (doc.name == null) continue;
-                if (doc.name.toLowerCase(Locale.ROOT).endsWith(".vp6")) scan.vp6.add(doc);
+                if (!doc.isDir() && ContentPacks.canonical("movies/en/" + doc.name, false) != null) scan.vp6.add(doc);
             }
         }
         return scan;
@@ -558,7 +632,7 @@ public class MainActivity extends Activity {
             toast("正在处理，请稍候。");
             return;
         }
-        DirScan scan = scanLocalDir();
+        DirScan scan = scanActiveDir();
         if (scan.dats.isEmpty() && scan.vp6.isEmpty()) {
             post("本机还没有导入数据。可先“导入到本机”或用“Wi-Fi 导入”。",
                     Color.rgb(235, 190, 100));
@@ -586,7 +660,7 @@ public class MainActivity extends Activity {
             toast("正在处理，请稍候。");
             return;
         }
-        DirScan local = scanLocalDir();
+        DirScan local = scanActiveDir();
         boolean localComplete = local.missing.isEmpty() && !local.dats.isEmpty();
         if (localComplete) {
             startLocalValidation();
@@ -620,7 +694,7 @@ public class MainActivity extends Activity {
     }
 
     private void validateFromLocal() {
-        DirScan scan = scanLocalDir();
+        DirScan scan = scanActiveDir();
         List<File> files = new ArrayList<>();
         List<Integer> kinds = new ArrayList<>();
         for (File file : scan.dats) {
@@ -668,7 +742,7 @@ public class MainActivity extends Activity {
         String text;
         try {
             text = nativeValidate(names, fds, kindArray, reportPath,
-                    "file://" + localDataDirPath());
+                    "file://" + scan.base.getAbsolutePath());
         } catch (Throwable t) {
             for (int fd : fds) {
                 if (fd >= 0) {
@@ -755,7 +829,45 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------- import
 
-    private void startImport() {
+    private File selectedBase() {
+        return GameFiles.find(this, originalOnly.isChecked());
+    }
+
+    private File selectedAddons(File base) {
+        return GameFiles.addons(base, !originalOnly.isChecked() && useAddons.isChecked());
+    }
+
+    private void chooseImport(boolean wifi) {
+        if (busy || wifiServer != null) { toast("请先结束当前导入或校验"); return; }
+        File installed = GameFiles.find(this, false);
+        if (installed == null) { beginImport(wifi, null); return; }
+        new AlertDialog.Builder(this)
+                .setTitle("选择导入内容")
+                .setMessage("仅补丁会复用 " + installed.getName() + " 本体和影片，只复制 0、2、3 号包与 MarkerPatch.ini。"
+                        + "\n完整导入会复制所有游戏数据。导入成功后，旧目标目录会保留为备份。")
+                .setPositiveButton("仅补丁", (d, w) -> beginImport(wifi, installed))
+                .setNeutralButton("完整导入", (d, w) -> beginImport(wifi, null))
+                .setNegativeButton("取消", null).show();
+    }
+
+    private File targetDir(File base) {
+        return base == null ? localDataDir() : new File(base.getParentFile(), "Addons");
+    }
+
+    private void beginImport(boolean wifi, File base) {
+        if (wifi) startWifiImport(base);
+        else startImport(base);
+    }
+
+    private void imported(File base, String summary) {
+        ui.post(() -> {
+            originalOnly.setChecked(false);
+            useAddons.setChecked(base != null);
+            post("导入完成 · " + targetDir(base).getName() + "\n" + summary, Color.rgb(150, 210, 170));
+        });
+    }
+
+    private void startImport(File base) {
         if (busy) {
             toast("正在处理，请稍候。");
             return;
@@ -773,13 +885,20 @@ public class MainActivity extends Activity {
             post("目录授权已失效，请重新选择目录。", Color.rgb(235, 120, 120));
             return;
         }
-        if (scan.missing.size() > 0 || scan.vp6.isEmpty()) {
+        if (base != null) {
+            scan.dats.removeIf(doc -> ContentPacks.canonical(doc.name, true) == null);
+            scan.vp6.clear();
+            if (scan.dats.isEmpty() && scan.marker == null) {
+                toast("未找到补丁数据或配置");
+                return;
+            }
+        } else if (scan.missing.size() > 0 || scan.vp6.isEmpty()) {
             post("来源目录不完整：缺少 " + scan.missing.size() + " 个数据包"
                     + (scan.vp6.isEmpty() ? "，且没找到 movies/en/*.vp6" : "")
                     + "。请重新选择正确的文件夹。", Color.rgb(235, 190, 100));
             return;
         }
-        long totalBytes = 0;
+        long totalBytes = scan.marker == null ? 0 : Math.max(0, scan.marker.size);
         for (Doc doc : scan.dats) totalBytes += Math.max(0, doc.size);
         for (Doc doc : scan.vp6) totalBytes += Math.max(0, doc.size);
         long free = freeBytes(localDataDir());
@@ -797,7 +916,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 try {
-                    importTree(selection, expected);
+                    importTree(selection, expected, base);
                 } catch (SecurityException e) {
                     Log.w(TAG, "permission lost during import", e);
                     post("导入中断：目录授权已失效，请重新选择目录。",
@@ -813,76 +932,30 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void importTree(TreeScan scan, long expectedBytes) throws Exception {
-        File root = localDataDir();
-        File movies = new File(root, "movies/en");
-        if (!movies.isDirectory() && !movies.mkdirs()) {
-            throw new IllegalStateException("cannot create " + movies);
-        }
+    private void importTree(TreeScan scan, long expectedBytes, File base) throws Exception {
         List<Doc> docs = new ArrayList<>(scan.dats);
+        if (scan.marker != null) docs.add(scan.marker);
         docs.addAll(scan.vp6);
+        Uri tree = Uri.parse(String.valueOf(prefs.getString(KEY_TREE, "")));
         long copied = 0;
         int done = 0;
-        for (Doc doc : docs) {
-            if (cancelImport) {
-                post("导入已取消。", Color.rgb(235, 190, 100));
-                return;
-            }
-            String relative = doc.name;
-            if (scan.vp6.contains(doc)) relative = "movies/en/" + doc.name;
-            File target = new File(root, relative);
-            File parent = target.getParentFile();
-            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
-                throw new IllegalStateException("cannot create " + parent);
-            }
-            copyDoc(doc, target);
-            copied += target.length();
-            done++;
-            final int shownDone = done;
-            final long shownBytes = copied;
-            final int totalDocs = docs.size();
-            ui.post(new Runnable() {
-                @Override
-                public void run() {
-                    statusView.setTextColor(Color.rgb(200, 210, 225));
-                    statusView.setText("正在导入到本机 " + shownDone + "/" + totalDocs
-                            + "（" + formatBytes(shownBytes) + " / " + formatBytes(expectedBytes)
-                            + "）…");
+        try (DataImport batch = new DataImport(targetDir(base), base)) {
+            for (Doc doc : docs) {
+                if (cancelImport) { post("已取消导入", Color.rgb(235, 190, 100)); return; }
+                String relative = scan.vp6.contains(doc) ? "movies/en/" + doc.name : doc.name;
+                Uri uri = DocumentsContract.buildDocumentUriUsingTree(tree, doc.id);
+                try (InputStream in = getContentResolver().openInputStream(uri)) {
+                    copied += batch.copy(relative, in, doc.size);
                 }
-            });
-        }
-        // Verify sizes for the DAT packs; movie count is verified by the reader.
-        for (Doc doc : scan.dats) {
-            File target = new File(root, doc.name);
-            if (doc.size > 0 && target.length() != doc.size) {
-                throw new IllegalStateException("size mismatch for " + doc.name);
+                post("正在导入 " + (++done) + "/" + docs.size() + " · "
+                        + formatBytes(copied) + " / " + formatBytes(expectedBytes), Color.rgb(200, 210, 225));
             }
-        }
-        post("导入完成：" + docs.size() + " 个文件，共 " + formatBytes(copied)
-                + "；开始校验本机数据。", Color.rgb(150, 210, 170));
-        validateFromLocal();
-    }
-
-    private void copyDoc(Doc doc, File target) throws Exception {
-        Uri tree = Uri.parse(String.valueOf(prefs.getString(KEY_TREE, "")));
-        Uri uri = DocumentsContract.buildDocumentUriUsingTree(tree, doc.id);
-        InputStream in = null;
-        FileOutputStream out = null;
-        try {
-            in = getContentResolver().openInputStream(uri);
-            if (in == null) throw new IllegalStateException("cannot open " + doc.name);
-            out = new FileOutputStream(target);
-            byte[] buffer = new byte[1 << 20];
-            int read;
-            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
-            out.flush();
-        } finally {
-            if (out != null) out.close();
-            if (in != null) in.close();
+            imported(base, batch.publish());
         }
     }
 
     private void confirmClearLocal() {
+        if (busy || wifiServer != null) { toast("请先结束当前操作"); return; }
         if (!hasLocalData()) {
             post("本机没有可清理的数据。", Color.rgb(200, 210, 225));
             return;
@@ -913,19 +986,19 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------- Wi-Fi import
 
-    private void toggleWifiImport() {
-        if (wifiServer != null) {
-            stopWifiImport();
-            post("Wi-Fi 导入已停止。", Color.rgb(200, 210, 225));
-            return;
-        }
+    private void startWifiImport(File base) {
         try {
-            wifiServer = new WifiImportServer(localDataDir(), WIFI_PORT, MAX_WIFI_BYTES,
+            wifiServer = new WifiImportServer(targetDir(base), base, WIFI_PORT, MAX_WIFI_BYTES,
                     new WifiImportServer.Listener() {
                         @Override
                         public void onState(final String text) {
                             Log.i(TAG, "wifi: " + text);
                             post(text, Color.rgb(200, 210, 225));
+                        }
+
+                        @Override
+                        public void onComplete(String summary) {
+                            imported(base, summary);
                         }
 
                         @Override
@@ -937,7 +1010,7 @@ public class MainActivity extends Activity {
             wifiButton.setText("停止 Wi-Fi");
             String url = wifiServer.url();
             post("Wi-Fi 导入已开启：\n在 PC 浏览器打开 " + url
-                    + "\n选择包含 DS2DAT*.DAT 与 movies/en 的游戏文件夹并上传。\n"
+                    + (base == null ? "\n选择完整游戏目录上传。\n" : "\n仅补丁模式，选择已装补丁的游戏目录上传。\n")
                     + "（也可用 adb reverse tcp:" + WIFI_PORT + " tcp:" + WIFI_PORT
                     + " 后访问 http://127.0.0.1:" + WIFI_PORT + "/）",
                     Color.rgb(150, 210, 170));

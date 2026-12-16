@@ -2,8 +2,48 @@
 #define _GNU_SOURCE
 #include "host.h"
 #include <errno.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+/* Only the launcher can select the optional local data layer. No Windows plug-ins. */
+int ds2_severed_content, ds2_anisotropy, ds2_use_addons, ds2_skip_intro, ds2_fix_input_history;
+
+/* Match the logo only. Pass its terminating NUL to the original movie player. */
+uint32_t ds2_intro_movie(uint32_t movie)
+{
+    if (!ds2_skip_intro || !movie) return movie;
+    const char *name = (const char *)GPTR(movie);
+    const char *logo = "trio_frontend.vp6";
+    size_t len = strnlen(name, 512), n = strlen(logo);
+    if (len < 512 && len >= n && (len == n || name[len-n-1] == '/' || name[len-n-1] == '\\') &&
+            !strncasecmp(name + len - n, logo, n))
+        return movie + (uint32_t)len;
+    return movie;
+}
+
+int ds2_episode_args(uint32_t *args)
+{
+    if (!ds2_severed_content) return 0;
+    static const char *const values[] = {
+        "Dead Space 2: Severed", "Start the Severed campaign.",
+        "pdlc1_ch01_mng", "pdlc1_ch01_mng.str", "XONTREALPR_CB22182_E50854D_v3"
+    };
+    for (int i = 0; i < 5; ++i) {
+        args[i] = void_gstrdup(values[i]);
+        if (!args[i]) {
+            while (i) void_gfree(args[--i]);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void ds2_episode_done(uint32_t *args, uint32_t count)
+{
+    for (int i = 0; i < 5; ++i) void_gfree(args[i]);
+    void_log("[ds2-content] Severed episode registered, total=%u", count);
+}
 
 int void_modules_start(void);
 void void_files_std_init(void);
@@ -41,7 +81,15 @@ int void_host_main(const char *game, const char *data, int selftest)
     void_threads_init();
     void_dispatch_init();
     if (!void_files_init(game, data)) return 66;
-    void_files_port_texts();
+    if (ds2_use_addons) {
+        char overlay[1024];
+        int n = snprintf(overlay, sizeof overlay, "%s/Addons", data);
+        if (n < 0 || (size_t)n >= sizeof overlay) return 66;
+        void_files_set_overlay(overlay);
+        void_log("[ds2-content] mounting %s over %s", overlay, game);
+    } else {
+        void_files_port_texts();
+    }
     void_files_std_init();
     if (!void_modules_init(NULL)) return 67;
     void_site_cache_init();
