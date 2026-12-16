@@ -933,13 +933,35 @@ static retired_shadow *retired;
 static uint32_t retired_count, retired_cap;
 static uint64_t shadow_renames, shadow_waits;
 
+/* DS2 aligns its mapped D3D memory to 16 bytes before writing batches,
+ * but DrawIndexedPrimitive uses offsets relative to the locked pointer.
+ * The guest process heap exposes an 8-byte header. Align the D3D storage
+ * itself (including DISCARD renames) and retain the true free pointer. */
+static gva_t shadow_alloc(uint32_t size)
+{
+    const uint32_t extra = 15u + sizeof(gva_t);
+    if (size > UINT32_MAX - extra) return 0;
+    gva_t raw = void_galloc(size + extra);
+    if (!raw) return 0;
+    gva_t aligned = (raw + extra) & ~(gva_t)15;
+    memcpy(GPTR(aligned - sizeof raw), &raw, sizeof raw);
+    return aligned;
+}
+
+static void shadow_free(gva_t aligned)
+{
+    gva_t raw;
+    memcpy(&raw, GPTR(aligned - sizeof raw), sizeof raw);
+    void_gfree(raw);
+}
+
 static void shadow_retire(gva_t shadow, uint32_t size, uint64_t at)
 {
-    if (d3d_rt_reached(at)) { void_gfree(shadow); return; }
+    if (d3d_rt_reached(at)) { shadow_free(shadow); return; }
     if (retired_count == retired_cap) {
         uint32_t cap = retired_cap ? retired_cap * 2 : 64;
         retired_shadow *grown = (retired_shadow *)realloc(retired, cap * sizeof *grown);
-        if (!grown) { d3d_rt_wait_for(at); void_gfree(shadow); return; }
+        if (!grown) { d3d_rt_wait_for(at); shadow_free(shadow); return; }
         retired = grown; retired_cap = cap;
     }
     retired[retired_count++] = (retired_shadow){ shadow, size, at };
@@ -952,7 +974,7 @@ static gva_t shadow_collect(uint32_t size)
     for (uint32_t i = 0; i < retired_count;) {
         if (!d3d_rt_reached(retired[i].at)) { ++i; continue; }
         if (!reuse && size && retired[i].size == size) reuse = retired[i].shadow;
-        else void_gfree(retired[i].shadow);
+        else shadow_free(retired[i].shadow);
         retired[i] = retired[--retired_count];
     }
     return reuse;
@@ -990,7 +1012,7 @@ gva_t d3d_buffer_create(d3d_device *dev, int index, uint32_t length, uint32_t us
     if (!length) return 0;
     d3d_buffer *b = (d3d_buffer *)calloc(1, sizeof(d3d_buffer_rt));
     b->dev = dev; b->index = index; b->size = length; b->usage = usage; b->format = format; b->pool = pool;
-    b->shadow = void_galloc(length);
+    b->shadow = shadow_alloc(length);
     if (!b->shadow) { free(b); return 0; }
     BUF_RT(b)->rt_shadow = b->shadow;
     b->dirty_lo = 0xFFFFFFFFu;
@@ -1160,7 +1182,7 @@ COM_METHOD(buf, Lock, 5)
     if (!(flags & D3DLOCK_READONLY) && !d3d_rt_reached(BUF_RT(b)->read_at)) {
         if (flags & D3DLOCK_DISCARD) {
             fresh = shadow_collect(b->size);
-            if (!fresh) fresh = void_galloc(b->size);
+            if (!fresh) fresh = shadow_alloc(b->size);
             if (fresh) { old = b->shadow; b->shadow = fresh; ++shadow_renames; }
         }
         if (!fresh && !(flags & D3DLOCK_NOOVERWRITE)) {

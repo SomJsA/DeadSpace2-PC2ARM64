@@ -1,0 +1,23 @@
+{
+  "tag": "dev-026",
+  "kind": "internal",
+  "title": "跟踪字形纹理与图形资源",
+  "notes": "实机可以辨认英文菜单，部分背景物件尚未恢复。",
+  "reference_build": "dev-026",
+  "android": {
+    "version_name": "0.2.6-internal",
+    "version_code": 8,
+    "file": "DS2Game-arm64-0.2.6-internal.apk",
+    "bytes": 38658651,
+    "sha256": "b61cab7a3e9bf006b05e002e6f9494dffafb0f68b2c05c1a8328eb52bcd3a1c6",
+    "entries_sha256": {
+      "classes.dex": "f869baa565e70b912ec1043261644436a1301fabee5dfa08606f10de250044ac",
+      "lib/arm64-v8a/libds2.so": "774856d5dbe8114ca5ea0380b002478fcc112240277a8036596e886f90b3d05c"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/d3d9_resource.c",
+    "tools/check_glyph_trace.py"
+  ]
+}
