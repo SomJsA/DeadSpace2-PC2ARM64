@@ -1,0 +1,24 @@
+{
+  "tag": "dev-028",
+  "kind": "internal",
+  "title": "增加移动摇杆的步行与疾跑分段",
+  "notes": "按摇杆位移控制轻推慢走和大幅疾跑，保留曲线测试。",
+  "reference_build": "dev-028",
+  "android": {
+    "version_name": "0.2.8-internal",
+    "version_code": 10,
+    "file": "DS2Game-arm64-0.2.8-internal.apk",
+    "bytes": 38662747,
+    "sha256": "13913f151c48bb4238d5ec0c2327b6c03dfeeb6c7fec31a74b81480283184b5d",
+    "entries_sha256": {
+      "classes.dex": "4306a17e2ca6311289a3a4dd72e27e5cbeb6d5b727e17ad30ceb1c010dded215",
+      "lib/arm64-v8a/libds2.so": "bf97ef950cd18a431ad03f52c8e01edfd41e12db2fa85cf343aaae4ed4445085"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/xinput.c",
+    "work/android/java/io/github/ds2port/MoveStick.java",
+    "work/tests/MoveStickTest.java"
+  ]
+}
