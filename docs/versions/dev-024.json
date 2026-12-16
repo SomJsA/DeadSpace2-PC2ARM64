@@ -1,0 +1,23 @@
+{
+  "tag": "dev-024",
+  "kind": "internal",
+  "title": "整理早期临时保护和电源日志检查",
+  "notes": "已核对独立构建记录与 APK。没有据此推断真机验收结果。",
+  "reference_build": "dev-024",
+  "android": {
+    "version_name": "0.2.4-internal",
+    "version_code": 6,
+    "file": "DS2Game-arm64-0.2.4-internal.apk",
+    "bytes": 38658651,
+    "sha256": "f0c0d2685225c37345b1a3ec8337ba4a69758b1dcec23cbb96aeeda60115975c",
+    "entries_sha256": {
+      "classes.dex": "f869baa565e70b912ec1043261644436a1301fabee5dfa08606f10de250044ac",
+      "lib/arm64-v8a/libds2.so": "fdd9f885f9b512fe4db02e29fc2010af17a392796d9236c8234564760a87b47c"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "tools/check_power_logs.py",
+    "tools/patch_vm_deadguard.py"
+  ]
+}
