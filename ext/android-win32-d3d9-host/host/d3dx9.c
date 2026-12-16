@@ -68,27 +68,108 @@ typedef struct {
     uint32_t blob;           /* guest copy of the CTAB contents */
     uint32_t size;
     uint32_t handles;        /* guest block: one 8-byte cookie per constant */
-    int count;
+    int count;               /* number of top-level constants in the original CTAB */
+    int total;               /* includes addressable fields of register structs */
+    uint32_t fields;         /* derived CINFO records, outside the original guest blob */
     int pixel;
 } ctable_t;
 
 static ctable_t *tables[4096];
 static int table_count;
 
-static uint32_t ct_info(ctable_t *t, int i) { return t->blob + MEM32(t->blob + 16) + 20u * (uint32_t)i; }
+static uint32_t ct_info(ctable_t *t, int i)
+{
+    if (i >= t->count) return t->fields + 24u * (uint32_t)(i - t->count);
+    return t->blob + MEM32(t->blob + 16) + 20u * (uint32_t)i;
+}
 static uint32_t ct_type(ctable_t *t, int i) { return t->blob + MEM32(ct_info(t, i) + 12); }
 static const char *ct_name(ctable_t *t, int i) { return (const char *)GPTR(t->blob + MEM32(ct_info(t, i))); }
+
+/* DS2 requests the *first member* of a block (e.g. pB.mColorScale)
+ * to discover its base register, then submits the complete block to D3D9.
+ * HLSL member records contain only a name and a type, not a register.
+ * Retain the original CTAB and root enumeration, deriving member registers
+ * for scalar/vector/row- and column-matrix members of float structs. */
+static uint32_t ct_struct_count(ctable_t *t, int i)
+{
+    uint32_t info = ct_info(t, i), ty = ct_type(t, i);
+    if (MEM16(info + 4) != 2 || MEM16(ty) != 5 || MEM16(ty + 8) != 1) return 0;
+    uint32_t n = MEM16(ty + 10), offset = MEM32(ty + 12);
+    return n <= 256 && offset <= t->size && n <= (t->size - offset) / 8 ? n : 0;
+}
+
+static void ct_build_handles(ctable_t *t)
+{
+    uint32_t extra = 0;
+    for (int i = 0; i < t->count; ++i) extra += ct_struct_count(t, i);
+    uint32_t cookies = 8u * ((uint32_t)t->count + extra);
+    t->handles = void_galloc(cookies ? cookies + 24u * extra : 8u);
+    t->fields = t->handles + cookies;
+    t->total = t->count;
+    for (int i = 0; i < t->count; ++i) {
+        uint32_t n = ct_struct_count(t, i);
+        if (!n) continue;
+        uint32_t list = t->blob + MEM32(ct_type(t, i) + 12);
+        uint32_t root = ct_info(t, i), reg = MEM16(root + 6), left = MEM16(root + 8);
+        uint32_t def = MEM32(root + 16);
+        for (uint32_t j = 0; j < n && left; ++j) {
+            uint32_t name = MEM32(list + j*8), type = MEM32(list + j*8 + 4);
+            if (name >= t->size || !memchr(GPTR(t->blob + name), 0, t->size - name) ||
+                type > t->size || t->size - type < 16) break;
+            uint32_t ty = t->blob + type;
+            uint32_t cls = MEM16(ty), elems = MEM16(ty + 8);
+            if (cls > 3 || !elems || elems > 256) break;
+            uint32_t span = elems * (cls == 2 ? MEM16(ty + 4) : cls == 3 ? MEM16(ty + 6) : 1u);
+            if (!span || reg >= 256) break;
+            if (span > left) span = left;
+            uint32_t info = ct_info(t, t->total++);
+            MEM32(info) = name;
+            MEM16(info + 4) = 2; MEM16(info + 6) = (uint16_t)reg;
+            MEM16(info + 8) = (uint16_t)span; MEM16(info + 10) = 0;
+            MEM32(info + 12) = type; MEM32(info + 16) = def;
+            MEM32(info + 20) = (uint32_t)i;
+            reg += span; left -= span;
+            if (def) def += 16u * span;
+        }
+    }
+    for (int i = 0; i < t->total; ++i) {
+        MEM32(t->handles + 8u * (uint32_t)i) = FOURCC('C','T','H','D');
+        MEM32(t->handles + 8u * (uint32_t)i + 4) = (uint32_t)i;
+    }
+}
+
+static int ct_child(ctable_t *t, int parent, const char *name, uint32_t ordinal)
+{
+    if (parent < 0 || parent >= t->count) return -1;
+    for (int i = t->count; i < t->total; ++i) {
+        if (MEM32(ct_info(t, i) + 20) != (uint32_t)parent) continue;
+        if (name ? !strcmp(ct_name(t, i), name) : ordinal-- == 0) return i;
+    }
+    return -1;
+}
+
+static int ct_lookup(ctable_t *t, const char *name)
+{
+    if (!name) return -1;
+    const char *dot = t->total != t->count ? strchr(name, '.') : NULL;
+    for (int i = 0; i < t->count; ++i) {
+        const char *root = ct_name(t, i);
+        if (!strcmp(root, name)) return i;
+        if (dot && strlen(root) == (size_t)(dot - name) && !memcmp(root, name, dot - name))
+            return ct_child(t, i, dot + 1, 0);
+    }
+    return -1;
+}
 
 static int ct_handle_index(ctable_t *t, uint32_t handle)
 {
     if (!handle) return -1;
-    if (handle >= t->handles && handle < t->handles + 8u * (uint32_t)t->count && !((handle - t->handles) & 7))
+    if (handle >= t->handles && handle < t->handles + 8u * (uint32_t)t->total && !((handle - t->handles) & 7))
         return (int)((handle - t->handles) / 8);
     /* Not one of our handles: D3DX accepts the constant's name instead. */
     if (!void_vm_readable(handle, 1)) return -1;
     const char *name = (const char *)GPTR(handle);
-    for (int i = 0; i < t->count; ++i) if (!strcmp(ct_name(t, i), name)) return i;
-    return -1;
+    return ct_lookup(t, name);
 }
 
 static void ct_destroy(void_com_object *o) { ctable_t *t = (ctable_t *)o; void_gfree(t->blob); void_gfree(t->handles); free(t); }
@@ -153,7 +234,10 @@ COM_METHOD(ct, GetSamplerIndex, 2)
 COM_METHOD(ct, GetConstant, 3)
 {
     ctable_t *t = CT;
-    if (ARG(1)) { D3DX_LOG("[d3dx] GetConstant on a struct member is unsupported"); return 0; }
+    if (ARG(1)) {
+        int child = ct_child(t, ct_handle_index(t, ARG(1)), NULL, ARG(2));
+        return child >= 0 ? t->handles + 8u * (uint32_t)child : 0;
+    }
     CT_TRACE("%08X GetConstant(%u of %d)", THIS_, ARG(2), t->count);
     return ARG(2) < (uint32_t)t->count ? t->handles + 8u * ARG(2) : 0;
 }
@@ -161,9 +245,17 @@ COM_METHOD(ct, GetConstant, 3)
 COM_METHOD(ct, GetConstantByName, 3)
 {
     ctable_t *t = CT;
-    if (ARG(1)) { D3DX_LOG("[d3dx] GetConstantByName below a parent is unsupported"); return 0; }
+    if (!ARG(2)) return 0;
     const char *name = (const char *)GPTR(ARG(2));
-    for (int i = 0; i < t->count; ++i) if (!strcmp(ct_name(t, i), name)) {
+    int i = ARG(1) ? ct_child(t, ct_handle_index(t, ARG(1)), name, 0) : ct_lookup(t, name);
+    if (i >= 0) {
+        if (i >= t->count) {
+            static unsigned logged;
+            if (logged < 24) {
+                ++logged;
+                void_log("[ds2-ctab] %s -> %s c%u", name, t->pixel ? "ps" : "vs", MEM16(ct_info(t,i)+6));
+            }
+        }
         CT_TRACE("%08X GetConstantByName(%s) = #%d", THIS_, name, i);
         return t->handles + 8u * (uint32_t)i;
     }
@@ -385,8 +477,7 @@ static uint32_t make_ctable(uint32_t code)
     memcpy(GPTR(t->blob), GPTR(ctab), size);
     t->count = (int)MEM32(t->blob + 12);
     t->pixel = (MEM32(code) & 0xFFFF0000u) == 0xFFFF0000u;
-    t->handles = void_galloc(8u * (uint32_t)(t->count ? t->count : 1));
-    for (int i = 0; i < t->count; ++i) { MEM32(t->handles + 8u * (uint32_t)i) = FOURCC('C','T','H','D'); MEM32(t->handles + 8u * (uint32_t)i + 4) = (uint32_t)i; }
+    ct_build_handles(t);
     uint32_t guest = void_com_wrap(&t->com, &ctable_class, 0);
     t->com.destroy = ct_destroy;
     if (table_count < 4096) tables[table_count++] = t;

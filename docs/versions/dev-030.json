@@ -1,0 +1,25 @@
+{
+  "tag": "dev-030",
+  "kind": "internal",
+  "title": "修正着色器常量表并恢复标题绘制",
+  "notes": "标题和绿色雾气恢复，主菜单英文可见，部分物件仍待验证。",
+  "reference_build": "dev-030",
+  "android": {
+    "version_name": "0.2.10-internal",
+    "version_code": 12,
+    "file": "DS2Game-arm64-0.2.10-internal.apk",
+    "bytes": 38670939,
+    "sha256": "a0ddd99fd8017f9cb05ae6e2fe335e19c47fb68e1f33b522d416c158fcbfadf2",
+    "entries_sha256": {
+      "classes.dex": "b5ee295cda7f41701169eca9e8ddeb4f6da95a58ec75c398f664482c58582c83",
+      "lib/arm64-v8a/libds2.so": "384bfcc2cc11bb1c25804c0ba0a7fe943127e33bcb7bd2877555ab2b0e5ab470"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/d3dx9.c",
+    "tools/check_sprite_trace.py",
+    "work/docs/ROUND30-BUILD.md",
+    "work/tests/test_ctab.py"
+  ]
+}
