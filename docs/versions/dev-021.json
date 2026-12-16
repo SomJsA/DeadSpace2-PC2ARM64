@@ -1,0 +1,23 @@
+{
+  "tag": "dev-021",
+  "kind": "internal",
+  "title": "保护 Lua 返回路径并精简静态初始化数据",
+  "notes": "运行时读入 935 段初始化数据，仍因运行库 R6002 退出。",
+  "reference_build": "dev-021",
+  "android": {
+    "version_name": "0.2.1-internal",
+    "version_code": 3,
+    "file": "DS2Game-arm64-0.2.1-internal.apk",
+    "bytes": 38658651,
+    "sha256": "bc7e07ee6e9200b6ff3ceb6d32752f825cc90f46fabab72c6cdf0891fafc0b15",
+    "entries_sha256": {
+      "classes.dex": "680b25751dd36665bed7f30de7403b7922c62fbc866591f4a6ebe0fd3eb47e1f",
+      "lib/arm64-v8a/libds2.so": "9446838872937c4856bddbc37c1d9bc2e3f78af42f238d6f1b7bf3086d419885"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "tools/check_keyname_abi.py",
+    "tools/patch_lua_unwind.py"
+  ]
+}
