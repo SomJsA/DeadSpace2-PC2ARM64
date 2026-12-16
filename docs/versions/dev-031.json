@@ -1,0 +1,30 @@
+{
+  "tag": "dev-031",
+  "kind": "internal",
+  "title": "加入分区触控和滑动视角",
+  "notes": "左侧按落点控制移动，右侧相对滑动转向，继续保留其他操作方式。",
+  "reference_build": "dev-031",
+  "android": {
+    "version_name": "0.2.11-internal",
+    "version_code": 13,
+    "file": "DS2Game-arm64-0.2.11-internal.apk",
+    "bytes": 38666843,
+    "sha256": "8c8a8fdec96a08449b101fa1c19ceda7ca4af054e2df37ce825064d7cacf5007",
+    "entries_sha256": {
+      "classes.dex": "f111e71c4088a6d17b86ff38c251c76b4e6c51d0e801406d7f6ba2a4e5f2a0ca",
+      "lib/arm64-v8a/libds2.so": "c0c5d815398a2fc4bceab149b81f03c558294815250d04610ae656a18004c6eb"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "ext/android-win32-d3d9-host/host/ds2_swipe.h",
+    "ext/android-win32-d3d9-host/host/input.c",
+    "tools/check_pad_trace.py",
+    "work/docs/RENDER-REFERENCE.md",
+    "work/docs/ROUND31-SMART.md",
+    "work/tests/ChaseTurn.java",
+    "work/tests/SwipeTest.c",
+    "work/tests/test_smart.py",
+    "work/tools/make_render_report.py"
+  ]
+}

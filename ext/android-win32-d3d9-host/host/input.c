@@ -4,6 +4,7 @@
  * DirectInput read them under the machine lock. */
 #include "host.h"
 #include "input.h"
+#include "ds2_swipe.h"
 #include <math.h>
 #ifdef PORT_ANDROID_APP
 #include <jni.h>
@@ -997,6 +998,7 @@ static int pad_present, pad_neutral_owed;
 /* The on-screen pad (GameActivity.nativeTouchPad): a second XInput source for controller 0 while the
  * Java overlay shows it, merged with a physical pad if one is present too. */
 static int tpad_active;
+static ds2_swipe tpad_swipe;
 static uint16_t tpad_buttons;
 static uint8_t tpad_left, tpad_right;
 static int16_t tpad_lx, tpad_ly, tpad_rx, tpad_ry;
@@ -1099,6 +1101,7 @@ int void_input_touch_pad(uint32_t index, uint8_t out[16])
             if (tpad_right > right) right = tpad_right;
             if (abs(tpad_lx) + abs(tpad_ly) > abs(x) + abs(y)) { x = tpad_lx; y = tpad_ly; }
             if (abs(tpad_rx) + abs(tpad_ry) > abs(rx) + abs(ry)) { rx = tpad_rx; ry = tpad_ry; }
+            if (ds2_swipe_read(&tpad_swipe,void_monotonic_ns(),&rx,&ry)) ++touch_packet;
             if (buttons || left || right || x || y || rx || ry) pad_neutral_owed = 1;
         }
         if (x != touch_pad_x || y != touch_pad_y) { ++touch_packet; touch_pad_x = x; touch_pad_y = y; }
@@ -1126,6 +1129,10 @@ int void_input_touchpad_set(int active, uint32_t buttons, uint32_t left, uint32_
     if (active != tpad_active || buttons != tpad_buttons || left != tpad_left || right != tpad_right ||
         lx != tpad_lx || ly != tpad_ly || rx != tpad_rx || ry != tpad_ry) ++touch_packet;
     if (tpad_active && !active) pad_neutral_owed = 1;
+    if (!active) {
+        tpad_swipe=(ds2_swipe){0};
+        if (!pad_present) pad_pressed=0;
+    }
     /* A tap shorter than a poll still shows once, as with the physical pad. */
     if (active) pad_pressed |= (uint16_t)(buttons & ~(uint32_t)tpad_buttons);
     tpad_active = active != 0; tpad_buttons = (uint16_t)buttons;
@@ -1186,6 +1193,21 @@ void void_input_pad_rumble(uint32_t index, uint16_t left, uint16_t right)
 }
 
 #ifdef PORT_ANDROID_APP
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeOverlaySwipe)(JNIEnv *env, jclass cls, jfloat dx, jfloat dy)
+{
+    (void)env; (void)cls;
+    pthread_mutex_lock(&input_lock);
+    if (tpad_active) ds2_swipe_add(&tpad_swipe,void_monotonic_ns(),dx,dy);
+    pthread_mutex_unlock(&input_lock);
+}
+
+JNIEXPORT void JNICALL PORT_JNI(GameActivity, nativeOverlayPad)(JNIEnv *env, jclass cls,
+    jboolean enabled, jint buttons, jint lt, jint rt, jint lx, jint ly, jint rx, jint ry)
+{
+    (void)env; (void)cls;
+    void_input_touchpad_set(enabled, buttons, lt, rt, lx, ly, rx, ry);
+}
+
 /* Left (low-frequency) motor in the high word, right in the low word, 0-65535 each. */
 JNIEXPORT jint JNICALL PORT_JNI(GameActivity, nativeRumble)(JNIEnv *env, jclass cls)
 {
