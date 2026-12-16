@@ -1,0 +1,28 @@
+{
+  "tag": "dev-042",
+  "kind": "test",
+  "title": "比较六档中文字幕与问诊时序",
+  "notes": "较大字号可能导致中文字幕额外分段或与触控按钮重叠。最大字号有一句尾段未采到，无法判断是否丢字。",
+  "reference_build": "dev-041",
+  "android": {
+    "version_name": "0.2.19-internal",
+    "version_code": 21,
+    "file": "DS2Game-arm64-0.2.19-internal.apk",
+    "bytes": 43090806,
+    "sha256": "8831913ee49ebd984472010e0b6513a7ad3039b4962ec4fe06e7ef4a401912e7",
+    "entries_sha256": {
+      "classes.dex": "48c732131c7f0c129c2fb0a8ea52940e5913834f98d9b9e76b5552c2f6e42075",
+      "lib/arm64-v8a/libds2.so": "0841983b117e8b9854de247723af165a82390c7a3440510d9d0b06ca414787df"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r42-subtitles/assemble.py",
+    "work/r42-subtitles/measure.py",
+    "work/r42-subtitles/pack.py",
+    "work/r42-subtitles/regions.py",
+    "work/r42-subtitles/render.py",
+    "work/r42-subtitles/strip_check.py",
+    "work/tester-0219/guide.py"
+  ]
+}
