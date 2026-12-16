@@ -1,0 +1,36 @@
+{
+  "tag": "dev-034",
+  "kind": "internal",
+  "title": "整合两端启动器设置与补丁说明",
+  "notes": "加入常用设置、完整选项、依赖致谢、启动快照和独立 iOS 设置界面。",
+  "reference_build": "dev-034",
+  "android": {
+    "version_name": "0.2.14-internal",
+    "version_code": 16,
+    "file": "DS2Game-arm64-0.2.14-internal.apk",
+    "bytes": 43033462,
+    "sha256": "a8977bcd18ca629bb1cd9c1003fd34b4fe0e46edb2e267841d363f11aa9de5f7",
+    "entries_sha256": {
+      "classes.dex": "2b0b11bf1734823b3d9e857a521d8adc32dd4460459cf9356119b3c2e7d95940",
+      "lib/arm64-v8a/libds2.so": "adb432130aad3c2441dc1a512acf019b183ea1317e521355085aa99c100ecdcd"
+    }
+  },
+  "source_history": "backfilled, partial snapshots",
+  "source_paths": [
+    "work/r34/DS2Preferences.h",
+    "work/r34/DS2Preferences.m",
+    "work/r34/LauncherSettings.java",
+    "work/r34/assets/MarkerPatch-LICENSE.txt",
+    "work/r34/assets/Notices.txt",
+    "work/r34/assets/ds2-settings.json",
+    "work/r34/pack.py",
+    "work/r34/port.py",
+    "work/r34/profile.inc",
+    "work/r34/publish_notes.py",
+    "work/r34/settings.py",
+    "work/r34/sim_i2.py",
+    "work/r34/test_profile.c",
+    "work/r34/test_profile.sh",
+    "work/r34/verify_ios.py"
+  ]
+}
