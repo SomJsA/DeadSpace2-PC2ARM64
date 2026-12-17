@@ -1,0 +1,55 @@
+{
+  "tag": "dev-045",
+  "kind": "internal",
+  "title": "按本地时间选择并导出安卓闪退记录",
+  "notes": "最近五次运行和去重的最后异常可以分别导出，网络与环境信息在导出时过滤。实机验证了时间选择和导出。Severed 分章冷读正常，仍缺连续切章的外部故障报告。",
+  "reference_build": "dev-045",
+  "android": {
+    "version_name": "0.2.23-internal",
+    "version_code": 25,
+    "file": "DS2Game-arm64-0.2.23-internal.apk",
+    "bytes": 43119544,
+    "sha256": "bea9df368678df9b43560e406f38e707a3c6b3cfb23edb9af4f3216e357ce047",
+    "entries_sha256": {
+      "classes.dex": "93d633c8f1c8aa0f68f48974f613b7066781de0034d0db19b6dc7d5fbc000102",
+      "lib/arm64-v8a/libds2.so": "4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c"
+    }
+  },
+  "earlier_candidate": {
+    "version_name": "0.2.22-internal",
+    "version_code": 24,
+    "file": "DS2Game-arm64-0.2.22-internal.apk",
+    "bytes": 43115448,
+    "sha256": "819667ec0e78f69f188d9717a6f514291352d976466f727f1612cc1da7d8a001",
+    "entries_sha256": {
+      "classes.dex": "f9875292b1f640916caee91ff5e4842dd1f86af4f87ca95cc57c86d2fc4cfa90",
+      "lib/arm64-v8a/libds2.so": "4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c"
+    },
+    "status": "仅用于初轮验证，旧 ZIP 含局域网信息，请改用 25 重新导出。"
+  },
+  "tester_bundle_sha256": "d54b5f6a95de12595ec22a3b88cae3141c72f9799faa97db017fc0c8b7c02fc7",
+  "validation": [
+    "115 项主机检查和 1000 组随机异常输入",
+    "旧档两章分别载入，未推剧情",
+    "上一局单选、全部和默认最近一次分别导出 4、7、4 项，CRC 和两份三件日志均通过。",
+    "旧版导出含网络信息的样本经新版本重导后，未再命中原局域网地址和派生主机名。"
+  ],
+  "limitations": [
+    "未复现连续转章闪退，本轮沿用原游戏库。",
+    "系统文件选择器另存为未在真机测试。",
+    "本轮未制造真实崩溃，原生异常帧解析仅有主机样本。"
+  ],
+  "source_history": "diagnostics sources for build 25 over the local dev-044 package",
+  "source_paths": [
+    "work/android/diagnostics/Diagnostics.java",
+    "work/android/diagnostics/GameJournal.java",
+    "work/android/diagnostics/JournalTest.java",
+    "work/android/diagnostics/README.md",
+    "work/android/diagnostics/ReportChoices.java",
+    "work/android/diagnostics/TraceFrames.java",
+    "work/android/diagnostics/build45.py",
+    "work/android/diagnostics/deliver45.py",
+    "work/android/diagnostics/read_report.py",
+    "work/android/diagnostics/test45.py"
+  ]
+}
