@@ -24,6 +24,16 @@ public class ProfileTest {
             String json=SomProfiles.read(Files.newInputStream(Paths.get(args[0],dv?"dv.json":"somjs.json")));
             SomLayout q=SomProfiles.decode(dv,json);
             check(q.dv==dv && q.edge==dv && q.navAlways==dv);
+            check(q.compactTop && q.project==!dv);
+            JSONObject legacy=new JSONObject(json);
+            legacy.remove("compactTop");
+            legacy.remove("somThrow");
+            legacy.put("project",false);
+            SomLayout old=SomProfiles.decode(dv,legacy.toString());
+            check(old.project==!dv && old.compactTop);
+            q.compactTop=false;
+            q.project=dv;
+            q.map[2]=6;
             reject(!dv,json);
             reject(dv,new JSONObject(json).put("format",2).toString());
             reject(dv,new JSONObject(json).put("holdMs",501).toString());
@@ -49,6 +59,7 @@ public class ProfileTest {
             }
             String encoded=SomProfiles.encode(q);
             SomLayout x=SomProfiles.decode(dv,encoded);
+            check(!x.compactTop && x.project==dv && x.map[2]==6);
             check(x.dv==dv && !x.swipes && !x.haptic && x.aimSpeed==85 && x.holdMs==180);
             check(Arrays.equals(x.nx,q.nx) && Arrays.equals(x.ny,q.ny));
             check(Arrays.equals(x.area,q.area) && Arrays.equals(x.size,q.size));

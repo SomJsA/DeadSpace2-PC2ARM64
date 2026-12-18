@@ -55,7 +55,10 @@ final class SomProfiles {
         if(o.getInt("format")!=1||!q.id().equals(o.getString("profile")))throw new IOException("wrong profile");
         q.aimSpeed=choice(o.getInt("aimSpeed"),SPEEDS);
         q.holdMs=choice(o.getInt("holdMs"),HOLDS);
-        q.edge=bool(o,"edge",q.edge);q.project=bool(o,"project",false);
+        q.edge=bool(o,"edge",q.edge);
+        // Old SomJs files always carried an unused project=false. Keep their tap-to-throw.
+        q.project=bool(o,dv?"project":"somThrow",!dv);
+        q.compactTop=bool(o,"compactTop",true);
         q.navAlways=bool(o,"navAlways",dv);q.pauseAlways=bool(o,"pauseAlways",dv);
         q.haptic=bool(o,"haptic",true);q.swipes=bool(o,"swipes",true);
         JSONArray a=o.getJSONArray("actions");
@@ -82,7 +85,7 @@ final class SomProfiles {
     static String encode(SomLayout q)throws JSONException{
         JSONObject o=new JSONObject(),buttons=new JSONObject();
         o.put("format",1).put("profile",q.id()).put("aimSpeed",q.aimSpeed).put("holdMs",q.holdMs)
-         .put("edge",q.edge).put("project",q.project).put("navAlways",q.navAlways)
+         .put("edge",q.edge).put(q.dv?"project":"somThrow",q.project).put("compactTop",q.compactTop).put("navAlways",q.navAlways)
          .put("pauseAlways",q.pauseAlways).put("haptic",q.haptic).put("swipes",q.swipes);
         JSONArray a=new JSONArray();for(int n:q.map)a.put(n);o.put("actions",a);
         for(int k=0;k<COUNT;k++){

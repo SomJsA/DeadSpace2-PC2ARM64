@@ -20,10 +20,11 @@ class TouchPad {
     void onDraw(Canvas c){}
 }
 class SomArt {
+    void cross(Object...a){}
     static final int SKY=1,HOT=2,BG=3;
     int opacity;
     static void fit(Object p,SomLayout q){q.fit(2376,1080,90,121,90,75);}
-    void rect(Object...a){}void ring(Object...a){}void tag(Object...a){}
+    void rect(Object...a){}void ring(Object...a){}static int tags;void tag(Object...a){tags++;}
     void anchor(Object...a){}void text(Object...a){}void hint(Object...a){}
 }
 class SomMeter {

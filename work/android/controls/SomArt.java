@@ -25,6 +25,37 @@ final class SomArt {
         rect(c,x,y,span*u,.94f*u,.22f*u,lit?SKY:BG,lit?0xbbe9ffff:0x925fcbda);
         text(c,x,y,Math.min(.344f,(span-.10f)/Math.max(1,s.length()))*u,s,lit?0xff09212e:0xffc9f6fa);
     }
+    // One continuous thumb pad. Its centre and unused arms have no action.
+    void cross(Canvas c,float x,float y,float u,int mask,int hot){
+        if(mask==0)return;
+        c.save();c.translate(x,y);c.scale(u,u);
+        path.reset();path.moveTo(-.32f,-1.50f);
+        path.lineTo(.32f,-1.50f);path.quadTo(.49f,-1.50f,.49f,-1.33f);
+        path.lineTo(.49f,-.61f);path.quadTo(.49f,-.49f,.61f,-.49f);
+        path.lineTo(1.33f,-.49f);path.quadTo(1.50f,-.49f,1.50f,-.32f);
+        path.lineTo(1.50f,.32f);path.quadTo(1.50f,.49f,1.33f,.49f);
+        path.lineTo(.61f,.49f);path.quadTo(.49f,.49f,.49f,.61f);
+        path.lineTo(.49f,1.33f);path.quadTo(.49f,1.50f,.32f,1.50f);
+        path.lineTo(-.32f,1.50f);path.quadTo(-.49f,1.50f,-.49f,1.33f);
+        path.lineTo(-.49f,.61f);path.quadTo(-.49f,.49f,-.61f,.49f);
+        path.lineTo(-1.33f,.49f);path.quadTo(-1.50f,.49f,-1.50f,.32f);
+        path.lineTo(-1.50f,-.32f);path.quadTo(-1.50f,-.49f,-1.33f,-.49f);
+        path.lineTo(-.61f,-.49f);path.quadTo(-.49f,-.49f,-.49f,-.61f);
+        path.lineTo(-.49f,-1.33f);path.quadTo(-.49f,-1.50f,-.32f,-1.50f);path.close();
+        p.setStyle(Paint.Style.FILL);p.setColor(tint(0xd6081c26));c.drawPath(path,p);
+        p.setStyle(Paint.Style.STROKE);p.setColor(tint(0xb375dbe3));p.setStrokeWidth(.021f);c.drawPath(path,p);
+        p.setColor(tint(0x7778d6dc));c.drawCircle(0,0,.184f,p);
+        for(int i=0;i<4;i++){
+            if((mask&(1<<i))==0)continue;
+            c.save();c.rotate(i==0?-90:i==1?0:i==2?180:90);
+            if(i==hot)rect(c,0,-1.01f,.89f,.89f,.14f,SKY,0);
+            path.reset();path.moveTo(-.186f,-.94f);path.lineTo(0,-1.122f);path.lineTo(.186f,-.94f);
+            p.setStyle(Paint.Style.STROKE);p.setColor(tint(i==hot?0xff09222c:0xffcaf8ff));
+            p.setStrokeWidth(.071f);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+            c.drawPath(path,p);c.restore();
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);c.restore();
+    }
     void ring(Canvas c,float x,float y,float u,String s,boolean lit){
         rect(c,x,y,1.04f*u,1.04f*u,.52f*u,lit?SKY:0x94071a24,lit?SKY:0xa599dee6);
         text(c,x,y,(s.length()>2?.254f:.315f)*u,s,lit?0xff0e2630:0xffe6fafc);

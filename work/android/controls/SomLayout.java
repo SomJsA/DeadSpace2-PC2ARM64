@@ -20,7 +20,7 @@ final class SomLayout {
     final boolean[] hidden=new boolean[COUNT];
     final int[] map={1,2,3,4,5,0}; // tap, up, down, left, right, hold
     final boolean dv;
-    boolean edge,project,navAlways,pauseAlways,haptic,swipes;
+    boolean compactTop,edge,project,navAlways,pauseAlways,haptic,swipes;
     int aimSpeed,holdMs;
     SomLayout(){this(false);}
     SomLayout(boolean dv){this.dv=dv;defaults();}
@@ -35,7 +35,7 @@ final class SomLayout {
         // 122% × 122% is approximately 149% of the original area.
         area[MAG]=122;
         edge=navAlways=pauseAlways=dv;
-        project=false;haptic=swipes=true;aimSpeed=100;holdMs=215;
+        project=!dv;compactTop=haptic=swipes=true;aimSpeed=100;holdMs=215;
         for(int i=0;i<map.length;i++)map[i]=i==5?0:i+1;
         if(w>0)place();
     }
@@ -65,7 +65,7 @@ final class SomLayout {
     void place(){
         float a=w*.5f; // Center of the actual game viewport, independent of notches.
         assign(RIG,r-.77f*u,t+.78f*u);
-        assign(STRIKE,l+.81f*u,t+1.25f*u);
+        assign(STRIKE,l+.81f*u,t+(compactTop?.75f:1.25f)*u);
         assign(USE,r-(dv?1.72f:1.05f)*u,dv?t+2.26f*u:b-1.03f*u);
         assign(TK,r-2.5f*u,b-1.44f*u);
         assign(ALT,r-.93f*u,b-2.56f*u);
@@ -83,7 +83,7 @@ final class SomLayout {
         float x0=nx[k]>=0?w*nx[k]:dx,y0=ny[k]>=0?h*ny[k]:dy;
         float half=inPanel(k)?.73f:.58f, u=unit(k);
         x[k]=clip(x0,l+u*half,r-u*half);
-        y[k]=clip(y0,t+u*(k==STRIKE?1.18f:.58f),b-u*.58f);
+        y[k]=clip(y0,t+u*(k==STRIKE?(compactTop?.62f:1.18f):.58f),b-u*.58f);
     }
     void change(int k,float cx,float cy){nx[k]=clip(cx/w,0,1);ny[k]=clip(cy/h,0,1);place();}
     boolean custom(int k){return nx[k]>=0;}

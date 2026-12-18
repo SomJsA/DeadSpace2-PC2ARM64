@@ -139,7 +139,14 @@ public final class SomEditor extends Activity {
                 "按键大小    "+q.size[k]+"%","感应范围（宽和高）    "+q.area[k]+"%","不透明度    "+q.alpha[k]+"%",
                 "恢复默认位置"
             };
+            if(k==USE||k==TK||k==STRIKE){
+                labels=java.util.Arrays.copyOf(labels,6);
+                labels[5]=k==USE?"交互键手势  ·  轻点、四向、长按  ›":
+                    k==TK?"持物时轻点右屏  ·  "+(q.project?"投射":"收取")+"  ›":
+                    "顶部留白  ·  "+(q.compactTop?"紧凑":"标准")+"  ›";
+            }
             list(q.name(k),labels,i->{
+                if(i==5){if(k==USE)mapping();else if(k==TK)heldChoice();else topChoice();return;}
                 if(i==0&&k!=RIG){
                     if(k==AIM&&!q.edge&&!q.hidden[k]){toast("先在偏好开启右侧轻点退瞄");return;}
                     q.hidden[k]=!q.hidden[k];
@@ -152,6 +159,16 @@ public final class SomEditor extends Activity {
                 invalidate();
             });
         }
+        void topChoice(){
+            list("左上近战键 · 顶部留白",new String[]{(q.compactTop?"✓  ":"")+"紧凑",(!q.compactTop?"✓  ":"")+"标准"},i->{
+                q.compactTop=i==0;q.place();invalidate();
+            });
+        }
+        void heldChoice(){
+            list("持物时轻点右侧空白处",new String[]{(!q.project?"✓  ":"")+"尝试收取",(q.project?"✓  ":"")+"投射物体"},i->{
+                q.project=i==1;invalidate();
+            });
+        }
         void mapping(){
             String[] directions={"轻点","上滑","下滑","左滑","右滑","长按松开"};
             String[] current=directions.clone();
@@ -161,7 +178,7 @@ public final class SomEditor extends Activity {
         void options(){
             String[] rows={
                 "瞄准灵敏度    "+q.aimSpeed+"%",
-                dv?"持物时轻点    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
+                dv?"持物时轻点右屏    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
                 "右侧 1/6 轻点退瞄    "+flag(q.edge),
                 "独立指路键    "+flag(q.navAlways),
                 "常驻暂停键    "+flag(q.pauseAlways),
@@ -169,11 +186,19 @@ public final class SomEditor extends Activity {
                 "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
                 "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值"
             };
-            list(q.title()+"  ·  偏好",rows,i->{
+            String[] extra=dv?new String[]{"顶部留白    "+(q.compactTop?"紧凑":"标准")}:
+                new String[]{"持物时轻点右屏    "+(q.project?"投射":"收取"),"顶部留白    "+(q.compactTop?"紧凑":"标准")};
+            String[] menu=new String[rows.length+extra.length];
+            System.arraycopy(rows,0,menu,0,2);
+            System.arraycopy(extra,0,menu,2,extra.length);
+            System.arraycopy(rows,2,menu,2+extra.length,rows.length-2);
+            list(q.title()+"  ·  偏好",menu,at->{
+                if(at==(dv?1:2)){heldChoice();return;}
+                if(at==1+extra.length){topChoice();return;}
+                int i=at<2?at:at-extra.length;
                 switch(i){
                     case 0:choose("瞄准灵敏度",SPEEDS,"%",q.aimSpeed,v->q.aimSpeed=v);return;
-                    case 1:if(dv)q.project=!q.project;
-                        else {choose("右屏持续开火",HOLDS," 毫秒",q.holdMs,v->q.holdMs=v);return;}break;
+                    case 1:choose("右屏持续开火",HOLDS," 毫秒",q.holdMs,v->q.holdMs=v);return;
                     case 2:q.edge=!q.edge;if(!q.edge)q.hidden[AIM]=false;break;
                     case 3:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
                     case 4:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;

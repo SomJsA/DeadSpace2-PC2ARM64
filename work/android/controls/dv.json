@@ -5,6 +5,7 @@
   "holdMs": 215,
   "edge": true,
   "project": false,
+  "compactTop": true,
   "navAlways": true,
   "pauseAlways": true,
   "haptic": true,

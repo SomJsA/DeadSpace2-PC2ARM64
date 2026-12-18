@@ -1,0 +1,72 @@
+{
+  "tag": "dev-047",
+  "kind": "internal",
+  "title": "安卓情景按键与交互手势",
+  "notes": "SomJs 和 DV 的背包、商店、工作台按游戏状态显示操作。十字键与直接点选可以交替使用。交互键支持轻点、四向滑动和长按设置，可调顶部留白及念力持物时的轻点动作。",
+  "reference_build": "dev-047",
+  "android": {
+    "version_name": "0.2.26-internal",
+    "version_code": 28,
+    "file": "DS2Game-arm64-0.2.26-internal.apk",
+    "bytes": 43148357,
+    "sha256": "7dd3615f7c50c08a71aade201c6e2c2e801a721c8ea04c500ddc2b8c211f79fd",
+    "tester_bundle_sha256": "d060e27b7aa14059daa7c4db42107b137833dfb982c22940a043b63d85a4e4d2",
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "entries_sha256": {
+      "classes.dex": "3ac0f9e46486956d023741bb8b744ff418528bba2c353282e6a79b66be36fce8",
+      "lib/arm64-v8a/libds2.so": "911e1c94b40421d2a28f4c94c1f55d39815d5ba50fc2ffd1d91045a43a6c6e50",
+      "assets/controls/somjs.json": "46bec354ae330cf003ec77880861c49252a87e900a448c8811f07456b0cdeef8",
+      "assets/controls/dv.json": "ea8344a25d867fb1d3395cc0ba9a6fb960ab833be5008251aa9b611dbe531977"
+    }
+  },
+  "validation": [
+    "交付包 t6 通过 native47、test47、profile47 检查，包括 324 组工作台节点配对、16 件物品、1680 项面板与手势检查、37 项配置读写检查。两套方案各在 6 组屏幕尺寸和安全区组合上模拟点选 25 个背包格、16 个商品和 6 个升级节点，检查十字键、切页松手和防误确认。",
+    "PJE110 t1，SomJs 主线 15 验证医疗包菜单的使用、扔下、取消和空位隐藏操作。单点交互进入工作台，选中 RIG 并查看空气节点 16。",
+    "PJE110 t1，DV 主线 20 验证单点交互进入商店、翻页与点选。进入出售确认后取消，余额和物品数量未变。",
+    "PJE110 t2，DV 编辑器将交互下滑保存为换弹，主线 15 医疗包菜单出现使用和取消。取消并关闭背包，无消耗。",
+    "PJE110 t3 首轮超时后复测。DV 主线 15 验证医疗包使用、扔下、取消及 RIG 空气和生命节点的占用提示。SomJs 主线 20 复现出售切至移动时取消键消失，随后补充移动状态。",
+    "PJE110 t5，SomJs 主线 20 验证十字键切到移动并取消。直点商品 13、点空位保持 13、十字上切到 7、再点回 13。右臂遮住部分物品描述，t6 将十字键靠左并避开页签。",
+    "PJE110 t5，DV 主线 15 直接点选医疗包后十字下切到扔下并取消。工作台点选 RIG，点空气节点 16，十字左到 15，再点生命节点 5，节点数不变。",
+    "PJE110 交付包 t6，DV 主线 20 通过物品栏出售、十字下切换移动、取消、保险箱和货架检查。直接点商品 13，点空格仍为 13，十字上到 7，再点回 13。两次商品焦点回执为 29、26 毫秒。十字右臂让开医疗包说明的首字。",
+    "PJE110 交付包 t6，SomJs 主线 15 通过点第二格、使用切换为扔下、取消。工作台选择 RIG、点空气 16、点禁用键、十字左到 15、点生命 5。选择 RIG 和两次选节点回执为 27、37、25 毫秒。回执只计程序发出点选请求到游戏报回焦点，不含触摸和显示延迟。",
+    "PJE110 交付包 t6，SomJs 主线 20 精简复测从物品栏切货架，商品焦点依次为 13、13（空格）、7（十字上）、13（直点）。两次直点回执为 28、27 毫秒。",
+    "PJE110 交付包 t6，DV 主线 15 精简复测直接点背包第二格，工作台选择 RIG、点空气 16、十字左到 15、点生命 5。RIG 和两次选节点回执为 43、41、34 毫秒，节点数保持 999846。"
+  ],
+  "limitations": [
+    "本轮只在存档点同室验证界面和操作，不实购、不扣节点、不保存。15 号存档的 RIG 已升级满。",
+    "t2 背包后和 t3 首轮商店前有脚本超时，早期构建结果分开记录。核验后已将手机原存档连同原目录整体复位，文件身份、修改时间和哈希不变。",
+    "未验证念力实际投射或收取、无重力手势和其他机型。无法识别的页面保留通用按键。"
+  ],
+  "source_history": "Android build 28 (t6) based on dev-046 build 26. Build 27 (t3) was an intermediate test. The final and intermediate builds share the native runtime. Build 28 includes the store move action and cross-shaped menu controls.",
+  "source_paths": [
+    "work/android/controls/LauncherSettings.java",
+    "work/android/controls/SomArt.java",
+    "work/android/controls/SomEditor.java",
+    "work/android/controls/SomLayout.java",
+    "work/android/controls/SomPad.java",
+    "work/android/controls/SomPanel.java",
+    "work/android/controls/SomProfiles.java",
+    "work/android/controls/bench_snapshot.inc",
+    "work/android/controls/panel_probe.inc",
+    "work/android/controls/panel_snapshot.inc",
+    "work/android/controls/dv.json",
+    "work/android/controls/somjs.json",
+    "work/android/controls/build47.py",
+    "work/android/controls/deliver47.py",
+    "work/android/controls/test47.py",
+    "work/android/controls/tests/PanelTest.java",
+    "work/android/controls/tests/TouchTest.java",
+    "work/android/controls/tests/ProfileTest.java",
+    "work/android/controls/tests/native47.py",
+    "work/android/controls/tests/profile47.py",
+    "work/android/controls/README.md",
+    "work/android/controls/TOUCH-TODO.md"
+  ],
+  "intermediate_android": {
+    "version_name": "0.2.25-internal",
+    "version_code": 27,
+    "sha256": "a71a83ac0c4d9b7b8d9af5d90d9a05faf31d69d0ada78cb5710d950edfb31dff",
+    "tester_bundle_sha256": "c233f16f0c1f6b13bd9284d75e2fedbe74b4caa0101319bf4477c96229db0ea8",
+    "notes": "t3 过渡测试包。20 号从出售切至移动时，状态 20 回落到通用按键。交付时请使用 28 号包。"
+  }
+}
