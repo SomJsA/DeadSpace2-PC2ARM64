@@ -1,0 +1,72 @@
+{
+  "tag": "dev-046",
+  "kind": "internal",
+  "title": "安卓双触控配置、双端手柄与退出诊断",
+  "notes": "安卓内置 SomJs 双指和 DV 三指布局，配置分开编辑、导入与导出。安卓与 iOS 支持手柄接管和纯手柄模式。安卓双返回时保留启动器，并在导出记录中区分主动返回和异常终止。",
+  "reference_build": "dev-046",
+  "android": {
+    "version_name": "0.2.24-internal",
+    "version_code": 26,
+    "file": "DS2Game-arm64-0.2.24-internal.apk",
+    "bytes": 43136069,
+    "sha256": "85398b7c1c01108cbf1c6aa00ac993b89011352b5722d627d436a37bb129e975",
+    "entries_sha256": {
+      "classes.dex": "fc4992968d05ee54ecd6ab8be4bc36d792303f83bb6810168b00adcb096d68ee",
+      "lib/arm64-v8a/libds2.so": "4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c",
+      "assets/controls/somjs.json": "4a1ffbb30d36f48f26cad855aa088c452a52e1623ed6d04536afc672cf27b68f",
+      "assets/controls/dv.json": "446cde2cd760789e109cb164cbee5bc6fd2479bb3e21d6be8b584705d3d7217c"
+    }
+  },
+  "ios": {
+    "version_name": "0.2.24",
+    "version_code": 4,
+    "file": "DS2Game-arm64-iOS-0.2.24-I3-LC.ipa",
+    "bytes": 33684917,
+    "sha256": "c7c42460b5a01ee065e767891f95d3a306b7936b3ee2653c49b88e682974eec8",
+    "target": "LiveContainer arm64",
+    "uuid": "526B6134-E1B4-341D-83C8-7AD55A4D8DC2",
+    "symbols_sha256": "59eead9b6007c2589e6e227fab258422738d0b1543357c261674e95431f41785"
+  },
+  "tester_bundle_sha256": "9fff1a89bc4b2c0e6a73609c2b1f759650fee895ac761e311f481924a7084e6e",
+  "validation": [
+    "Android 同签覆盖，原生库和权限不变。主机 2539 项布局、手势、手柄、日志与退出分类检查，另测 1000 组畸形输入和 31 项配置读写。",
+    "安卓真机两套布局分别拖动、保存、重开和还原。纯手柄标题无虚拟按键，合成手柄 A 键接管后隐藏触控。",
+    "低电预检通过，应用收到 5% 电量预检值，未加载游戏库或产生游戏帧。",
+    "主线 15 隔离副本进入 DV 布局，空白举枪和右缘退瞄通过。双返回后仅游戏进程结束，本局含四次采样，选择页显示「返回启动器」。",
+    "iOS 完成 806 个 AOT 对象和 63 个宿主对象链接及签名、符号配对核验。模拟器验证合成输入、摇杆、扳机、断开和设置。"
+  ],
+  "limitations": [
+    "两端均未连接实体手柄。安卓系统文件选择器未完成真机配置交换。低电预检可能显示为孤立的系统异常退出记录。",
+    "iOS 同名更新仍需在 LiveContainer 选择原应用。测试机回读仍为 0.2.14 (3)。",
+    "Severed 各章存档可分别冷读。外部两次退出分别对应疑似信号 9 和正常退出，未复现连续切章，原因未定。"
+  ],
+  "source_history": "Android build 26 over dev-045 build 25. iOS I3 LC delta over the I2b host and AOT cache.",
+  "source_paths": [
+    "work/android/controls/GamepadState.java",
+    "work/android/controls/HardwarePad.java",
+    "work/android/controls/LauncherSettings.java",
+    "work/android/controls/README.md",
+    "work/android/controls/RunWatch.java",
+    "work/android/controls/SessionExit.java",
+    "work/android/controls/SomArt.java",
+    "work/android/controls/SomEditor.java",
+    "work/android/controls/SomLayout.java",
+    "work/android/controls/SomPad.java",
+    "work/android/controls/SomProfiles.java",
+    "work/android/controls/build46.py",
+    "work/android/controls/deliver46.py",
+    "work/android/controls/dv.json",
+    "work/android/controls/gamepad46.py",
+    "work/android/controls/somjs.json",
+    "work/android/controls/test46.py",
+    "work/android/controls/tests/ExitTest.java",
+    "work/android/controls/tests/HardwareTest.java",
+    "work/android/controls/tests/ProfileTest.java",
+    "work/android/controls/tests/TouchTest.java",
+    "work/android/controls/tests/profile46.py",
+    "work/ios/controls/ControllerMenu.inc",
+    "work/ios/controls/DS2Hardware.inc",
+    "work/ios/controls/Probe46.inc",
+    "work/ios/controls/prepare46.py"
+  ]
+}

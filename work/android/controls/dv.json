@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "profile": "dv",
+  "aimSpeed": 100,
+  "holdMs": 215,
+  "edge": true,
+  "project": false,
+  "navAlways": true,
+  "pauseAlways": true,
+  "haptic": true,
+  "swipes": true,
+  "actions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    0
+  ],
+  "buttons": {
+    "ammo": {
+      "area": 122
+    },
+    "tk": {
+      "hidden": true
+    },
+    "exitAim": {
+      "hidden": true
+    },
+    "fire": {
+      "hidden": true
+    },
+    "stasis": {
+      "hidden": true
+    },
+    "reload": {
+      "hidden": true
+    }
+  }
+}
