@@ -33,6 +33,9 @@ final class SomPad extends TouchPad {
     private final SomStation station=new SomStation();
     private final SomLayout q;
     private final SomArt art=new SomArt();
+    // Diagnostic candidate only. It stays out of release builds and gives the
+    // tester a few independent floating readouts while crossing zero-G states.
+    private static final boolean DIAGNOSTIC_OVERLAY=false;
     private final SparseArray<Contact> fingers=new SparseArray<>();
     private final MoveStick stick=new MoveStick();
     private final int[] s=new int[220];
@@ -548,10 +551,30 @@ final class SomPad extends TouchPad {
             }
         }
         utility(c);
+        if(DIAGNOSTIC_OVERLAY)paintDiagnostic(c);
+    }
+    private void paintDiagnostic(Canvas c){
+        float u=Math.max(1,q.u), x=q.l+1.7f*u, y=q.t+1.15f*u, w=3.05f*u, h=.72f*u;
+        diag(c,x,y,w,h,"SCENE on="+(active?1:0)+" pane="+screen+" actor="+(s[0]!=0?1:0));
+        diag(c,x+3.35f*u,y,w,h,"ZERO s5="+s[5]+" active="+(zeroMode?1:0)+" s1="+s[1]);
+        diag(c,x+6.70f*u,y,w,h,"INPUT aim="+s[2]+" link="+s[3]+" use="+s[7]);
+        diag(c,x,y+.86f*u,w,h,"WORLD slot="+s[16]+" token="+s[21]+" energy="+s[26]+"/"+s[27]);
+        diag(c,x+3.35f*u,y+.86f*u,w,h,"LIFE hp="+s[24]+"/"+s[25]+" pack="+s[28]);
+        StringBuilder nz=new StringBuilder("NZ");int shown=0;
+        for(int i=0;i<s.length&&shown<14;i++)if(s[i]!=0){
+            nz.append(' ').append(i).append('=').append(s[i]);shown++;
+        }
+        diag(c,x,y+1.72f*u,10.05f*u,h,nz.toString());
+    }
+    private void diag(Canvas c,float x,float y,float w,float h,String text){
+        art.rect(c,x,y,w,h,.12f*q.u,0xc90a1b25,0xff70e1e6);
+        art.text(c,x,y,.205f*q.u,text,0xffeffdff);
     }
     // Bind the long press to the layer on which it began. Holding RIG in the
     // quick menu retains the original L3 action without a second HUD button.
-    private boolean rigGuide(Contact f){return q.rigLocator && !f.expanded;}
+    // Locator is a ground-state shortcut. In zero-G the same long press must
+    // remain available for the game's original takeoff/landing L3 action.
+    private boolean rigGuide(Contact f){return q.rigLocator && !zeroMode && !f.expanded;}
     private void rigHold(Contact f){
         f.held=true;
         buzz(true);
