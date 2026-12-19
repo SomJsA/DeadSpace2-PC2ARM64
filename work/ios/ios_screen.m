@@ -153,6 +153,14 @@ enum { MOVE=-1,LOOK=-2,HIDE=-3,SOUND=-4,LT=0x10000,RT=0x20000 };
 @end
 @implementation DS2Contact
 @end
+static BOOL DS2EnglishTouchLabels(void) {
+    NSString *language = NSLocale.preferredLanguages.firstObject.lowercaseString;
+    return language.length > 0 && ![language hasPrefix:@"zh"];
+}
+static NSString *DS2TouchText(NSString *zh, NSString *en) {
+    return DS2EnglishTouchLabels() ? en : zh;
+}
+
 @implementation DS2Pad {
     NSMapTable<UITouch*,DS2Contact*> *_touches;
     NSMutableArray<UILabel*> *_keys;
@@ -188,9 +196,9 @@ enum { MOVE=-1,LOOK=-2,HIDE=-3,SOUND=-4,LT=0x10000,RT=0x20000 };
     _unit=MIN(64,MIN(rect.size.height/8.2,rect.size.width/15.0));
     if(_unit<1)return;
     CGFloat w=rect.size.width/_unit,h=rect.size.height/_unit;
-    [self key:_hiddenKeys?@"按键":@"隐藏" code:HIDE x:w-1 y:.75 w:1.5];
+    [self key:_hiddenKeys?DS2TouchText(@"按键",@"Buttons"):DS2TouchText(@"隐藏",@"Hide") code:HIDE x:w-1 y:.75 w:1.5];
     if(!_hiddenKeys){
-        [self key:@"声音" code:SOUND x:w-2.75 y:.75 w:1.5];
+        [self key:DS2TouchText(@"声音",@"Audio") code:SOUND x:w-2.75 y:.75 w:1.5];
         [self key:@"Back" code:32 x:w/2-1 y:.75 w:1.75];
         [self key:@"Start" code:16 x:w/2+1 y:.75 w:1.75];
         for(int i=0;i<4;i++) [self key:@[@"◀",@"▲",@"▼",@"▶"][i] code:(int[]){4,1,2,8}[i] x:.85+1.14*i y:.75 w:1];
@@ -244,7 +252,7 @@ enum { MOVE=-1,LOOK=-2,HIDE=-3,SOUND=-4,LT=0x10000,RT=0x20000 };
         CGPoint p=[t locationInView:self];
         if(f.code==LOOK && t.phase!=UITouchPhaseCancelled && !CGPointEqualToPoint(p,f.point)){
             CGFloat h=MAX(1,self.bounds.size.height);
-            ios_swipe((p.x-f.point.x)/h,(f.point.y-p.y)/h);
+            ios_swipe(2.0f*(p.x-f.point.x)/h,2.0f*(f.point.y-p.y)/h);
         }
         f.point=p;if(end)[_touches removeObjectForKey:t];
     }
