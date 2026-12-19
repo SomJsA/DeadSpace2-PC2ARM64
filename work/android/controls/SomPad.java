@@ -47,7 +47,7 @@ final class SomPad extends TouchPad {
     private long zeroAxisUntil,zeroActionUntil;
     private int screen,route=-1,steps,pending,melee;
     private long navNext,navEnd,pendingUntil,aimStart,meleeEnd,waitUI;
-    private int lastFlags=-1,lx,ly;
+    private int lastFlags=-1,lx,ly,lastRx,lastRy;
     private final Runnable fadeEdge=this::invalidate;
     SomPad(GameActivity a,boolean dv){
         super(a);game=a;q=SomProfiles.load(a,dv);setContentDescription(q.title());
@@ -106,8 +106,24 @@ final class SomPad extends TouchPad {
         station.stop();grid.stop();meter.clear(q);fingers.clear();stick.clear();expanded=aim=false;route=-1;pending=melee=0;waitUI=0;
         zeroMode=false;zeroRx=zeroRy=0;zeroAxisUntil=zeroActionUntil=0;
         java.util.Arrays.fill(pulses,0);
-        for(int i=0;i<keys.length;i++)if(keys[i]!=0){keys[i]=0;game.padKey(i,false);}
+        releaseKeys();
         lastFlags=-1;super.reset();invalidate();
+    }
+    private void releaseKeys(){
+        for(int i=0;i<keys.length;i++)if(keys[i]!=0){keys[i]=0;game.padKey(i,false);}
+    }
+    private void setZeroMode(boolean floating){
+        if(zeroMode==floating)return;
+        zeroMode=floating;
+        if(legacy())return;
+        // A pointer from the previous context cannot release into this one.
+        fingers.clear();stick.clear();direct.reset(game);cancelPath();releaseKeys();
+        java.util.Arrays.fill(pulses,0);
+        pending=melee=0;zeroRx=zeroRy=0;zeroAxisUntil=0;
+        game.nativeOverlayPad(false,0,0,0,0,0,0,0);
+        lastFlags=-1;
+        Log.i("SomJs","zeroG="+(floating?"float":"ground")+" signal="+s[5]);
+        showFeedback(q.x[USE],q.y[USE],floating?txt("无重力","Zero gravity"):txt("地面","Grounded"));
     }
     private void transition(boolean on,int panel,boolean full){
         neutral();active=on;screen=panel;manual=full;
@@ -169,8 +185,8 @@ final class SomPad extends TouchPad {
         for(int i=0;i<fingers.size();i++)buttons|=fingers.valueAt(i).bit;
         if(stick.sprint&&s[3]==0&&!aim)buttons|=LB;
         if(aim)buttons|=131072;
-        if(lastFlags==buttons&&lx==stick.x&&ly==stick.y)return;
-        lastFlags=buttons;lx=stick.x;ly=stick.y;
+        if(lastFlags==buttons&&lx==stick.x&&ly==stick.y&&lastRx==zeroRx&&lastRy==zeroRy)return;
+        lastFlags=buttons;lx=stick.x;ly=stick.y;lastRx=zeroRx;lastRy=zeroRy;
         game.nativeOverlayPad(true,buttons&65535,aim?255:0,(buttons&RT)!=0?255:0,lx,ly,zeroRx,zeroRy);
     }
     private boolean ready(){return s[2]!=0&&(s[6]&15)!=0&&s[7]==0&&s[3]==0;}
@@ -225,23 +241,13 @@ final class SomPad extends TouchPad {
         if(!running)return;
         long t=now();
         int prevAim=s[2],prevLink=s[3],prevSlot=s[16],prevEnergy=s[26],prevUse=s[7];
-        boolean wasZero=zeroMode;
         int sum=s[9]+s[11]+s[13]+s[15];
         game.nativeSom(s);
         boolean on=s[0]!=0&&(s[1]&0x40000000)==0;
         int pane=on?(s[4]!=0?s[4]:(s[1]&0x200000)!=0?1:0):0;
         setOpeningMinimal(!on&&!manual);
         if(on!=active||pane!=screen)transition(on,pane,manual);
-        boolean nowZero=on&&pane==0&&s[5]!=0;
-        if(nowZero!=wasZero){
-            zeroMode=nowZero;
-            for(int i=0;i<fingers.size();i++){
-                Contact f=fingers.valueAt(i);f.kind=NONE;f.drag=false;f.held=false;f.slot=-1;f.bit=0;
-            }
-            direct.reset(game);java.util.Arrays.fill(pulses,0,4,0L);zeroRx=zeroRy=0;zeroAxisUntil=0;
-            Log.i("SomJs","zeroG="+(nowZero?"float":"ground")+" signal="+s[5]);
-            showFeedback(q.x[USE],q.y[USE],nowZero?"无重力":"地面");
-        }
+        setZeroMode(on&&pane==0&&s[5]!=0);
         if(!legacy()){
             if(screen!=0)panelChanged(t);
             if(prevAim!=s[2]||prevLink!=s[3]||prevSlot!=s[16]||prevEnergy!=s[26]||prevUse!=s[7]||sum!=s[9]+s[11]+s[13]+s[15])invalidate();
@@ -514,6 +520,14 @@ final class SomPad extends TouchPad {
     }
     private float span(int i){return i<4?1.04f:i>=6&&i<=8&&panel.named()&&!stackTabs()?1.15f:1.44f;}
     private boolean near(float x,float y,float cx,float cy,float w,float h){return Math.abs(x-cx)<q.u*w&&Math.abs(y-cy)<q.u*h;}
+    private boolean standbyReload(){
+        return !zeroMode&&!aim&&s[2]==0&&s[3]==0&&s[16]>=1&&s[16]<=4&&!q.hidden[MAG];
+    }
+    private Contact ammoContact(float x,float y){
+        Contact f=new Contact(MAG,x,y);
+        f.context=s[16];
+        return f;
+    }
     private String ammoLabel(){
         int slot=s[16]-1;
         int ammo=slot>=0&&slot<4?s[9+2*slot]:0;
@@ -571,7 +585,7 @@ final class SomPad extends TouchPad {
         button(c,USE,q.swipes?actionLabel(q.map[0]):txt("交互","Interact"));button(c,TK,s[3]!=0?txt("解除","Release"):txt("念力","Kinesis"));
         if(!zeroMode){
             art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;
-            if(!aim&&s[16]>0&&!q.hidden[MAG])button(c,MAG,ammoLabel());
+            if(standbyReload())button(c,MAG,ammoLabel());
         }
         if(s[21]!=0&&!aim&&s[2]==0&&s[3]==0){
             art.hint(c,q.w*.5f,q.h*.49f,q.h,owner(WORLD)!=null);
@@ -675,7 +689,7 @@ final class SomPad extends TouchPad {
         }
         if(route>=0&&near(x,y,q.w/2,q.t+.7f*q.u,1.4f,.53f)){cancelPath();return new Contact(NONE,x,y);}
         if(zeroMode&&near(x,y,zeroCenterX(),zeroCenterY(),1.05f,.54f))return new Contact(ZC,x,y);
-        if(expanded&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
+        if((expanded||zeroMode)&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
         if(expanded){
             for(int i=BAG;i<=PAUSE;i++)if(q.touch(i,x,y))return new Contact(i,x,y);
@@ -692,7 +706,7 @@ final class SomPad extends TouchPad {
         if(!zeroMode&&q.touch(STRIKE,x,y))return new Contact(STRIKE,x,y);
         if(q.touch(USE,x,y))return new Contact(USE,x,y);
         if(q.touch(TK,x,y))return new Contact(TK,x,y);
-        if(!aim&&s[3]==0&&s[16]>0&&!q.hidden[MAG]&&q.touch(MAG,x,y))return new Contact(MAG,x,y);
+        if(standbyReload()&&q.touch(MAG,x,y))return ammoContact(x,y);
         if(aim){
             if(q.touch(AIM,x,y))return new Contact(AIM,x,y);
             if(s[3]==0&&s[16]>0&&q.touch(ALT,x,y))return new Contact(ALT,x,y);
@@ -701,7 +715,7 @@ final class SomPad extends TouchPad {
             if(ready()&&q.touch(STASIS,x,y))return new Contact(STASIS,x,y);
             if(ready()&&!q.hidden[CHARGE]&&near(x,y,q.x[CHARGE],q.y[CHARGE],.65f*q.hitUnit(CHARGE)/q.u,.64f*q.hitUnit(CHARGE)/q.u))return new Contact(CHARGE,x,y);
             float mag=q.hitUnit(MAG)/q.u;
-            if(s[3]==0&&s[16]>0&&!q.hidden[MAG]&&near(x,y,q.x[MAG],q.y[MAG],.79f*mag,.63f*mag))return new Contact(MAG,x,y);
+            if(s[3]==0&&s[16]>0&&!q.hidden[MAG]&&near(x,y,q.x[MAG],q.y[MAG],.79f*mag,.63f*mag))return ammoContact(x,y);
         }
         if(worldHit(x,y)){
             Contact f=new Contact(WORLD,x,y);f.context=s[21];return f;
@@ -857,12 +871,8 @@ final class SomPad extends TouchPad {
             return;
         }
         if(k==RIG||k==NAV){
-            if(k==RIG&&!f.drag&&zeroMode){
-                // In zero-G a long RIG press is the explicit take-off/landing
-                // action. A short press only closes an already open layer.
-                if(held>=RIG_HOLD_MS)zeroRigAction();
-                else {expanded=false;cancelPath();invalidate();}
-                return;
+            if(k==RIG&&!f.drag&&zeroMode&&held>=RIG_HOLD_MS){
+                zeroRigAction();return;
             }
             if(f.drag){
                 expanded=false;
@@ -888,8 +898,8 @@ final class SomPad extends TouchPad {
             }
             return;
         }
-        if(k==ZG){if(held<700)zeroRigAction();return;}
-        if(k==ZC){if(held<700)zeroAxis(0,-32767,txt("回正","Recenter"));return;}
+        if(k==ZG){if(!f.drag&&held<700)zeroRigAction();return;}
+        if(k==ZC){if(!f.drag&&held<700)zeroAxis(0,-32767,txt("回正","Recenter"));return;}
         if(k==STRIKE){
             int swipe=s[3]==0?SomLayout.swipe(f.x-f.sx,f.y-f.sy,.43f*q.u):0;
             if(q.dv&&s[3]==0&&!aim&&!f.drag&&held<325)swipe=1;
@@ -933,15 +943,14 @@ final class SomPad extends TouchPad {
                 break;
             case OUT: expanded=false;break;
             case FULL: transition(true,0,true);break;
-            case CARD:
-                if(f.slot+1==s[16]&&held<365){reload();break;}
-                select(f.slot);break;
+            case CARD: select(f.slot);break;
             case PAUSE: case BAG:
                 openPanel(k);break;
             case AIM: disarm();break;
             case CHARGE:case TK: cast(k);break;
             case STASIS: cast(CHARGE);break;
-            case RELOAD: case MAG: if(held<325)reload();break;
+            case RELOAD: if(held<325)reload();break;
+            case MAG: if(held<325&&f.context==s[16])reload();break;
             case SUIT: if(held<325)heal();break;
         }
     }

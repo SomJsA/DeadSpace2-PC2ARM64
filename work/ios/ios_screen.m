@@ -167,6 +167,8 @@ static NSString *DS2TouchText(NSString *zh, NSString *en) {
     CGFloat _unit;
     DS2Motion _move;
     BOOL _hiddenKeys;
+    CGRect _layoutBounds;
+    UIEdgeInsets _layoutInsets;
 }
 -(instancetype)initWithFrame:(CGRect)frame {
     if((self=[super initWithFrame:frame])){
@@ -190,9 +192,16 @@ static NSString *DS2TouchText(NSString *zh, NSString *en) {
 }
 -(void)layoutSubviews {
     [super layoutSubviews];
+    CGRect bounds=self.bounds;
+    UIEdgeInsets insets=self.safeAreaInsets;
+    if(!CGRectEqualToRect(bounds,_layoutBounds)||!UIEdgeInsetsEqualToEdgeInsets(insets,_layoutInsets)){
+        [self reset];
+        _layoutBounds=bounds;
+        _layoutInsets=insets;
+    }
     for(UILabel *k in _keys) [k removeFromSuperview];
     [_keys removeAllObjects];
-    CGRect rect=UIEdgeInsetsInsetRect(self.bounds,self.safeAreaInsets);
+    CGRect rect=UIEdgeInsetsInsetRect(bounds,insets);
     _unit=MIN(64,MIN(rect.size.height/8.2,rect.size.width/15.0));
     if(_unit<1)return;
     CGFloat w=rect.size.width/_unit,h=rect.size.height/_unit;
@@ -231,10 +240,22 @@ static NSString *DS2TouchText(NSString *zh, NSString *en) {
         [UIColor colorWithRed:.08 green:.57 blue:.68 alpha:.78]:[UIColor colorWithWhite:.07 alpha:.33];
 }
 -(void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent *)event{
+    // Handle a visibility change before accepting any contacts in this batch.
+    // Old held controls and pending swipe input belong to the previous layout.
+    for(UILabel *key in _keys){
+        if(key.tag!=HIDE)continue;
+        for(UITouch *touch in touches){
+            if(!CGRectContainsPoint(key.frame,[touch locationInView:self]))continue;
+            [self reset];
+            _hiddenKeys=!_hiddenKeys;
+            [self setNeedsLayout];
+            [self layoutIfNeeded];
+            return;
+        }
+    }
     for(UITouch *touch in touches){
         CGPoint p=[touch locationInView:self]; NSInteger code=0;
         for(UILabel *k in _keys)if(CGRectContainsPoint(k.frame,p)){code=k.tag;break;}
-        if(code==HIDE){ _hiddenKeys=!_hiddenKeys;[self setNeedsLayout];continue; }
         if(code==SOUND){ios_audio_manual_resume();continue;}
         if(!code){
             code=p.x<CGRectGetMidX(self.bounds)?MOVE:LOOK;
@@ -260,6 +281,9 @@ static NSString *DS2TouchText(NSString *zh, NSString *en) {
 }
 -(void)touchesMoved:(NSSet<UITouch*>*)t withEvent:(UIEvent *)e{[self motion:t finish:NO];}
 -(void)touchesEnded:(NSSet<UITouch*>*)t withEvent:(UIEvent *)e{[self motion:t finish:YES];}
--(void)touchesCancelled:(NSSet<UITouch*>*)t withEvent:(UIEvent *)e{[self motion:t finish:YES];}
+-(void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent *)event{
+    for(UITouch *touch in touches)[_touches removeObjectForKey:touch];
+    [self publish];
+}
 -(void)reset{[_touches removeAllObjects];_move=(DS2Motion){0};void_input_touchpad_set(0,0,0,0,0,0,0,0);}
 @end

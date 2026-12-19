@@ -1,0 +1,34 @@
+{
+  "tag": "R57",
+  "kind": "release",
+  "title": "触控状态审计与修复",
+  "android": {
+    "version_name": "0.2.57",
+    "version_code": 59,
+    "sha256": "9a04b7bed6e36fa535b183b04cbac4b1967cb0420a6cf322a029afda1f28434a",
+    "bytes": 43177029
+  },
+  "ios": {
+    "version_name": "0.2.26",
+    "build": 6,
+    "bundle_id": "io.github.ds2port.ios.lc",
+    "ipa_sha256": "387ebe444f334d017056af7506752080a8de5eb185c54a90df3cffa49cfa5601",
+    "ipa_bytes": 33684740,
+    "symbols_sha256": "9ea95702958f7654b19c5f643f4a5553791d30413997ce654babeeb1c59081d4",
+    "uuid": "6FCC02A9-2443-3CC3-9C1E-87B99D6BE3D6"
+  },
+  "validation": [
+    "Android 主机回归通过，PJE110 真机覆装后启动器自检 4/4。",
+    "iOS 806 AOT + 63 host 实链，严格验签及双端文件验证通过。"
+  ],
+  "limitations": [
+    "局内无重力、回正和控制手感未做真机复验。"
+  ],
+  "source_paths": [
+    "work/android/controls/SomPad.java",
+    "work/android/controls/build77_touch_state.py",
+    "work/android/controls/test77_touch_state.py",
+    "work/ios/ios_screen.m",
+    "work/ios/controls/prepare_i5.py"
+  ]
+}
