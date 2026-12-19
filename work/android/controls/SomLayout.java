@@ -8,7 +8,7 @@ final class SomLayout {
     static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳","起飞/落地"};
     // Aim values use a steeper camera curve in SomPad. 200% is about 3x the
     // previous aimed speed at normal=100, while 250% and 300% go higher.
-    static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300};
+    static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500};
     static final int[] SIZES={75,85,100,115,122,125,150};
     static final int[] ALPHAS={25,40,55,70,85,100};
     static final int[] HOLDS={100,140,180,215,260,320};
@@ -72,10 +72,13 @@ final class SomLayout {
         float a=w*.5f; // Center of the actual game viewport, independent of notches.
         assign(RIG,r-.77f*u,t+.78f*u);
         assign(STRIKE,l+.81f*u,t+(compactTop?.75f:1.25f)*u);
-        assign(USE,r-(dv?1.72f:1.05f)*u,dv?t+2.26f*u:b-1.03f*u);
-        assign(TK,r-2.5f*u,b-1.44f*u);
+        // Keep the interaction cluster inside the right half. The old anchors
+        // put the left/right utility cards against the edge and over the TK
+        // button on narrow screens.
+        assign(USE,r-2.0f*u,dv?t+2.26f*u:b-1.03f*u);
+        assign(TK,r-4.15f*u,b-1.44f*u);
         assign(ALT,r-.93f*u,b-2.56f*u);
-        assign(AIM,r-2.24f*u,b-2.92f*u);
+        assign(AIM,r-3.2f*u,b-2.92f*u);
         assign(CHARGE,a-h*.55f,h*.78f);
         assign(MAG,a-h*.105f,h*.727f);
         assign(SUIT,a-h*.445f,h*.59f);

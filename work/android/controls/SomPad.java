@@ -139,7 +139,7 @@ final class SomPad extends TouchPad {
     private float zeroButtonX(){return q.fullX();}
     private float zeroButtonY(){return q.b-.64f*q.u;}
     private float handButtonX(){return q.fullX();}
-    private float handButtonY(){return q.b-1.66f*q.u;}
+    private float handButtonY(){return q.t+1.30f*q.u;}
     /** Send the game's original L3 transition from an explicit RIG submenu action. */
     private void zeroRigAction(){
         disarm();pulse(L3,135);buzz(false);
@@ -404,13 +404,13 @@ final class SomPad extends TouchPad {
     }
     private void utility(Canvas c){
         Contact f=owner(USE);
-        if(!q.swipes||f==null||(!f.held&&!f.outer))return;
+        if(!zeroMode&&(!q.swipes||f==null||(!f.held&&!f.outer)))return;
         if(zeroMode){
             float u=q.u;
             String[] z={"回正","着地"};
             for(int i=1;i<=2;i++){
-                float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.55f*u;
-                float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.18f*u;
+                float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.20f*u;
+                float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.05f*u;
                 art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),u,1.29f,z[i-1],f.slot==i);
             }
             art.ring(c,q.x[USE],q.y[USE],u,f.drag?"取消":"交互",false);
@@ -418,8 +418,8 @@ final class SomPad extends TouchPad {
         }
         float u=q.u;
         for(int i=1;i<=4;i++){
-            float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.55f*u;
-            float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.18f*u;
+            float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.20f*u;
+            float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.05f*u;
             art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),
                     u,1.29f,ACTIONS[q.map[i]],f.slot==i);
         }

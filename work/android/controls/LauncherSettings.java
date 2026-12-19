@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Canvas;
@@ -29,6 +30,8 @@ final class LauncherSettings {
         TEXT=0xffedf6f9, MUTED=0xffabc2cc, ACCENT=0xff70e1e6;
     private static final int MATCH=-1,WRAP=-2;
     private final Activity app;
+    private static final String PROJECT_URL="https://github.com/SomJsA/DeadSpace2-PC2ARM64";
+    private static final String UPDATE_URL=PROJECT_URL+"/releases/latest";
     private final SharedPreferences store;
     private final JSONObject spec;
     private final ArrayList<Field> items=new ArrayList<>();
@@ -157,6 +160,14 @@ final class LauncherSettings {
         b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(46));b.setMinimumHeight(dp(46));
         b.setPadding(dp(6),dp(9),dp(6),dp(9));b.setBackground(tile(hot?ACCENT:TILE,hot?ACCENT:EDGE));
         b.setOnClickListener(v->action.run());return b;
+    }
+    private void openUrl(String url){
+        try{app.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
+        catch(Exception e){Toast.makeText(app,UiLang.t("没有可用的浏览器","No browser available"),Toast.LENGTH_SHORT).show();}
+    }
+    private String versionName(){
+        try{return app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;}
+        catch(Exception e){return "Android / ARM64";}
     }
     private void refresh(){
         StringBuilder s=new StringBuilder();
@@ -304,7 +315,7 @@ final class LauncherSettings {
             body=box(false);body.setPadding(x,dp(11),x,dp(30));scroll.addView(body);
             if(page==1||page==2){
                 logo();
-                if(page==2)title(UiLang.t("Android   /   ARM64   ·   0.2.38","Android   /   ARM64   ·   0.2.38"));
+                if(page==2)title(UiLang.t("Android   /   ARM64   ·   "+versionName(),"Android   /   ARM64   ·   "+versionName()));
                 else title("集成与依赖");
                 paragraph(spec.optString("patch"));paragraph(spec.optString("intro"));paragraph(spec.optString("android"));
             }
@@ -316,6 +327,10 @@ final class LauncherSettings {
                 title("软件依赖与致谢");
                 JSONArray parts=spec.optJSONArray("parts");
                 for(int i=0;i<parts.length();i++)paragraph(parts.optString(i));
+                title(UiLang.t("项目与开发者","Project and developer"));
+                paragraph(UiLang.t("开发者之一：SomJs\n项目地址："+PROJECT_URL,"Developer: SomJs\nProject: "+PROJECT_URL));
+                line(body,button(UiLang.t("打开项目地址","Open project"),()->openUrl(PROJECT_URL),false),8);
+                line(body,button(UiLang.t("检查更新","Check for updates"),()->openUrl(UPDATE_URL),false),8);
                 line(body,button("查看许可文本",()->{page=4;build();},false),17);
             }else{
                 if(page==0){

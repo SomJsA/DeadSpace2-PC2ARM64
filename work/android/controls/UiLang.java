@@ -84,7 +84,11 @@ final class UiLang {
     }
     static String label(String id, int index, String zh) {
         if (!english()) return zh;
-        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Flexible switch","Smart swipe","Dual stick"}[index];
+        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Dual stick"}[index];
+        if ("sensitivity".equals(id)||"aimSensitivity".equals(id)||"zeroSensitivity".equals(id)) {
+            String[] values={"40%","50%","65%","75%","85%","100%","115%","125%","150%","175%","200%","250%","300% (experimental)","350% (experimental)","400% (experimental)","500% (experimental)"};
+            return values[Math.min(index,values.length-1)];
+        }
         if ("resolution".equals(id)) return new String[]{"Native 1:1","Smart 540p","Smart 720p","Smart 900p","Smart 1080p"}[index];
         if ("fps".equals(id)) return new String[]{"30 FPS","45 FPS","60 FPS","90 FPS (experimental)","120 FPS (experimental)"}[index];
         if ("autoRefresh".equals(id)||"vsync".equals(id)||"Shadows".equals(id)||"ShaderQuality".equals(id)||"HighLightQuality".equals(id)||"Decals".equals(id)||"Bloom".equals(id)||"Glow".equals(id)||"DoF".equals(id)||"Blur".equals(id)||"ActorMotionBlur".equals(id)||"Distortion".equals(id)||"Flare".equals(id)||"ManipColor".equals(id)||"subtitles".equals(id)||"invertX".equals(id)||"invertY".equals(id)||"assist".equals(id)||"history".equals(id)||"abxy".equals(id)||"skip".equals(id)||"stateOverlay".equals(id)) return index==0?"Off":"On";

@@ -31,7 +31,10 @@ static int ds2_swipe_read(ds2_swipe *s, uint64_t now, int16_t *rx, int16_t *ry)
      * different turn when Android coalesced samples at a different cadence.
      * Keep the response proportional to displacement. Java already applies
      * the user sensitivity multiplier before this point. */
-    const float response=8.0f;
+    /* R48 made the response time-independent but kept the old low gain.
+     * Raise the base response so 100% is usable on a phone-sized swipe while
+     * preserving the displacement-only mapping and the launcher multiplier. */
+    const float response=16.0f;
     float magnitude=fminf(1.f,r*response);
     float scale=32767.f*magnitude/r;
     if (!*rx && !*ry) {
