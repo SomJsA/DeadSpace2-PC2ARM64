@@ -1,0 +1,31 @@
+{
+  "tag": "dev-050",
+  "kind": "internal",
+  "title": "iOS I4 触控语言与固定位移响应",
+  "notes": "基于已验证 I3 的 iOS 增量。触控标签按系统首选语言显示，非中文显示 Buttons/Hide/Audio。触摸视角在界面层加快，并移除原生按时间间隔放大的速度曲线，改为按位移响应。",
+  "reference_build": "dev-046 I3a",
+  "ios": {
+    "version_name": "0.2.25",
+    "build": 5,
+    "ipa_bytes": 33684218,
+    "ipa_sha256": "693d9221c1378a8195f59b7d27a0426ab008c8455f84bffc13fb6f3f336b55d8",
+    "symbols_bytes": 36746012,
+    "symbols_sha256": "3549a73b43e62a5e707bba755554263d69d5786f05748aafa6541a52d55e1432",
+    "bundle_id": "io.github.ds2port.ios.lc",
+    "delta_tar_sha256": "ab6d90d04565225c20c1466581176d8a376034f16a1ece8b5b16c576883520e6",
+    "delta_tar": "work/build/dev-046/i4/ds2-i4-delta.tar.gz"
+  },
+  "validation": [
+    "Mac 端真实编译完成，HOST_READY 63，IPA 通过 ad hoc 严格验签并回传 Windows。",
+    "源码已推送到私有仓库，触控标签和 iOS 固定位移头文件保留在 work/ios。"
+  ],
+  "limitations": [
+    "本轮没有完成 LiveContainer 同名覆盖安装和真机启动自检。协调会话确认旧 LC、LCDataUUID、game 与存档未改动。",
+    "IPA 产物和增量包位于本机 work/build，需在后续具备 LC 自动导入入口时继续安装验证。"
+  ],
+  "source_paths": [
+    "work/ios/ios_screen.m",
+    "work/ios/controls/ds2_swipe_fixed.h",
+    "work/ios/controls/prepare_i4.py"
+  ]
+}
