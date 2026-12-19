@@ -6,7 +6,7 @@
   "edge": false,
   "somThrow": true,
   "compactTop": true,
-  "rigLocator": true,
+  "rigLocator": false,
   "navAlways": false,
   "pauseAlways": false,
   "haptic": true,

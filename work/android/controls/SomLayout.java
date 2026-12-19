@@ -41,7 +41,7 @@ final class SomLayout {
         // 122% × 122% is approximately 149% of the original area.
         area[MAG]=122;
         edge=navAlways=pauseAlways=dv;
-        project=!dv;rigLocator=compactTop=haptic=swipes=autoDisarm=true;
+        project=!dv;rigLocator=false;compactTop=haptic=swipes=autoDisarm=true;
         interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
         for(int i=0;i<map.length;i++)map[i]=i==5?11:i+1;
         if(w>0)place();

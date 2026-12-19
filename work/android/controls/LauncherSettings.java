@@ -298,7 +298,7 @@ final class LauncherSettings {
             title(UiLang.t("地面状态","Ground state"));
             guideDiagram(dv,0,UiLang.t("左半屏轻推慢走，推远疾跑。右半屏滑动转视角，点空白处进入瞄准。后退和侧移不会主动收枪。", "Push on the left for walking and sprinting. Swipe on the right to look, and tap empty space to aim. Backward and side movement do not lower the weapon."));
             title(UiLang.t("RIG 与换枪","RIG and weapons"));
-            guideDiagram(dv,2,UiLang.t("收起状态从 RIG 向内拖动打开扇形换枪。轻点 RIG 展开层，点装备卡切换武器。展开后长按 RIG 或点指路开始导航。", "Drag inward from collapsed RIG for the fan weapon selector. Tap RIG to open the layer and tap an equipment card to switch weapons. Hold RIG or tap Locator in the expanded layer to navigate."));
+            guideDiagram(dv,2,UiLang.t("收起状态从 RIG 向内拖动打开扇形换枪。轻点 RIG 展开层，点装备卡切换武器。无重力状态长按 RIG 负责起飞或降落。地面状态可打开 RIG 后点指路导航。", "Drag inward from collapsed RIG for the fan weapon selector. Tap RIG to open the layer and tap an equipment card to switch weapons. In zero-G, hold RIG to take off or land. On the ground, open RIG and tap Locator to navigate."));
             title(UiLang.t("无重力状态","Zero-G state"));
             guideDiagram(dv,1,UiLang.t("起飞后 S5=1，界面切换为无重力动作。底部按钮负责回正和起飞/降落，方向仍由左半屏拖动。落地后 S5=0。", "After take-off S5=1 and the contextual zero-G actions appear. The bottom buttons handle re-center and take-off/landing. Direction still comes from the left-side drag. S5 returns to 0 on the ground."));
             title(UiLang.t("交互、商店和工作台","Interaction, shops and workbenches"));

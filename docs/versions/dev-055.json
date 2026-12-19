@@ -1,0 +1,27 @@
+{
+  "tag": "dev-055",
+  "kind": "internal",
+  "title": "R55 无重力 RIG 防重复与待机换弹",
+  "notes": "基于 R54 英文触控版。无重力状态的 RIG 和交互长按统一走一次性起飞/降落保护，状态切换后旧指针失效。地面状态新增待机换弹区域，已装备武器卡也可直接点按换弹。RIG 指路开关保留，默认关闭。",
+  "android": {
+    "version_name": "0.2.55-zero-rig-safe",
+    "version_code": 57,
+    "apk": "deliverables/DS2Game-arm64-0.2.55-zero-rig-safe.apk",
+    "sha256": "e3947de18992c87274788c75806d93b02f7b26f40409c58364b8311cffe14bb7",
+    "bytes": 43177029,
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956"
+  },
+  "validation": [
+    "主机 javac/d8/aapt2 构建完成，APK v3 验签通过。",
+    "安卓设备同签覆盖安装成功，设备 base.apk SHA 与候选一致，启动器可打开。"
+  ],
+  "limitations": [
+    "本轮未在报告的无重力现场重复输入，设备现场导出未发现 DS2 native 崩溃栈。",
+    "现场日志记录为系统 o-stop(40)，没有 SIGSEGV、SIGABRT、guest trap 或 fault PC。"
+  ],
+  "source_paths": [
+    "work/android/controls/SomPad.java",
+    "work/android/controls/SomLayout.java",
+    "work/android/controls/build75_zero_rig_safe.py"
+  ]
+}
