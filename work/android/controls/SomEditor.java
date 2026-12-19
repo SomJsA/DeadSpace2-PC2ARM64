@@ -176,9 +176,9 @@ public final class SomEditor extends Activity {
             list("交互键手势",current,i->list(directions[i],ACTIONS,k->{q.map[i]=k;q.swipes=true;invalidate();}));
         }
         void options(){
-            String[] rows={
-                "瞄准灵敏度    "+q.aimSpeed+"%",
+            String[] menu={
                 dv?"持物时轻点右屏    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
+                "顶部留白    "+(q.compactTop?"紧凑":"标准"),
                 "右侧 1/6 轻点退瞄    "+flag(q.edge),
                 "长按 RIG 指路    "+flag(q.rigLocator),
                 "独立指路键    "+flag(q.navAlways),
@@ -187,19 +187,10 @@ public final class SomEditor extends Activity {
                 "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
                 "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值"
             };
-            String[] extra=dv?new String[]{"顶部留白    "+(q.compactTop?"紧凑":"标准")}:
-                new String[]{"持物时轻点右屏    "+(q.project?"投射":"收取"),"顶部留白    "+(q.compactTop?"紧凑":"标准")};
-            String[] menu=new String[rows.length+extra.length];
-            System.arraycopy(rows,0,menu,0,2);
-            System.arraycopy(extra,0,menu,2,extra.length);
-            System.arraycopy(rows,2,menu,2+extra.length,rows.length-2);
             list(q.title()+"  ·  偏好",menu,at->{
-                if(at==(dv?1:2)){heldChoice();return;}
-                if(at==1+extra.length){topChoice();return;}
-                int i=at<2?at:at-extra.length;
-                switch(i){
-                    case 0:choose("瞄准灵敏度",SPEEDS,"%",q.aimSpeed,v->q.aimSpeed=v);return;
-                    case 1:choose("右屏持续开火",HOLDS," 毫秒",q.holdMs,v->q.holdMs=v);return;
+                switch(at){
+                    case 0:heldChoice();return;
+                    case 1:topChoice();return;
                     case 2:q.edge=!q.edge;if(!q.edge)q.hidden[AIM]=false;break;
                     case 3:
                         q.rigLocator=!q.rigLocator;invalidate();
@@ -210,10 +201,11 @@ public final class SomEditor extends Activity {
                     case 6:q.haptic=!q.haptic;break;
                     case 7:q.swipes=!q.swipes;break;
                     case 8:mapping();return;
-                    case 9:case 10:document(i==10);return;
+                    case 9:document(false);return;
+                    case 10:document(true);return;
                     case 11:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
                 }
-                q.place();invalidate();if(i<8)toast(rows[i].split("    ")[0]+" 已修改，保存后生效");
+                q.place();invalidate();if(at<8)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });
         }
         void action(int k){

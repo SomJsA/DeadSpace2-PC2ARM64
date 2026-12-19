@@ -52,6 +52,11 @@ final class SomPad extends TouchPad {
     @Override void configure(int mode,int sensitivity,int opacity){
         super.configure(1,sensitivity,opacity);gain=.01f*sensitivity;
     }
+    /** The launcher owns the common aim setting. Keep profile aimSpeed as a legacy fallback. */
+    void setLauncherAimSensitivity(int percent){
+        for(int v:SPEEDS)if(v==percent){q.aimSpeed=percent;Log.i("SomJs","launcherAimSensitivity="+percent+"%");return;}
+        Log.w("SomJs","invalid launcher aim sensitivity="+percent);
+    }
     @Override protected void onSizeChanged(int w,int h,int ow,int oh){
         super.onSizeChanged(w,h,ow,oh);layoutHud();
     }

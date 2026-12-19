@@ -74,15 +74,30 @@ final class LauncherSettings {
             JSONArray rows=spec.getJSONArray("items");
             for(int i=0;i<rows.length();i++)items.add(new Field(rows.getJSONObject(i),store));
         }catch(Exception e){throw new IllegalStateException("启动器设置损坏",e);}
+        migrateAimSensitivity();
         summary=text("",13,ACCENT,false);refresh();
+    }
+    /** Move the old per-layout aim value to the common launcher setting once. */
+    private void migrateAimSensitivity(){
+        Field aim=null;
+        for(Field f:items)if("aimSensitivity".equals(f.id)){aim=f;break;}
+        if(aim==null||store.contains("aimSensitivity"))return;
+        int selected=100;
+        try{
+            int mode=value("mode");
+            if(SomProfiles.supports(mode))selected=SomProfiles.load(app,mode==SomProfiles.DV).aimSpeed;
+        }catch(Exception ignored){}
+        for(int i=0;i<aim.values.length;i++)if(aim.values[i]==selected){aim.index=i;break;}
+        store.edit().putInt("aimSensitivity",aim.value()).apply();
     }
     int value(String key){for(Field f:items)if(key.equals(f.id))return f.value();throw new IllegalArgumentException(key);}
     int[] snapshot(int cap){
-        int[] v=new int[items.size()];
-        for(int i=0;i<v.length;i++){
-            Field f=items.get(i);
+        int count=0;for(Field f:items)if(!"aimSensitivity".equals(f.id))count++;
+        int[] v=new int[count];int at=0;
+        for(Field f:items){
+            if("aimSensitivity".equals(f.id))continue;
             // The native ABI only knows the SomPad family (3). Profile 4 lives entirely in Java.
-            v[i]="fps".equals(f.id)?cap:"mode".equals(f.id)&&f.value()==SomProfiles.DV?SomProfiles.SOM:
+            v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&f.value()==SomProfiles.DV?SomProfiles.SOM:
                 "mode".equals(f.id)&&f.value()==GamepadState.MODE?2:f.value();
         }
         return v;
@@ -215,7 +230,7 @@ final class LauncherSettings {
             body=box(false);body.setPadding(x,dp(11),x,dp(30));scroll.addView(body);
             if(page==1||page==2){
                 logo();
-                if(page==2)title("Android   /   ARM64   ·   0.2.24");
+                if(page==2)title("Android   /   ARM64   ·   0.2.30");
                 else title("集成与依赖");
                 paragraph(spec.optString("patch"));paragraph(spec.optString("intro"));paragraph(spec.optString("android"));
             }
@@ -250,7 +265,14 @@ final class LauncherSettings {
                 line(body,button("查看许可文本",()->{page=4;build();},false),17);
             }else{
                 if(page==0){
-                    title("常用设置");for(Field f:items)if(f.quick)field(f);
+                    paragraph("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，所有触控方案使用这里的通用值。");
+                    String[] common={"操控","显示","图像细节","声音与字幕"};
+                    for(String group:common){
+                        boolean started=false;
+                        for(Field f:items)if(f.section.equals(group)){
+                            if(!started){title(group);started=true;}field(f);
+                        }
+                    }
                     int mode=value("mode");
                     paragraph(mode==GamepadState.MODE
                         ?"纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。"
@@ -260,7 +282,7 @@ final class LauncherSettings {
                         line(body,button(name+"  ·  编辑按键  ›",()->app.startActivity(
                             new android.content.Intent(app,SomEditor.class).putExtra("mode",mode)),false),12);
                         line(body,button("小巧思操作说明",()->{page=5;build();},false),8);
-                        paragraph("按键配置分开保存。切换方案后，点右上角保存应用。编辑器的偏好菜单可导入或导出该方案。");
+                        paragraph("小巧思只保存按键位置、显示、手势和方案专属动作。瞄准灵敏度已经移到上面的「操控」分组，不再进入小巧思编辑器调整。按键配置分开保存，编辑器的偏好菜单可导入或导出该方案。");
                     }
                     line(body,button("全部设置项  ›",()->{page=3;build();},false),16);
                 }else{
