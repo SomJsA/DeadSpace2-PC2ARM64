@@ -6,6 +6,8 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -248,6 +250,46 @@ final class LauncherSettings {
             paragraph("When a cyan interaction marker appears near a target, tap the marker or the center interaction prompt. Dragging still controls movement or the camera. Use the interaction button when no marker is available or when a struggle is required.");
             paragraph("Tap an inventory cell, then choose Action and follow the game command. Shop tabs switch between shop, inventory and safe. Single tap previews an item, double tap on the same item requests a purchase and the confirmation must be selected separately. At a workbench, select equipment and choose Inspect. Tapping a node only moves the highlight. The current reason is shown for occupied, disconnected or unaffordable nodes. Horizontal drag changes pages and vertical drag scrolls long lists.");
         }
+        final class GuideDiagram extends View {
+            final boolean dv; final int kind; final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            GuideDiagram(Context c,boolean useDv,int scene){super(c);dv=useDv;kind=scene;setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+            void label(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setColor(color);p.setTextSize(dp((int)size));c.drawText(s,dp((int)x),dp((int)y),p);}
+            void button(Canvas c,String s,float x,float y,float r){p.setStyle(Paint.Style.FILL);p.setColor(0xff12333d);c.drawCircle(dp((int)x),dp((int)y),dp((int)r),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xff70e1e6);c.drawCircle(dp((int)x),dp((int)y),dp((int)r),p);p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);label(c,s,x,y+4,11,0xffeffdff);p.setTextAlign(Paint.Align.LEFT);}
+            @Override protected void onDraw(Canvas c){
+                super.onDraw(c);float w=getWidth()/getResources().getDisplayMetrics().density;
+                p.setStyle(Paint.Style.FILL);p.setColor(0xff06141b);c.drawRoundRect(dp(4),dp(4),getWidth()-dp(4),getHeight()-dp(4),dp(12),dp(12),p);
+                p.setColor(0xff102a33);c.drawRect(dp(16),dp(28),getWidth()-dp(16),getHeight()-dp(20),p);
+                p.setColor(0xff53636a);c.drawRoundRect(dp(78),dp(64),dp(116),dp(142),dp(8),dp(8),p);
+                p.setColor(0xff1d4850);c.drawCircle(dp(97),dp(76),dp(8),p);
+                if(kind==0){
+                    button(c,"RIG",w-54,48,22);button(c,dv?"瞄准":"开火",w-70,135,24);button(c,"交互",w-38,94,22);button(c,"指路",w-112,42,21);button(c,"↑拳",36,48,20);button(c,"↓踩",36,102,20);
+                    label(c,"左半屏移动",20,164,11,0xffb4ccd2);label(c,"右半屏滑动转视角",w-196,164,11,0xffb4ccd2);
+                }else if(kind==1){
+                    button(c,"RIG",w-54,42,22);button(c,"回正",w-110,142,22);button(c,"起飞/降落",w-35,142,30);label(c,"S5 = 1",26,50,13,0xff70e1e6);label(c,"方向由左半屏拖动",20,164,11,0xffb4ccd2);
+                }else{
+                    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));p.setColor(0xff70e1e6);c.drawCircle(dp(98),dp(104),dp(18),p);p.setStyle(Paint.Style.FILL);label(c,"交互角标",120,106,12,0xffeffdff);button(c,"交互",w-48,106,24);label(c,"靠近后点角标，不必先按实体按钮",24,164,11,0xffb4ccd2);
+                }
+            }
+        }
+        void guideDiagram(boolean dv,int kind,String caption){
+            GuideDiagram v=new GuideDiagram(app,dv,kind);v.setContentDescription(caption);
+            body.addView(v,new LinearLayout.LayoutParams(MATCH,dp(190)));paragraph(caption);
+        }
+        void compactGuide(boolean dv){
+            title(dv?"DV机的小巧思  ·  三指":"SomJs小巧思  ·  双指");
+            paragraph(UiLang.t("先记住三件事：左半屏负责移动，右半屏负责瞄准和转视角，RIG 负责装备与指路。按钮可以在编辑器里拖动，下面的图只说明默认位置。", "Remember three things: move on the left, aim and look on the right, and use RIG for equipment and navigation. Buttons can be moved in the editor. The diagrams show the default layout."));
+            title(UiLang.t("地面状态","Ground state"));
+            guideDiagram(dv,0,UiLang.t("左半屏轻推慢走，推远疾跑。右半屏滑动转视角，点空白处进入瞄准。后退和侧移不会主动收枪。", "Push on the left for walking and sprinting. Swipe on the right to look, and tap empty space to aim. Backward and side movement do not lower the weapon."));
+            title(UiLang.t("RIG 与换枪","RIG and weapons"));
+            guideDiagram(dv,2,UiLang.t("收起状态从 RIG 向内拖动打开扇形换枪。轻点 RIG 展开层，点装备卡切换武器。展开后长按 RIG 或点指路开始导航。", "Drag inward from collapsed RIG for the fan weapon selector. Tap RIG to open the layer and tap an equipment card to switch weapons. Hold RIG or tap Locator in the expanded layer to navigate."));
+            title(UiLang.t("无重力状态","Zero-G state"));
+            guideDiagram(dv,1,UiLang.t("起飞后 S5=1，界面切换为无重力动作。底部按钮负责回正和起飞/降落，方向仍由左半屏拖动。落地后 S5=0。", "After take-off S5=1 and the contextual zero-G actions appear. The bottom buttons handle re-center and take-off/landing. Direction still comes from the left-side drag. S5 returns to 0 on the ground."));
+            title(UiLang.t("交互、商店和工作台","Interaction, shops and workbenches"));
+            guideDiagram(dv,2,UiLang.t("靠近门、商店、工作台或掉落物，看到青色角标后直接点角标。商店单点查看，双击同一商品后再点确认。工作台点装备，再点节点查看或升级。", "Approach a door, shop, workbench or pickup and tap the cyan marker. Tap once to inspect a shop item, double-tap the same item, then confirm. At a workbench, tap equipment and then a node to inspect or upgrade."));
+            title(UiLang.t("手势和开关","Gestures and switches"));
+            paragraph(UiLang.t("左上区域上滑出拳，下滑踩踏。交互键的四个方向和长按动作可在「编辑按键 → 偏好 → 交互键手势」重新分配。交互后自动退瞄、念力收取后自动退瞄、疾跑时自动退瞄都可以单独关闭。", "Swipe up in the upper-left area to punch and down to stomp. Reassign the four interaction directions and hold action in Edit controls → Preferences → Interaction gestures. Auto-disarm after interaction, after kinesis pickup and during sprint can each be disabled."));
+            paragraph(UiLang.t("需要报告问题时，才在「全部设置项 → 调试」打开状态诊断悬浮窗。普通游玩默认关闭。", "Enable the state diagnostic overlay under All settings → Debug only when collecting a report. It is off during normal play."));
+        }
         void build(){
             LinearLayout wrap=box(false),top=box(true);
             wrap.setBackgroundColor(BG);
@@ -267,29 +309,7 @@ final class LauncherSettings {
                 paragraph(spec.optString("patch"));paragraph(spec.optString("intro"));paragraph(spec.optString("android"));
             }
             if(page==5){
-                boolean dv=value("mode")==SomProfiles.DV;
-                if(UiLang.english()) englishInstructions(dv); else {
-                title(dv?"DV机的小巧思  ·  三指":"SomJs小巧思  ·  双指");
-                paragraph("左半屏轻推慢走，推远疾跑。右半屏滑动转视角，点空白处举枪。后退和侧移保留瞄准。右手操作、开火或念力持物时，向前推也保持瞄准。松开后重新向前推至疾跑才退瞄。偏好里可关闭疾跑自动退瞄。");
-                if(dv){
-                    paragraph("左上轻点出拳、下滑踩踏。瞄准后左上按下立即开火，按住连射，右手滑动瞄准。点右半屏空白处使用念力。持物时默认点右屏尝试收取，左上投射。");
-                    paragraph("在最右侧六分之一区域轻点空白处退瞄或放下物体。从别处滑入或从边缘滑动都只转视角。切换和副模式保留独立键，可长按。");
-                }else{
-                    paragraph("右半屏瞄准后再点开火，按住持续开火。点退瞄收枪。左上箭头区上滑出拳，下滑踩踏，滑回中心取消。偏好可打开右侧轻点退瞄，调节持续开火的等待时间。");
-                }
-                title("交互与补给");
-                paragraph("默认轻点交互，上滑背包，下滑踩踏，左滑补血，右滑补充或施放静滞。按住查看方向，滑回中心取消。编辑按键时点交互键，选「交互键手势」可分别改轻点、四向和长按，例如下滑换弹。偏好里也可选按住交互。");
-                paragraph("在「偏好」中可选持物时轻点右屏投射或收取。点近战键可改顶部留白，紧凑会缩短默认间距。");
-                title("RIG 与指路");
-                paragraph("「编辑按键 → 偏好 → 长按 RIG 指路」默认开启，两套方案分别保存。收起状态从 RIG 向内拖动是扇形换枪。点开 RIG 后，长按 RIG 或点「指路」开始导航。轻点 RIG 展开武器与背包，游戏继续运行。点装备卡切换，数字含备用弹药。无重力起飞/降落放在展开层底部的独立按钮。"+(dv?"指路和暂停默认常驻。":"指路和暂停默认在展开页。"));
-                paragraph("轻点指路查看当前目标，按住向内拖选任务、储存点、工作台或商店。松开后会按游戏原有顺序切换，需要几秒。点结束指路提前收起。");
-                title("瞄准和补给");
-                paragraph("切换和副模式共用一个键。轻点枪上的弹药数字换弹。显示念力键时，点它可尝试抓取或放下。点背部五边形施放静滞。能量空时点仪表会尝试使用库存中的能量包。轻点身体其他区域使用血包。");
-                paragraph("自动定位会受到视角和光照影响。可在按键编辑器中拖动静滞、弹药或补血触点。手动定位后位置固定，轻点按键可恢复位置。按键列表可显示独立开火、换弹或静滞键。");
-                title("背包和设施");
-                paragraph("靠近目标，出现青色角标时轻点画面中央的交互提示。拖动仍控制移动或视角。没有角标或需要挣脱时用交互键。");
-                paragraph("背包点格子后选「操作」，按游戏菜单使用或扔下物品。商店左上方可切换商店、物品栏和保险箱。单点查看商品，双击同一件申请购买，确认框需另点。工作台选装备后点「查看」，轻点节点只定位。已占用、未接通或缺节点时显示原因，点「升级 −1」会申请花费一个节点。未识别时请以游戏提示为准。商店和节点图横拖翻页，商品上下拖动滚动。展开 RIG 点手柄可恢复全套按键。");
-                }
+                compactGuide(value("mode")==SomProfiles.DV);
             }else if(page==4){
                 TextView t=text(asset(app,"Notices.txt"),12,MUTED,false);t.setTextIsSelectable(true);line(body,t,0);
             }else if(page==2){
