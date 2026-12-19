@@ -431,7 +431,9 @@ final class SomPad extends TouchPad {
     }
     private void utility(Canvas c){
         Contact f=owner(USE);
-        if(!zeroMode&&(!q.swipes||f==null||(!f.held&&!f.outer)))return;
+        // A zero-G transition clears the contact before the next draw.
+        if(f==null)return;
+        if(!zeroMode&&(!q.swipes||(!f.held&&!f.outer)))return;
         if(zeroMode){
             float u=q.u;
             String[] z={txt("回正","Recenter"),txt("着地","Land")};

@@ -1,0 +1,23 @@
+{
+  "tag": "dev-056",
+  "kind": "internal",
+  "title": "安卓 R56 无重力触控层闪退修复",
+  "notes": "R54 实机前台崩溃发生在 SomPad.utility。无重力状态绘制前检查交互触点是否存在，保留独立按钮和触控映射。",
+  "android": {
+    "version_name": "0.2.56-zero-g-crashfix",
+    "version_code": 58,
+    "sha256": "5452e41b37a3a539c7adbc1e372c00996dff48eb80272c111b025a221a6e150d",
+    "bytes": 43177029
+  },
+  "validation": [
+    "R55 代码在主机 Java 测试中复现同一空指针，R56 通过六项用例。",
+    "同签构建验证通过，仅 AndroidManifest.xml 与 classes.dex 变化。"
+  ],
+  "limitations": [
+    "同一无重力场景的完整操作仍待真机复验。"
+  ],
+  "source_paths": [
+    "work/android/controls/SomPad.java",
+    "work/android/controls/build76_zero_g_crash.py"
+  ]
+}
