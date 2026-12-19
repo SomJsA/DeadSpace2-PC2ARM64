@@ -18,7 +18,7 @@ def prepare_base():
     if not dst.exists():shutil.copyfile(srcapk,dst)
 def source(src):
     shutil.copytree(BASE/"src",src)
-    for name in ("SomPad.java","SomLayout.java","SomProfiles.java","SomEditor.java","UiLang.java"):
+    for name in ("SomPad.java","SomLayout.java","SomProfiles.java","SomEditor.java","UiLang.java","LauncherSettings.java"):
         shutil.copyfile(P/name,src/name)
     f=src/"GameActivity.java";text=read(f)
     anchor='''        if (pad instanceof SomPad)

@@ -581,10 +581,8 @@ final class SomPad extends TouchPad {
         art.rect(c,x,y,w,h,.12f*q.u,0xc90a1b25,0xff70e1e6);
         art.text(c,x,y,.205f*q.u,text,0xffeffdff);
     }
-    // Bind the long press to the layer on which it began. Holding RIG in the
-    // quick menu retains the original L3 action without a second HUD button.
-    // Locator is a ground-state shortcut. In zero-G the same long press must
-    // remain available for the game's original takeoff/landing L3 action.
+    // Bind the long press to the layer on which it began. Collapsed RIG is a
+    // fan-selector surface. Navigation starts from the expanded layer.
     private boolean rigGuide(Contact f){return q.rigLocator && !zeroMode && f.expanded;}
     private void rigHold(Contact f){
         f.held=true;

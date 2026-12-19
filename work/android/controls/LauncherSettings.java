@@ -239,8 +239,8 @@ final class LauncherSettings {
             paragraph("The default interaction is a tap. Swipe up for inventory, down for stomp, left for healing and right for stasis. Hold to preview the directions and return to the center to cancel. In Edit controls → Interaction gestures, the tap, four directions and release action can be assigned separately, such as reload on down-swipe. Hold-interaction is an optional preference.");
             paragraph("The held-object preference chooses whether a right-side tap throws or attempts to take the object. The melee button can reserve more top padding, while Compact shortens the default spacing.");
             title("RIG and locator");
-            paragraph("The preference Long-press RIG for locator is on by default and stored separately for SomJs and DV. Hold RIG for about half a second to start the locator. Release to keep the route for about four seconds, or tap End locator. Tap RIG to open weapons and inventory while the game continues. Tap an equipment card to switch weapons, with reserve ammunition shown. Drag inward from RIG for the fan selector.");
-            paragraph("In zero gravity, tap RIG first, then hold Collapse. Release when Take-off/landing appears. If the preference is off, a direct RIG long press keeps the original take-off action. Hold the locator button and drag inward to choose a task, save station, workbench or shop target.");
+            paragraph("The default RIG action is a fan selector when you drag inward from the collapsed button. Tap RIG to open weapons and inventory while the game continues. Inside the expanded layer, hold RIG or tap Locator to start navigation. Tap an equipment card to switch weapons, with reserve ammunition shown.");
+            paragraph("In zero gravity, use the bottom Take-off/landing action inside the expanded RIG layer. It sends the original L3 transition. Hold the locator button and drag inward to choose a task, save station, workbench or shop target.");
             title("Aim and supplies");
             paragraph("Weapon switching and alternate fire use the dedicated controls. Tap the ammunition number on a weapon to reload. When the kinesis button is shown, tap it to pick up or release. Tap the highlighted pentagon on the back to use stasis. With empty energy, the meter tap attempts an energy pack. Tap another body area to use a med pack.");
             title("Inventory and facilities");
@@ -280,7 +280,7 @@ final class LauncherSettings {
                 paragraph("默认轻点交互，上滑背包，下滑踩踏，左滑补血，右滑补充或施放静滞。按住查看方向，滑回中心取消。编辑按键时点交互键，选「交互键手势」可分别改轻点、四向和长按，例如下滑换弹。偏好里也可选按住交互。");
                 paragraph("在「偏好」中可选持物时轻点右屏投射或收取。点近战键可改顶部留白，紧凑会缩短默认间距。");
                 title("RIG 与指路");
-                paragraph("「编辑按键 → 偏好 → 长按 RIG 指路」默认开启，两套方案分别保存。开启时按住 RIG 约半秒即可指路，松开后路线保留约 4 秒。点「结束指路」提前关闭。从「指路」键向内拖动可选择目标。轻点 RIG 展开武器与背包，游戏继续运行。点装备卡切换，数字含备用弹药。从 RIG 向内拖动可扇选。无重力区先点开 RIG，再长按「收起」，看到「起降」后松开。关闭此偏好后，直接长按 RIG 松开即可起降。"+(dv?"指路和暂停默认常驻。":"指路和暂停默认在展开页。"));
+                paragraph("「编辑按键 → 偏好 → 长按 RIG 指路」默认开启，两套方案分别保存。收起状态从 RIG 向内拖动是扇形换枪。点开 RIG 后，长按 RIG 或点「指路」开始导航。轻点 RIG 展开武器与背包，游戏继续运行。点装备卡切换，数字含备用弹药。无重力起飞/降落放在展开层底部的独立按钮。"+(dv?"指路和暂停默认常驻。":"指路和暂停默认在展开页。"));
                 paragraph("轻点指路查看当前目标，按住向内拖选任务、储存点、工作台或商店。松开后会按游戏原有顺序切换，需要几秒。点结束指路提前收起。");
                 title("瞄准和补给");
                 paragraph("切换和副模式共用一个键。轻点枪上的弹药数字换弹。显示念力键时，点它可尝试抓取或放下。点背部五边形施放静滞。能量空时点仪表会尝试使用库存中的能量包。轻点身体其他区域使用血包。");
