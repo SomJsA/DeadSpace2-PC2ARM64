@@ -113,8 +113,14 @@ final class LauncherSettings {
         for(Field f:items){
             if("aimSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
             // The native ABI only knows the SomPad family (3). Profile 4 lives entirely in Java.
-            v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&f.value()==SomProfiles.DV?SomProfiles.SOM:
-                "mode".equals(f.id)&&f.value()==GamepadState.MODE?2:f.value();
+            // The native R34 ABI still validates its legacy sensitivity choices
+            // at 50..200.  High touch values are applied by SomPad in Java, so
+            // keep the native snapshot inside that ABI range instead of making
+            // a 300%+ launcher choice reject the entire launch.
+            int value=f.value();
+            if("sensitivity".equals(f.id))value=Math.min(200,value);
+            v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&value==SomProfiles.DV?SomProfiles.SOM:
+                "mode".equals(f.id)&&value==GamepadState.MODE?2:value;
         }
         return v;
     }
