@@ -33,9 +33,8 @@ final class SomPad extends TouchPad {
     private final SomStation station=new SomStation();
     private final SomLayout q;
     private final SomArt art=new SomArt();
-    // Diagnostic candidate only. It stays out of release builds and gives the
-    // tester a few independent floating readouts while crossing zero-G states.
-    private static final boolean DIAGNOSTIC_OVERLAY=false;
+    // Optional launcher-controlled readout. It is off by default.
+    private boolean diagnosticOverlay;
     private final SparseArray<Contact> fingers=new SparseArray<>();
     private final MoveStick stick=new MoveStick();
     private final int[] s=new int[220];
@@ -54,6 +53,7 @@ final class SomPad extends TouchPad {
         super(a);game=a;q=SomProfiles.load(a,dv);setContentDescription(q.title());
         Log.i("SomJs","profile="+q.id()+" edge="+q.edge+" ads="+q.aimSpeed+"% hold="+q.holdMs+" nav="+q.navAlways);
     }
+    void setDiagnosticOverlay(boolean enabled){diagnosticOverlay=enabled;invalidate();}
     static long now(){return SystemClock.uptimeMillis();}
     @Override void configure(int mode,int sensitivity,int opacity){
         super.configure(1,sensitivity,opacity);gain=.01f*sensitivity;
@@ -136,8 +136,10 @@ final class SomPad extends TouchPad {
         if(!aim){aim=true;aimStart=now();removeCallbacks(fadeEdge);if(q.edge)postDelayed(fadeEdge,1080);}
         send();invalidate();
     }
-    private float zeroButtonX(){return q.fullX()-1.78f*q.u;}
-    private float zeroButtonY(){return q.b-1.66f*q.u;}
+    private float zeroButtonX(){return q.fullX();}
+    private float zeroButtonY(){return q.b-.64f*q.u;}
+    private float handButtonX(){return q.fullX();}
+    private float handButtonY(){return q.b-1.66f*q.u;}
     /** Send the game's original L3 transition from an explicit RIG submenu action. */
     private void zeroRigAction(){
         disarm();pulse(L3,135);buzz(false);
@@ -405,8 +407,8 @@ final class SomPad extends TouchPad {
         if(!q.swipes||f==null||(!f.held&&!f.outer))return;
         if(zeroMode){
             float u=q.u;
-            String[] z={"回正","着地","左移","右移"};
-            for(int i=1;i<=4;i++){
+            String[] z={"回正","着地"};
+            for(int i=1;i<=2;i++){
                 float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.55f*u;
                 float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.18f*u;
                 art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),u,1.29f,z[i-1],f.slot==i);
@@ -517,15 +519,15 @@ final class SomPad extends TouchPad {
             for(int k=BAG;k<=PAUSE;k++)tag(c,k);
             int[] slots=q.others(s);
             for(int n=0;n<3;n++)if(slots[n]>=0)card(c,slots[n],q.cardX(n),q.cardY(n),false);
+            art.tag(c,handButtonX(),handButtonY(),u,1.64f,"手柄",false);
             art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
-            art.tag(c,q.fullX(),q.b-.64f*u,u,1.64f,"手柄",false);
-            button(c,RIG,rig!=null&&rig.held?"起降":"收起");return;
+            button(c,RIG,rig!=null&&rig.held&&rigGuide(rig)?"指路":"收起");return;
         }
         if(rig==null){
             float z=q.unit(RIG);art.opacity=q.alpha[RIG];
             art.rect(c,q.x[RIG],q.y[RIG],1.04f*z,1.04f*z,.52f*z,0x73092230,0x8885e7ec);
             art.text(c,q.x[RIG],q.y[RIG],.297f*z,"RIG",0xb8c6fbff);art.opacity=100;
-        }else button(c,RIG,rig.held?(rigGuide(rig)?"指路":"起降"):"RIG");
+        }else button(c,RIG,rig.held?(rigGuide(rig)?"指路":"RIG"):"RIG");
         if(route>=0){
             art.tag(c,q.w*.5f,q.t+.7f*u,u,2.64f,"结束指路  ×",false);
         }
@@ -560,7 +562,7 @@ final class SomPad extends TouchPad {
             }
         }
         utility(c);
-        if(DIAGNOSTIC_OVERLAY)paintDiagnostic(c);
+        if(diagnosticOverlay)paintDiagnostic(c);
     }
     private void paintDiagnostic(Canvas c){
         float u=Math.max(1,q.u), x=q.l+1.7f*u, y=q.t+1.15f*u, w=3.05f*u, h=.72f*u;
@@ -583,7 +585,7 @@ final class SomPad extends TouchPad {
     // quick menu retains the original L3 action without a second HUD button.
     // Locator is a ground-state shortcut. In zero-G the same long press must
     // remain available for the game's original takeoff/landing L3 action.
-    private boolean rigGuide(Contact f){return q.rigLocator && !zeroMode && !f.expanded;}
+    private boolean rigGuide(Contact f){return q.rigLocator && !zeroMode && f.expanded;}
     private void rigHold(Contact f){
         f.held=true;
         buzz(true);
@@ -638,7 +640,7 @@ final class SomPad extends TouchPad {
         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
         if(expanded){
             for(int i=BAG;i<=PAUSE;i++)if(q.touch(i,x,y))return new Contact(i,x,y);
-            if(near(x,y,q.fullX(),q.b-.64f*q.u,1.05f,.52f))return new Contact(FULL,x,y);
+            if(near(x,y,handButtonX(),handButtonY(),1.05f,.52f))return new Contact(FULL,x,y);
             int[] list=q.others(s);
             for(int i=0;i<3;i++)if(list[i]>=0&&near(x,y,q.cardX(i),q.cardY(i),.98f,.52f)){
                 Contact f=new Contact(CARD,x,y);f.slot=list[i];return f;
@@ -737,8 +739,6 @@ final class SomPad extends TouchPad {
         int dir=f.drag?f.slot:-1;
         if(dir==1)zeroAxis(0,-32767,"回正");
         else if(dir==2)zeroAxis(0,32767,"着地");
-        else if(dir==3)zeroAxis(-32767,0,"左移");
-        else if(dir==4)zeroAxis(32767,0,"右移");
         else if(held<325){pulse(A,106);showFeedback(f.sx,f.sy,"交互");buzz(false);}
     }
     private void openPanel(int k){
@@ -752,7 +752,7 @@ final class SomPad extends TouchPad {
         int action=q.map[index];
         Log.i("SomJs","utility gesture="+index+" action="+action);
         switch(action){
-            case 1: disarm();pulse(A,106);break;
+            case 1: if(q.interactionDisarm)disarm();pulse(A,106);break;
             case 2: openPanel(BAG);break;
             case 3: case 10:
                 if(s[3]!=0)return;
@@ -797,7 +797,10 @@ final class SomPad extends TouchPad {
                 }else if(f.armed&&aim&&s[2]!=0){
                     // Both ends of this tap must belong to the same held/empty state.
                     if(f.context!=0&&s[3]!=0){
-                        if(!f.held&&held<325)pulse(q.project?RT:A,106);
+                        if(!f.held&&held<325){
+                            pulse(q.project?RT:A,106);
+                            if(q.kinesisDisarm)disarm();
+                        }
                     }else if(f.context==0&&s[3]==0){
                         if(!q.dv)pulse(RT,106);
                         else if(held<325)cast(TK);
@@ -812,12 +815,14 @@ final class SomPad extends TouchPad {
                 if(f.sector>=0){if(k==NAV)locator(f.sector);else select(f.sector);}
             }else if(k==NAV)locator(0);
             else if(f.held||held>=RIG_HOLD_MS){
-                if(!rigGuide(f)){
-                    expanded=false;disarm();pulse(L3,135);Log.i("SomJs","zero g");
-                }else{
+                if(rigGuide(f)){
                     // A release between two polling ticks must still dispatch exactly once.
                     if(!f.held)rigHold(f);
                     if(route==0)extendRigRoute(now());
+                }else if(!f.expanded){
+                    expanded=true;cancelPath();Log.i("SomJs","rig hold opens menu");
+                }else{
+                    expanded=false;disarm();pulse(L3,135);Log.i("SomJs","zero g fallback");
                 }
             }else{
                 expanded=!expanded;cancelPath();

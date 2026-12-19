@@ -23,6 +23,7 @@ final class SomLayout {
     final int[] map={1,2,3,4,5,0}; // tap, up, down, left, right, hold
     final boolean dv;
     boolean rigLocator,compactTop,edge,project,navAlways,pauseAlways,haptic,swipes,autoDisarm;
+    boolean interactionDisarm,kinesisDisarm;
     int aimSpeed,holdMs;
     SomLayout(){this(false);}
     SomLayout(boolean dv){this.dv=dv;defaults();}
@@ -37,7 +38,8 @@ final class SomLayout {
         // 122% × 122% is approximately 149% of the original area.
         area[MAG]=122;
         edge=navAlways=pauseAlways=dv;
-        project=!dv;rigLocator=compactTop=haptic=swipes=autoDisarm=true;aimSpeed=100;holdMs=215;
+        project=!dv;rigLocator=compactTop=haptic=swipes=autoDisarm=true;
+        interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
         for(int i=0;i<map.length;i++)map[i]=i==5?0:i+1;
         if(w>0)place();
     }

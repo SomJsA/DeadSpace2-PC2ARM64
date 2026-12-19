@@ -97,15 +97,15 @@ final class LauncherSettings {
     }
     int value(String key){for(Field f:items)if(key.equals(f.id))return f.value();throw new IllegalArgumentException(key);}
     int[] snapshot(int cap){
-        // aimSensitivity and zeroSensitivity are Java-side touch controls.  The
+        // aimSensitivity, zeroSensitivity and stateOverlay are Java-side options.  The
         // native R34 settings ABI predates both fields and requires its exact
         // fixed-length snapshot.  Passing either one shifts the following
         // values and makes nativeSettings reject the whole launch.
         int count=0;for(Field f:items)
-            if(!"aimSensitivity".equals(f.id)&&!"zeroSensitivity".equals(f.id))count++;
+            if(!"aimSensitivity".equals(f.id)&&!"zeroSensitivity".equals(f.id)&&!"stateOverlay".equals(f.id))count++;
         int[] v=new int[count];int at=0;
         for(Field f:items){
-            if("aimSensitivity".equals(f.id)||"zeroSensitivity".equals(f.id))continue;
+            if("aimSensitivity".equals(f.id)||"zeroSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
             // The native ABI only knows the SomPad family (3). Profile 4 lives entirely in Java.
             v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&f.value()==SomProfiles.DV?SomProfiles.SOM:
                 "mode".equals(f.id)&&f.value()==GamepadState.MODE?2:f.value();

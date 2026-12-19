@@ -181,6 +181,8 @@ public final class SomEditor extends Activity {
                 "顶部留白    "+(q.compactTop?"紧凑":"标准"),
                 "右侧 1/6 轻点退瞄    "+flag(q.edge),
                 "疾跑时自动退瞄    "+flag(q.autoDisarm),
+                "交互后自动退瞄    "+flag(q.interactionDisarm),
+                "念力收取后自动退瞄    "+flag(q.kinesisDisarm),
                 "长按 RIG 指路    "+flag(q.rigLocator),
                 "独立指路键    "+flag(q.navAlways),
                 "常驻暂停键    "+flag(q.pauseAlways),
@@ -194,20 +196,22 @@ public final class SomEditor extends Activity {
                     case 1:topChoice();return;
                     case 2:q.edge=!q.edge;if(!q.edge)q.hidden[AIM]=false;break;
                     case 3:q.autoDisarm=!q.autoDisarm;break;
-                    case 4:
+                    case 4:q.interactionDisarm=!q.interactionDisarm;break;
+                    case 5:q.kinesisDisarm=!q.kinesisDisarm;break;
+                    case 6:
                         q.rigLocator=!q.rigLocator;invalidate();
-                        toast((q.rigLocator?"长按 RIG 指路，展开后长按起降":"长按 RIG 起降")+"，保存后生效");
+                        toast((q.rigLocator?"展开 RIG 后长按指路":"长按 RIG 指路已关闭")+"，保存后生效");
                         return;
-                    case 5:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
-                    case 6:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
-                    case 7:q.haptic=!q.haptic;break;
-                    case 8:q.swipes=!q.swipes;break;
-                    case 9:mapping();return;
-                    case 10:document(false);return;
-                    case 11:document(true);return;
-                    case 12:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
+                    case 7:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
+                    case 8:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
+                    case 9:q.haptic=!q.haptic;break;
+                    case 10:q.swipes=!q.swipes;break;
+                    case 11:mapping();return;
+                    case 12:document(false);return;
+                    case 13:document(true);return;
+                    case 14:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
                 }
-                q.place();invalidate();if(at<8)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
+                q.place();invalidate();if(at<11)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });
         }
         void action(int k){

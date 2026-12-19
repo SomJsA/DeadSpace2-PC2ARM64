@@ -17,6 +17,7 @@ final class UiLang {
         if ("图像细节".equals(zh)) return "Image quality";
         if ("声音与字幕".equals(zh)) return "Audio and subtitles";
         if ("其他选项".equals(zh)) return "Other options";
+        if ("调试".equals(zh)) return "Debug";
         return zh;
     }
     static String title(String id, String zh) {
@@ -39,7 +40,7 @@ final class UiLang {
             case "assist": return "Aim assist"; case "history": return "Stick input history fix";
             case "abxy": return "ABXY layout"; case "skip": return "Skip intro marker";
             case "supersample": return "Supersampling"; case "sharpen": return "Sharpening";
-            case "fontScale": return "Subtitle size"; default: return zh;
+            case "fontScale": return "Subtitle size"; case "stateOverlay": return "State diagnostic overlay"; default: return zh;
         }
     }
     static String note(String id, String zh) {
@@ -58,7 +59,9 @@ final class UiLang {
             case "fontScale": return "Marker Patch subtitle scale. Larger Chinese subtitles can split into additional segments or exceed the safe area.";
             case "history": return "Enables the joystick input-history compatibility fix.";
             case "abxy": return "Swaps the ABXY labels and touch hit positions together.";
-            case "skip": return "Skips the intro marker movie during startup."; default: return zh;
+            case "skip": return "Skips the intro marker movie during startup.";
+            case "stateOverlay": return "Shows scene, S5, input and save-state readouts for diagnosis. It does not change game logic.";
+            default: return zh;
         }
     }
     static String label(String id, int index, String zh) {
@@ -66,7 +69,7 @@ final class UiLang {
         if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","Pure gamepad","Dual stick"}[index];
         if ("resolution".equals(id)) return new String[]{"Native 1:1","Smart 540p","Smart 720p","Smart 900p","Smart 1080p"}[index];
         if ("fps".equals(id)) return new String[]{"30 FPS","45 FPS","60 FPS","90 FPS (experimental)","120 FPS (experimental)"}[index];
-        if ("autoRefresh".equals(id)||"vsync".equals(id)||"Shadows".equals(id)||"ShaderQuality".equals(id)||"HighLightQuality".equals(id)||"Decals".equals(id)||"Bloom".equals(id)||"Glow".equals(id)||"DoF".equals(id)||"Blur".equals(id)||"ActorMotionBlur".equals(id)||"Distortion".equals(id)||"Flare".equals(id)||"ManipColor".equals(id)||"subtitles".equals(id)||"invertX".equals(id)||"invertY".equals(id)||"assist".equals(id)||"history".equals(id)||"abxy".equals(id)||"skip".equals(id)) return index==0?"Off":"On";
+        if ("autoRefresh".equals(id)||"vsync".equals(id)||"Shadows".equals(id)||"ShaderQuality".equals(id)||"HighLightQuality".equals(id)||"Decals".equals(id)||"Bloom".equals(id)||"Glow".equals(id)||"DoF".equals(id)||"Blur".equals(id)||"ActorMotionBlur".equals(id)||"Distortion".equals(id)||"Flare".equals(id)||"ManipColor".equals(id)||"subtitles".equals(id)||"invertX".equals(id)||"invertY".equals(id)||"assist".equals(id)||"history".equals(id)||"abxy".equals(id)||"skip".equals(id)||"stateOverlay".equals(id)) return index==0?"Off":"On";
         if ("fxaa".equals(id)) return new String[]{"Off","FXAA","SMAA 1x"}[index];
         if ("af".equals(id)) return new String[]{"Game default","2x","4x","8x","16x"}[index];
         if ("supersample".equals(id)) return new String[]{"Off","1.25x","1.5x","2x"}[index];

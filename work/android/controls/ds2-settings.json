@@ -828,6 +828,25 @@
       "default": 100,
       "quick": false,
       "marker": false
+    },
+    {
+      "id": "stateOverlay",
+      "title": "状态诊断悬浮窗",
+      "section": "调试",
+      "values": [
+        0,
+        1
+      ],
+      "labels": [
+        "关",
+        "开"
+      ],
+      "default": 0,
+      "note": "显示场景、S5、输入和存档状态，仅用于诊断，不影响游戏逻辑。",
+      "game": "",
+      "kind": "bool",
+      "marker": false,
+      "quick": false
     }
   ],
   "groups": [
@@ -835,7 +854,8 @@
     "显示",
     "图像细节",
     "声音与字幕",
-    "补丁选项"
+    "补丁选项",
+    "调试"
   ],
   "intro": "本软件依赖玩家自备的《死亡空间 2》PC 游戏数据。运行时使用 ARM64 静态重编译和 OpenGL ES 3，无需 JIT。 启动器中的游戏设置优先覆盖运行前的通用选项，小巧思只保存触控布局、手势和方案专属动作。",
   "patch": "本软件集成了 Wemino / MarkerPatch 的 FXAA 和 SMAA 1× 着色器及查找表，移植了 FontScaling 字幕缩放，并移植了部分图像和输入修正。参考 VSyncRefreshRateFix 校正游戏帧间隔，安卓端负责限帧、屏幕刷新率和垂直同步。超采样和锐化由安卓端实现。Logo 来自原项目。无需安装 Windows 插件，启动器选项优先于 MarkerPatch.ini。",
