@@ -180,6 +180,7 @@ public final class SomEditor extends Activity {
                 dv?"持物时轻点右屏    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
                 "顶部留白    "+(q.compactTop?"紧凑":"标准"),
                 "右侧 1/6 轻点退瞄    "+flag(q.edge),
+                "疾跑时自动退瞄    "+flag(q.autoDisarm),
                 "长按 RIG 指路    "+flag(q.rigLocator),
                 "独立指路键    "+flag(q.navAlways),
                 "常驻暂停键    "+flag(q.pauseAlways),
@@ -192,18 +193,19 @@ public final class SomEditor extends Activity {
                     case 0:heldChoice();return;
                     case 1:topChoice();return;
                     case 2:q.edge=!q.edge;if(!q.edge)q.hidden[AIM]=false;break;
-                    case 3:
+                    case 3:q.autoDisarm=!q.autoDisarm;break;
+                    case 4:
                         q.rigLocator=!q.rigLocator;invalidate();
                         toast((q.rigLocator?"长按 RIG 指路，展开后长按起降":"长按 RIG 起降")+"，保存后生效");
                         return;
-                    case 4:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
-                    case 5:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
-                    case 6:q.haptic=!q.haptic;break;
-                    case 7:q.swipes=!q.swipes;break;
-                    case 8:mapping();return;
-                    case 9:document(false);return;
-                    case 10:document(true);return;
-                    case 11:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
+                    case 5:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
+                    case 6:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
+                    case 7:q.haptic=!q.haptic;break;
+                    case 8:q.swipes=!q.swipes;break;
+                    case 9:mapping();return;
+                    case 10:document(false);return;
+                    case 11:document(true);return;
+                    case 12:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
                 }
                 q.place();invalidate();if(at<8)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });

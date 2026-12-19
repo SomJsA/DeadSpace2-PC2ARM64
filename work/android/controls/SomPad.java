@@ -38,8 +38,11 @@ final class SomPad extends TouchPad {
     private final int[] s=new int[220];
     private final long[] pulses=new long[17],keys=new long[256];
     private final Runnable tick=this::poll;
-    private boolean running,manual,expanded,aim,active;
-    private float gain=1;
+    private boolean running,manual,expanded,aim,active,zeroMode;
+    private float gain=1,zeroGain=1;
+    private int aimPercent=100,zeroPercent=100;
+    private int zeroRx,zeroRy;
+    private long zeroAxisUntil;
     private int screen,route=-1,steps,pending,melee;
     private long navNext,navEnd,pendingUntil,aimStart,meleeEnd,waitUI;
     private int lastFlags=-1,lx,ly;
@@ -56,6 +59,13 @@ final class SomPad extends TouchPad {
     void setLauncherAimSensitivity(int percent){
         for(int v:SPEEDS)if(v==percent){q.aimSpeed=percent;Log.i("SomJs","launcherAimSensitivity="+percent+"%");return;}
         Log.w("SomJs","invalid launcher aim sensitivity="+percent);
+    }
+    void setLauncherSensitivities(int normal,int aim,int zero){
+        gain=.01f*SomLayout.clip(normal,25,300);
+        zeroPercent=(int)SomLayout.clip(zero,25,300);
+        zeroGain=.01f*zeroPercent;
+        for(int v:SPEEDS)if(v==aim){aimPercent=v;q.aimSpeed=v;break;}
+        Log.i("SomJs","sens normal="+Math.round(gain*100)+" aim="+aimPercent+" zero="+zeroPercent);
     }
     @Override protected void onSizeChanged(int w,int h,int ow,int oh){
         super.onSizeChanged(w,h,ow,oh);layoutHud();
@@ -86,6 +96,7 @@ final class SomPad extends TouchPad {
     private void neutral(){
         panel.clear();direct.reset(game);nearToken=0;flashKind=-1;flashKey=-1;feedbackEnd=flashEnd=rightUntil=0;
         station.stop();grid.stop();meter.clear(q);fingers.clear();stick.clear();expanded=aim=false;route=-1;pending=melee=0;waitUI=0;
+        zeroMode=false;zeroRx=zeroRy=0;zeroAxisUntil=0;
         java.util.Arrays.fill(pulses,0);
         for(int i=0;i<keys.length;i++)if(keys[i]!=0){keys[i]=0;game.padKey(i,false);}
         lastFlags=-1;super.reset();invalidate();
@@ -131,7 +142,7 @@ final class SomPad extends TouchPad {
         if(aim)buttons|=131072;
         if(lastFlags==buttons&&lx==stick.x&&ly==stick.y)return;
         lastFlags=buttons;lx=stick.x;ly=stick.y;
-        game.nativeOverlayPad(true,buttons&65535,aim?255:0,(buttons&RT)!=0?255:0,lx,ly,0,0);
+        game.nativeOverlayPad(true,buttons&65535,aim?255:0,(buttons&RT)!=0?255:0,lx,ly,zeroRx,zeroRy);
     }
     private boolean ready(){return s[2]!=0&&(s[6]&15)!=0&&s[7]==0&&s[3]==0;}
     private boolean charged(){return s[27]>0&&s[26]>0;}
@@ -185,11 +196,23 @@ final class SomPad extends TouchPad {
         if(!running)return;
         long t=now();
         int prevAim=s[2],prevLink=s[3],prevSlot=s[16],prevEnergy=s[26],prevUse=s[7];
+        boolean wasZero=zeroMode;
         int sum=s[9]+s[11]+s[13]+s[15];
         game.nativeSom(s);
         boolean on=s[0]!=0&&(s[1]&0x40000000)==0;
         int pane=on?(s[4]!=0?s[4]:(s[1]&0x200000)!=0?1:0):0;
+        setOpeningMinimal(!on&&!manual);
         if(on!=active||pane!=screen)transition(on,pane,manual);
+        boolean nowZero=on&&pane==0&&s[5]!=0;
+        if(nowZero!=wasZero){
+            zeroMode=nowZero;
+            for(int i=0;i<fingers.size();i++){
+                Contact f=fingers.valueAt(i);f.kind=NONE;f.drag=false;f.held=false;f.slot=-1;f.bit=0;
+            }
+            direct.reset(game);java.util.Arrays.fill(pulses,0,4,0L);zeroRx=zeroRy=0;zeroAxisUntil=0;
+            Log.i("SomJs","zeroG="+(nowZero?"float":"ground")+" signal="+s[5]);
+            showFeedback(q.x[USE],q.y[USE],nowZero?"无重力":"地面");
+        }
         if(!legacy()){
             if(screen!=0)panelChanged(t);
             if(prevAim!=s[2]||prevLink!=s[3]||prevSlot!=s[16]||prevEnergy!=s[26]||prevUse!=s[7]||sum!=s[9]+s[11]+s[13]+s[15])invalidate();
@@ -199,6 +222,7 @@ final class SomPad extends TouchPad {
             }
             for(int j=0;j<keys.length;j++)if(keys[j]!=0&&keys[j]<=t){keys[j]=0;game.padKey(j,false);}
             for(int j=0;j<pulses.length;j++)if(pulses[j]<=t)pulses[j]=0;
+            if(zeroAxisUntil!=0&&t>=zeroAxisUntil){zeroAxisUntil=0;zeroRx=zeroRy=0;}
             if(route>=0){
                 if(t>=navEnd)cancelPath();
                 else if(steps>0&&t>=navNext){
@@ -279,7 +303,7 @@ final class SomPad extends TouchPad {
     private void walk(Contact f,float x,float forward){
         stick.update(x,forward);
         boolean pushed=stick.sprint&&stick.y>24575;
-        if(!f.outer&&pushed&&aim&&s[3]==0&&!busyRight()){
+        if(q.autoDisarm&&!f.outer&&pushed&&aim&&s[3]==0&&!busyRight()){
             disarm();Log.i("SomJs","forward sprint releases aim");
         }
         // Consume the edge even when blocked. Lifting the other thumb must
@@ -368,6 +392,17 @@ final class SomPad extends TouchPad {
     private void utility(Canvas c){
         Contact f=owner(USE);
         if(!q.swipes||f==null||(!f.held&&!f.outer))return;
+        if(zeroMode){
+            float u=q.u;
+            String[] z={"回正","着地","左移","右移"};
+            for(int i=1;i<=4;i++){
+                float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.55f*u;
+                float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.18f*u;
+                art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),u,1.29f,z[i-1],f.slot==i);
+            }
+            art.ring(c,q.x[USE],q.y[USE],u,f.drag?"取消":"交互",false);
+            return;
+        }
         float u=q.u;
         for(int i=1;i<=4;i++){
             float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.55f*u;
@@ -485,11 +520,15 @@ final class SomPad extends TouchPad {
         if(q.navAlways)tag(c,NAV);
         if(q.pauseAlways)tag(c,PAUSE);
         button(c,USE,q.swipes?ACTIONS[q.map[0]]:"交互");button(c,TK,s[3]!=0?"解除":"念力");
-        art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;
+        if(!zeroMode){art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;}
         if(s[21]!=0&&!aim&&s[2]==0&&s[3]==0){
             art.hint(c,q.w*.5f,q.h*.49f,q.h,owner(WORLD)!=null);
         }
         if(feedbackEnd>now()&&!feedback.isEmpty())art.tag(c,fx,Math.max(q.t+u,fy-.95f*u),u,1.65f,feedback,true);
+        if(zeroMode){
+            Contact z=owner(USE);
+            if(z!=null&&(!z.drag||z.slot<0))art.tag(c,q.x[USE],q.y[USE]-.98f*u,u,1.7f,"上滑回正 / 下滑着地",false);
+        }
         if(aim){
             button(c,AIM,"退瞄");
             int type=s[16]==0?0:q.item(s,s[16]-1);
@@ -576,7 +615,7 @@ final class SomPad extends TouchPad {
         if(now()<waitUI)return new Contact(NONE,x,y);
         if(q.navAlways&&q.touch(NAV,x,y))return new Contact(NAV,x,y);
         if(q.pauseAlways&&q.touch(PAUSE,x,y))return new Contact(PAUSE,x,y);
-        if(q.touch(STRIKE,x,y))return new Contact(STRIKE,x,y);
+        if(!zeroMode&&q.touch(STRIKE,x,y))return new Contact(STRIKE,x,y);
         if(q.touch(USE,x,y))return new Contact(USE,x,y);
         if(q.touch(TK,x,y))return new Contact(TK,x,y);
         if(aim){
@@ -602,7 +641,11 @@ final class SomPad extends TouchPad {
         if(f.kind==RIG && f.held && rigGuide(f))return;
         float dx=x-f.sx,dy=y-f.sy,d=(float)Math.hypot(dx,dy),u=q.u;
         boolean first=!f.drag;
-        float limit=f.kind==LOOK&&aim?.063f:f.kind==USE?.29f:.157f;
+        // Keep taps distinct while removing the large dead band that made a
+        // short flick feel stuck and caused rapid repeated swipes to vanish.
+        // The first accepted event still sends the full displacement from the
+        // original contact point, so no motion is lost at the threshold.
+        float limit=f.kind==LOOK?(aim?.035f:.075f):f.kind==USE?.20f:.115f;
         if(d>limit*u)f.drag=true;
         if(f.kind==CROSS){
             int dir=crossHit(x,y);
@@ -635,7 +678,7 @@ final class SomPad extends TouchPad {
                 float a=first?f.sx:f.x,b=first?f.sy:f.y;
                 // The launcher scale is user-facing 200% = the normal no-aim
                 // camera speed. 300% is an intentional 1.5x experimental boost.
-                float delta=gain*(aim?q.aimSpeed*.005f:1)/q.h;
+                float delta=(zeroMode?zeroGain:gain*(aim?q.aimSpeed*.005f:1))/q.h;
                 if(x!=a||y!=b)game.nativeOverlaySwipe((x-a)*delta,(b-y)*delta);
             }
         }
@@ -647,6 +690,21 @@ final class SomPad extends TouchPad {
     private void reload(){
         if(aim&&s[2]!=0&&s[16]!=0&&s[3]==0)key('R',108);
     }
+    private void zeroAxis(int x,int y,String label){
+        if(!zeroMode||screen!=0||s[3]!=0)return;
+        zeroRx=x;zeroRy=y;zeroAxisUntil=now()+125;send();buzz(true);
+        showFeedback(q.x[USE],q.y[USE],label);
+        Log.i("SomJs","zeroG action="+label+" axis="+x+","+y);
+    }
+    private void zeroInteract(Contact f,long held){
+        if(!zeroMode)return;
+        int dir=f.drag?f.slot:-1;
+        if(dir==1)zeroAxis(0,-32767,"回正");
+        else if(dir==2)zeroAxis(0,32767,"着地");
+        else if(dir==3)zeroAxis(-32767,0,"左移");
+        else if(dir==4)zeroAxis(32767,0,"右移");
+        else if(held<325){pulse(A,106);showFeedback(f.sx,f.sy,"交互");buzz(false);}
+    }
     private void openPanel(int k){
         expanded=false;disarm();stick.clear();cancelPath();
         pulse(k==PAUSE?START:BACK,110);waitUI=now()+450;
@@ -654,6 +712,7 @@ final class SomPad extends TouchPad {
     private void interact(Contact f,long held){
         int index=f.drag?f.slot:held>=330?5:0;
         if(index<0)return; // drag back to center cancels
+        if(zeroMode){zeroInteract(f,held);return;}
         int action=q.map[index];
         Log.i("SomJs","utility gesture="+index+" action="+action);
         switch(action){
@@ -677,7 +736,8 @@ final class SomPad extends TouchPad {
             case 9: openPanel(PAUSE);break;
             default:return;
         }
-        if(action!=1&&index!=0)showFeedback(f.sx,f.sy,ACTIONS[action]);
+        if(action==1)showFeedback(f.sx,f.sy,"交互");
+        else if(index!=0)showFeedback(f.sx,f.sy,ACTIONS[action]);
     }
     private void finish(Contact f){
         int k=f.kind;long held=now()-f.down;
@@ -738,7 +798,7 @@ final class SomPad extends TouchPad {
             if(swipe!=0){disarm();melee=swipe;meleeEnd=now()+590;}
             return;
         }
-        if(k==USE&&q.swipes){interact(f,held);return;}
+        if(k==USE&&(q.swipes||zeroMode)){interact(f,held);return;}
         if(k==ALT||k==USE){
             if(f.bit!=0&&held<86)pulse(f.bit,(int)(98-held));
             return;

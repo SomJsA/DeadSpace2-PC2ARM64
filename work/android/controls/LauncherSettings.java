@@ -66,6 +66,11 @@ final class LauncherSettings {
         }
         int value(){return values[index];}
         String label(){return labels[index];}
+        String displayTitle(){return UiLang.title(id,title);}
+        String displayNote(){return UiLang.note(id,note);}
+        String displaySection(){return UiLang.section(section);}
+        String displayLabel(){return UiLang.label(id,index,label());}
+        String[] displayLabels(){return UiLang.labels(id,labels);}
     }
     LauncherSettings(Activity app){
         this.app=app;store=app.getSharedPreferences("ds2.launcher.34",Context.MODE_PRIVATE);
@@ -147,9 +152,9 @@ final class LauncherSettings {
     }
     private void refresh(){
         StringBuilder s=new StringBuilder();
-        for(Field f:items)if(f.quick){if(s.length()>0)s.append("  ·  ");s.append(f.label());}
-        if(value("supersample")>100)for(Field f:items)if(f.id.equals("supersample"))s.append("  ·  超采样 ").append(f.label());
-        if(value("sharpen")>0)for(Field f:items)if(f.id.equals("sharpen"))s.append("  ·  ").append(f.label()).append("锐化");
+        for(Field f:items)if(f.quick){if(s.length()>0)s.append("  ·  ");s.append(f.displayLabel());}
+        if(value("supersample")>100)for(Field f:items)if(f.id.equals("supersample"))s.append("  ·  ").append(UiLang.t("超采样 ","Supersampling ")).append(f.displayLabel());
+        if(value("sharpen")>0)for(Field f:items)if(f.id.equals("sharpen"))s.append("  ·  ").append(f.displayLabel()).append(UiLang.t("锐化"," sharpening"));
         summary.setText(s);
     }
     void addTo(LinearLayout root,Runnable updated){
@@ -194,48 +199,70 @@ final class LauncherSettings {
         void field(Field f){
             LinearLayout row=box(true),copy=box(false);row.setMinimumHeight(dp(56));
             row.setBackground(tile(TILE,EDGE));row.setPadding(dp(15),dp(12),dp(14),dp(12));
-            line(copy,text(f.title,16,TEXT,true),0);
-            if(!f.note.isEmpty())line(copy,text(f.note,12,MUTED,false),5);
+            line(copy,text(f.displayTitle(),16,TEXT,true),0);
+            if(!f.displayNote().isEmpty())line(copy,text(f.displayNote(),12,MUTED,false),5);
             flex(row,copy,1,0);
-            row.setContentDescription(f.title+"　"+f.label());
+            row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());
             if(f.labels.length==2 && "关".equals(f.labels[0]) && "开".equals(f.labels[1])){
                 android.widget.Switch toggle=new android.widget.Switch(app);
                 toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(ACCENT));
                 toggle.setChecked(f.index==1);toggle.setClickable(false);toggle.setFocusable(false);
                 toggle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);row.addView(toggle);
-                row.setOnClickListener(v->{f.index=1-f.index;toggle.setChecked(f.index==1);row.setContentDescription(f.title+"　"+f.label());});
+                row.setOnClickListener(v->{f.index=1-f.index;toggle.setChecked(f.index==1);row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());});
             }else{
-                TextView current=text(f.label()+"  ›",14,ACCENT,true);current.setGravity(Gravity.END);
+                TextView current=text(f.displayLabel()+"  ›",14,ACCENT,true);current.setGravity(Gravity.END);
                 current.setPadding(dp(12),0,0,0);row.addView(current);
                 row.setOnClickListener(v->new AlertDialog.Builder(app,android.R.style.Theme_Material_Dialog_Alert)
-                    .setTitle(f.title).setSingleChoiceItems(f.labels,f.index,(d,k)->{
+                    .setTitle(f.displayTitle()).setSingleChoiceItems(f.displayLabels(),f.index,(d,k)->{
                         f.index=k;
                         if(f.id.equals("mode")&&page==0){d.dismiss();build();return;}
-                        current.setText(f.label()+"  ›");row.setContentDescription(f.title+"　"+f.label());d.dismiss();
+                        current.setText(f.displayLabel()+"  ›");row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());d.dismiss();
                     }).setNegativeButton("取消",null).show());
             }
             row.setFocusable(true);line(body,row,7);
+        }
+        void englishInstructions(boolean dv){
+            title(dv?"DV Compact · three-finger scheme":"SomJs Compact · two-finger scheme");
+            paragraph("Push on the left half for slow walking, push farther for sprinting. Swipe on the right half to turn the camera. Tap empty right-side space to aim. Backward and side movement keep aim. Forward movement while using the right side, firing or holding an object keeps aim until a fresh forward sprint releases it.");
+            if(dv){
+                paragraph("Tap the upper-left melee area for a punch and swipe down for stomp. While aiming, the upper-left press fires immediately and can be held for automatic fire. Tap empty right-side space for kinesis. While holding an object, the default right-side tap attempts to take it, while the upper-left action throws it.");
+                paragraph("Tap the far-right sixth of the screen to release aim or drop a held object. Swipes from elsewhere remain camera movement. Weapon switching and alternate fire keep their own buttons and can be held.");
+            }else{
+                paragraph("After aiming with the right half, tap fire. Hold it for continuous fire and tap release-aim to lower the weapon. Swipe up in the upper-left arrow area for melee and down for stomp. Return to the center to cancel. The preference for right-side tap release-aim and the continuous-fire delay are optional.");
+            }
+            title("Interaction and supplies");
+            paragraph("The default interaction is a tap. Swipe up for inventory, down for stomp, left for healing and right for stasis. Hold to preview the directions and return to the center to cancel. In Edit controls → Interaction gestures, the tap, four directions and release action can be assigned separately, such as reload on down-swipe. Hold-interaction is an optional preference.");
+            paragraph("The held-object preference chooses whether a right-side tap throws or attempts to take the object. The melee button can reserve more top padding, while Compact shortens the default spacing.");
+            title("RIG and locator");
+            paragraph("The preference Long-press RIG for locator is on by default and stored separately for SomJs and DV. Hold RIG for about half a second to start the locator. Release to keep the route for about four seconds, or tap End locator. Tap RIG to open weapons and inventory while the game continues. Tap an equipment card to switch weapons, with reserve ammunition shown. Drag inward from RIG for the fan selector.");
+            paragraph("In zero gravity, tap RIG first, then hold Collapse. Release when Take-off/landing appears. If the preference is off, a direct RIG long press keeps the original take-off action. Hold the locator button and drag inward to choose a task, save station, workbench or shop target.");
+            title("Aim and supplies");
+            paragraph("Weapon switching and alternate fire use the dedicated controls. Tap the ammunition number on a weapon to reload. When the kinesis button is shown, tap it to pick up or release. Tap the highlighted pentagon on the back to use stasis. With empty energy, the meter tap attempts an energy pack. Tap another body area to use a med pack.");
+            title("Inventory and facilities");
+            paragraph("When a cyan interaction marker appears near a target, tap the marker or the center interaction prompt. Dragging still controls movement or the camera. Use the interaction button when no marker is available or when a struggle is required.");
+            paragraph("Tap an inventory cell, then choose Action and follow the game command. Shop tabs switch between shop, inventory and safe. Single tap previews an item, double tap on the same item requests a purchase and the confirmation must be selected separately. At a workbench, select equipment and choose Inspect. Tapping a node only moves the highlight. The current reason is shown for occupied, disconnected or unaffordable nodes. Horizontal drag changes pages and vertical drag scrolls long lists.");
         }
         void build(){
             LinearLayout wrap=box(false),top=box(true);
             wrap.setBackgroundColor(BG);
             int x=dp(15);top.setPadding(x,dp(10),x,dp(7));top.setBackgroundColor(0xff0b1b24);
-            Button back=button(page>=3?"返回":page==2?"关闭":"取消",this::onBackPressed,false);
+            Button back=button(page>=3?UiLang.t("返回","Back"):page==2?UiLang.t("关闭","Close"):UiLang.t("取消","Cancel"),this::onBackPressed,false);
             top.addView(back,new LinearLayout.LayoutParams(dp(62),WRAP));
-            TextView title=text(new String[]{"游戏设置","Marker Patch","关于","全部设置项","许可文本","小巧思操作说明"}[page],18,TEXT,true);
+            TextView title=text((UiLang.english()?new String[]{"Game settings","Marker Patch","About","All settings","Licenses","Control scheme guide"}:new String[]{"游戏设置","Marker Patch","关于","全部设置项","许可文本","小巧思操作说明"})[page],18,TEXT,true);
             title.setGravity(Gravity.CENTER);flex(top,title,1,0);
-            top.addView((page==2||page>=4)?new View(app):button("保存",this::done,true),new LinearLayout.LayoutParams(dp(62),(page==2||page>=4)?dp(1):WRAP));
+            top.addView((page==2||page>=4)?new View(app):button(UiLang.t("保存","Save"),this::done,true),new LinearLayout.LayoutParams(dp(62),(page==2||page>=4)?dp(1):WRAP));
             wrap.addView(top);ScrollView scroll=new ScrollView(app);
             wrap.addView(scroll,new LinearLayout.LayoutParams(MATCH,0,1));
             body=box(false);body.setPadding(x,dp(11),x,dp(30));scroll.addView(body);
             if(page==1||page==2){
                 logo();
-                if(page==2)title("Android   /   ARM64   ·   0.2.30");
+                if(page==2)title(UiLang.t("Android   /   ARM64   ·   0.2.38","Android   /   ARM64   ·   0.2.38"));
                 else title("集成与依赖");
                 paragraph(spec.optString("patch"));paragraph(spec.optString("intro"));paragraph(spec.optString("android"));
             }
             if(page==5){
                 boolean dv=value("mode")==SomProfiles.DV;
+                if(UiLang.english()) englishInstructions(dv); else {
                 title(dv?"DV机的小巧思  ·  三指":"SomJs小巧思  ·  双指");
                 paragraph("左半屏轻推慢走，推远疾跑。右半屏滑动转视角，点空白处举枪。后退和侧移保留瞄准。右手操作、开火或念力持物时，向前推也保持瞄准。松开后重新向前推至疾跑才退瞄。");
                 if(dv){
@@ -256,6 +283,7 @@ final class LauncherSettings {
                 title("背包和设施");
                 paragraph("靠近目标，出现青色角标时轻点画面中央的交互提示。拖动仍控制移动或视角。没有角标或需要挣脱时用交互键。");
                 paragraph("背包点格子后选「操作」，按游戏菜单使用或扔下物品。商店左上方可切换商店、物品栏和保险箱。单点查看商品，双击同一件申请购买，确认框需另点。工作台选装备后点「查看」，轻点节点只定位。已占用、未接通或缺节点时显示原因，点「升级 −1」会申请花费一个节点。未识别时请以游戏提示为准。商店和节点图横拖翻页，商品上下拖动滚动。展开 RIG 点手柄可恢复全套按键。");
+                }
             }else if(page==4){
                 TextView t=text(asset(app,"Notices.txt"),12,MUTED,false);t.setTextIsSelectable(true);line(body,t,0);
             }else if(page==2){
@@ -265,31 +293,31 @@ final class LauncherSettings {
                 line(body,button("查看许可文本",()->{page=4;build();},false),17);
             }else{
                 if(page==0){
-                    paragraph("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，所有触控方案使用这里的通用值。");
+                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look, aim and zero-G sensitivity are separate and shared by both touch schemes."));
                     String[] common={"操控","显示","图像细节","声音与字幕"};
                     for(String group:common){
                         boolean started=false;
-                        for(Field f:items)if(f.section.equals(group)){
-                            if(!started){title(group);started=true;}field(f);
+                        for(Field f:items)if(f.displaySection().equals(UiLang.section(group))){
+                            if(!started){title(UiLang.section(group));started=true;}field(f);
                         }
                     }
                     int mode=value("mode");
                     paragraph(mode==GamepadState.MODE
-                        ?"纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。"
-                        :"手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。");
+                        ?UiLang.t("纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。", "Pure gamepad hides touch controls. Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress is lost.")
+                        :UiLang.t("手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。", "A connected controller hides touch controls and restores them when disconnected. Press Back twice in the game to return to the launcher."));
                     if(SomProfiles.supports(mode)){
-                        String name=mode==SomProfiles.DV?"DV机的小巧思":"SomJs小巧思";
-                        line(body,button(name+"  ·  编辑按键  ›",()->app.startActivity(
+                        String name=mode==SomProfiles.DV?UiLang.t("DV机的小巧思","DV Compact"):UiLang.t("SomJs小巧思","SomJs Compact");
+                        line(body,button(name+UiLang.t("  ·  编辑按键  ›","  ·  Edit controls  ›"),()->app.startActivity(
                             new android.content.Intent(app,SomEditor.class).putExtra("mode",mode)),false),12);
-                        line(body,button("小巧思操作说明",()->{page=5;build();},false),8);
-                        paragraph("小巧思只保存按键位置、显示、手势和方案专属动作。瞄准灵敏度已经移到上面的「操控」分组，不再进入小巧思编辑器调整。按键配置分开保存，编辑器的偏好菜单可导入或导出该方案。");
+                        line(body,button(UiLang.t("小巧思操作说明","Control scheme guide"),()->{page=5;build();},false),8);
+                        paragraph(UiLang.t("小巧思只保存按键位置、显示、手势和方案专属动作。瞄准灵敏度已经移到上面的「操控」分组，不再进入小巧思编辑器调整。按键配置分开保存，编辑器的偏好菜单可导入或导出该方案。", "Compact schemes save button positions, visibility, gestures and scheme actions. Aim sensitivity is in Controls, not in the editor. Each scheme has its own layout and can import or export JSON from Preferences."));
                     }
-                    line(body,button("全部设置项  ›",()->{page=3;build();},false),16);
+                    line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),16);
                 }else{
                     JSONArray groups=spec.optJSONArray("groups");
                     for(int i=0;i<groups.length();i++){
                         String name=groups.optString(i);boolean started=false;
-                        for(Field f:items)if(f.section.equals(name)&&(page!=1||f.patch)){
+                        for(Field f:items)if(f.displaySection().equals(UiLang.section(name))&&(page!=1||f.patch)){
                             if(!started){title(name);started=true;}field(f);
                         }
                     }
@@ -298,7 +326,7 @@ final class LauncherSettings {
                         build();
                     },false),18);
                 }
-                paragraph("保存后在下次启动游戏时应用。游戏内设置不会保存到启动器。");
+                paragraph(UiLang.t("保存后在下次启动游戏时应用。游戏内设置不会保存到启动器。", "Save to apply on the next game launch. Changes made inside the game are not copied back to the launcher."));
             }
             setContentView(wrap);safeArea(getWindow(),wrap);
         }

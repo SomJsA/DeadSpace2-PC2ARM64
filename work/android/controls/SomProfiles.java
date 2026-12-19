@@ -62,6 +62,7 @@ final class SomProfiles {
         q.rigLocator=bool(o,"rigLocator",true);
         q.navAlways=bool(o,"navAlways",dv);q.pauseAlways=bool(o,"pauseAlways",dv);
         q.haptic=bool(o,"haptic",true);q.swipes=bool(o,"swipes",true);
+        q.autoDisarm=bool(o,"autoDisarm",true);
         JSONArray a=o.getJSONArray("actions");
         if(a.length()!=q.map.length)throw new IOException("mapping");
         for(int i=0;i<q.map.length;i++){
@@ -87,7 +88,8 @@ final class SomProfiles {
         JSONObject o=new JSONObject(),buttons=new JSONObject();
         o.put("format",1).put("profile",q.id()).put("aimSpeed",q.aimSpeed).put("holdMs",q.holdMs)
          .put("edge",q.edge).put(q.dv?"project":"somThrow",q.project).put("compactTop",q.compactTop).put("rigLocator",q.rigLocator).put("navAlways",q.navAlways)
-         .put("pauseAlways",q.pauseAlways).put("haptic",q.haptic).put("swipes",q.swipes);
+         .put("pauseAlways",q.pauseAlways).put("haptic",q.haptic).put("swipes",q.swipes)
+         .put("autoDisarm",q.autoDisarm);
         JSONArray a=new JSONArray();for(int n:q.map)a.put(n);o.put("actions",a);
         for(int k=0;k<COUNT;k++){
             JSONObject b=new JSONObject();
