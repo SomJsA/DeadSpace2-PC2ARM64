@@ -633,7 +633,9 @@ final class SomPad extends TouchPad {
                 if(f.drag)walk(f,dx/u,-dy/u);
             }else if(f.kind==LOOK&&f.drag){
                 float a=first?f.sx:f.x,b=first?f.sy:f.y;
-                float delta=gain*(aim?q.aimSpeed*.01f:1)/q.h;
+                // The launcher scale is user-facing 200% = the normal no-aim
+                // camera speed. 300% is an intentional 1.5x experimental boost.
+                float delta=gain*(aim?q.aimSpeed*.005f:1)/q.h;
                 if(x!=a||y!=b)game.nativeOverlaySwipe((x-a)*delta,(b-y)*delta);
             }
         }
