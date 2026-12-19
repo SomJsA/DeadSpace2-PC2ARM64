@@ -11,7 +11,7 @@ import static io.github.ds2port.SomArt.*;
 
 /** SomJs小巧思. Each touch has a single owner, including across modal transitions. */
 final class SomPad extends TouchPad {
-    private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,ZG=25,GRID=30,KEY=31,WORLD=32,CROSS=33;
+    private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,ZG=25,GRID=30,KEY=31,WORLD=32,CROSS=33,ZC=34;
     private static final int START=16,BACK=32,L3=64,LB=256,RB=512,A=4096,B=8192,X=16384,Y=32768,RT=65536;
     private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000;
     private static final String[] ROUTE={"目标","储存点","工作台","商店"};
@@ -138,6 +138,8 @@ final class SomPad extends TouchPad {
     }
     private float zeroButtonX(){return q.fullX();}
     private float zeroButtonY(){return q.b-.64f*q.u;}
+    private float zeroCenterX(){return q.fullX()-1.45f*q.u;}
+    private float zeroCenterY(){return zeroButtonY();}
     private float handButtonX(){return q.fullX();}
     private float handButtonY(){return q.t+1.30f*q.u;}
     /** Send the game's original L3 transition from an explicit RIG submenu action. */
@@ -520,6 +522,7 @@ final class SomPad extends TouchPad {
             int[] slots=q.others(s);
             for(int n=0;n<3;n++)if(slots[n]>=0)card(c,slots[n],q.cardX(n),q.cardY(n),false);
             art.tag(c,handButtonX(),handButtonY(),u,1.64f,"手柄",false);
+            if(zeroMode)art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,"回正",false);
             art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
             button(c,RIG,rig!=null&&rig.held&&rigGuide(rig)?"指路":"收起");return;
         }
@@ -540,6 +543,8 @@ final class SomPad extends TouchPad {
         }
         if(feedbackEnd>now()&&!feedback.isEmpty())art.tag(c,fx,Math.max(q.t+u,fy-.95f*u),u,1.65f,feedback,true);
         if(zeroMode){
+            art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,"回正",false);
+            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
             Contact z=owner(USE);
             if(z!=null&&(!z.drag||z.slot<0))art.tag(c,q.x[USE],q.y[USE]-.98f*u,u,1.7f,"上滑回正 / 下滑着地",false);
         }
@@ -634,6 +639,7 @@ final class SomPad extends TouchPad {
             return f;
         }
         if(route>=0&&near(x,y,q.w/2,q.t+.7f*q.u,1.4f,.53f)){cancelPath();return new Contact(NONE,x,y);}
+        if(zeroMode&&near(x,y,zeroCenterX(),zeroCenterY(),1.05f,.54f))return new Contact(ZC,x,y);
         if(expanded&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
         if(expanded){
@@ -830,6 +836,7 @@ final class SomPad extends TouchPad {
             return;
         }
         if(k==ZG){if(held<700)zeroRigAction();return;}
+        if(k==ZC){if(held<700)zeroAxis(0,-32767,"回正");return;}
         if(k==STRIKE){
             int swipe=s[3]==0?SomLayout.swipe(f.x-f.sx,f.y-f.sy,.43f*q.u):0;
             if(q.dv&&s[3]==0&&!aim&&!f.drag&&held<325)swipe=1;
