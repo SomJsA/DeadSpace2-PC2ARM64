@@ -89,8 +89,11 @@ class TouchPad extends View {
             key(x-1.06f,y,1,"◀",37);
             key(x,y+1.06f,1,"▼",40);
             key(x+1.06f,y,1,"▶",39);
-            key(right-1.35f,y,1.65f,"确认",13);
-            key(right-3.35f,y,1.65f,"取消",27);
+            // The opening/menu layer is still a real gamepad surface.  Do not
+            // send Enter/Escape here: the guest treats menu confirmation and
+            // cancellation as XInput A/B, just like the regular overlay.
+            key(right-1.35f,y,1.65f,"确认",0x1000);
+            key(right-3.35f,y,1.65f,"取消",0x2000);
             return;
         }
         if (controller) {
