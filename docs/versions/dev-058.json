@@ -1,0 +1,31 @@
+{
+  "tag": "dev-058",
+  "kind": "internal",
+  "title": "iOS I6 触屏测试候选",
+  "android": {
+    "reference": "R57",
+    "version_name": "0.2.57",
+    "version_code": 59
+  },
+  "ios": {
+    "version_name": "0.2.27",
+    "build": 8,
+    "bundle_id": "io.github.ds2port.ios.lc",
+    "ipa_sha256": "b828229580d72f00180427656ecbf6c22483e44dd2c93c2aab353dd9b6e9d27b",
+    "ipa_bytes": 33719186,
+    "uuid": "7B6BE773-C344-3352-BBCE-17F81DBEAE44",
+    "symbols_sha256": "2cd4007889c6e05c29d2ae640d006a0a59d8bb17038081ade61b21c41a59ad20"
+  },
+  "validation": [
+    "806 个 AOT，67 个宿主对象，arm64 iOS 15.0。严格验签和文件回读通过。",
+    "iOS 18.6 SE 3 模拟器独立 UIKit 探针验证两套触屏关键路径。"
+  ],
+  "limitations": [
+    "完整游戏局内未验证，包含商店工作台确认、3D 画面取样、手势舒适度与设备实际兼容性。"
+  ],
+  "source_paths": [
+    "work/ios/controls/compact",
+    "docs/testers/DS2-R57-I6-Guide.html",
+    "tools/package_i6_testers.py"
+  ]
+}
