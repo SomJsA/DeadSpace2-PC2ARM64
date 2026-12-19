@@ -1,11 +1,29 @@
 package io.github.ds2port;
 
+import android.content.Context;
 import java.util.Locale;
 
 /** System-locale launcher copy. Chinese remains Chinese, other locales use English. */
 final class UiLang {
     private UiLang() {}
+    private static final String PREF_LANGUAGE = "launcher.language.override";
+    private static volatile int override = -1;
+
+    static void configure(Context context) {
+        int saved = context.getSharedPreferences("ds2port", Context.MODE_PRIVATE)
+                .getInt(PREF_LANGUAGE, -1);
+        override = saved == 0 || saved == 1 ? saved : -1;
+    }
+    static void toggle(Context context) {
+        int next = english() ? 0 : 1;
+        context.getSharedPreferences("ds2port", Context.MODE_PRIVATE)
+                .edit().putInt(PREF_LANGUAGE, next).apply();
+        override = next;
+    }
+    static String languageButton() { return english() ? "中文" : "English"; }
     static boolean english() {
+        if (override == 0) return false;
+        if (override == 1) return true;
         String language = Locale.getDefault().getLanguage();
         return language == null || !language.toLowerCase(Locale.ROOT).startsWith("zh");
     }
@@ -66,7 +84,7 @@ final class UiLang {
     }
     static String label(String id, int index, String zh) {
         if (!english()) return zh;
-        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","Pure gamepad","Dual stick"}[index];
+        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Flexible switch","Smart swipe","Dual stick"}[index];
         if ("resolution".equals(id)) return new String[]{"Native 1:1","Smart 540p","Smart 720p","Smart 900p","Smart 1080p"}[index];
         if ("fps".equals(id)) return new String[]{"30 FPS","45 FPS","60 FPS","90 FPS (experimental)","120 FPS (experimental)"}[index];
         if ("autoRefresh".equals(id)||"vsync".equals(id)||"Shadows".equals(id)||"ShaderQuality".equals(id)||"HighLightQuality".equals(id)||"Decals".equals(id)||"Bloom".equals(id)||"Glow".equals(id)||"DoF".equals(id)||"Blur".equals(id)||"ActorMotionBlur".equals(id)||"Distortion".equals(id)||"Flare".equals(id)||"ManipColor".equals(id)||"subtitles".equals(id)||"invertX".equals(id)||"invertY".equals(id)||"assist".equals(id)||"history".equals(id)||"abxy".equals(id)||"skip".equals(id)||"stateOverlay".equals(id)) return index==0?"Off":"On";

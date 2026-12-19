@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        UiLang.configure(this);
         prefs = getSharedPreferences("ds2port", MODE_PRIVATE);
         adoptIntentTree();
         settings=new LauncherSettings(this);
@@ -166,12 +167,21 @@ public class MainActivity extends Activity {
         root.setPadding(dp(20), dp(20), dp(20), dp(20));
         root.setBackgroundColor(Color.rgb(9, 21, 28));
 
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText(UiLang.t("死亡空间 2   /   Android   ·   0.2.38-internal", "Dead Space 2   /   Android   ·   0.2.38-internal"));
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        root.addView(title);
+        titleRow.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button language = addButton(titleRow, UiLang.languageButton(), () -> {
+            UiLang.toggle(this);
+            recreate();
+        });
+        language.setContentDescription(UiLang.t("切换到英文", "Switch to Chinese"));
+        root.addView(titleRow);
 
         TextView subtitle = new TextView(this);
         subtitle.setText(UiLang.t("ARM64  ·  启动时应用设置", "ARM64  ·  Launcher settings applied at game start"));

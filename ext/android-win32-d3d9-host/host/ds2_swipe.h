@@ -18,7 +18,6 @@ static void ds2_swipe_add(ds2_swipe *s, uint64_t now, float dx, float dy)
 }
 static int ds2_swipe_read(ds2_swipe *s, uint64_t now, int16_t *rx, int16_t *ry)
 {
-    float dt=s->poll ? (float)(now-s->poll)*1e-9f : 1.f/30.f;
     s->poll=now;
     float x=s->dx, y=s->dy;
     s->dx=s->dy=0;
@@ -27,10 +26,14 @@ static int ds2_swipe_read(ds2_swipe *s, uint64_t now, int16_t *rx, int16_t *ry)
     if ((x==0 && y==0) || now-s->sample>150000000u) return changed;
     float r=hypotf(x,y);
     if (r<.00045f) return changed;
-    dt=fminf(.12f,fmaxf(.008f,dt));
-    /* Normalize by display height. A rightward or upward swipe is positive. */
-    float speed=fminf(1.f,r/(1.35f*dt));
-    float scale=32767.f*(.24f+.76f*speed)/r;
+    /* Normalize by display height. A rightward or upward swipe is positive.
+     * The old mapping used dt and therefore made the same travel produce a
+     * different turn when Android coalesced samples at a different cadence.
+     * Keep the response proportional to displacement. Java already applies
+     * the user sensitivity multiplier before this point. */
+    const float response=8.0f;
+    float magnitude=fminf(1.f,r*response);
+    float scale=32767.f*magnitude/r;
     if (!*rx && !*ry) {
         *rx=(int16_t)lroundf(x*scale);
         *ry=(int16_t)lroundf(y*scale);

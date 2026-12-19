@@ -96,6 +96,7 @@ final class LauncherSettings {
         store.edit().putInt("aimSensitivity",aim.value()).apply();
     }
     int value(String key){for(Field f:items)if(key.equals(f.id))return f.value();throw new IllegalArgumentException(key);}
+    private Field findField(String key){for(Field f:items)if(key.equals(f.id))return f;throw new IllegalArgumentException(key);}
     int[] snapshot(int cap){
         // aimSensitivity, zeroSensitivity and stateOverlay are Java-side options.  The
         // native R34 settings ABI predates both fields and requires its exact
@@ -299,25 +300,31 @@ final class LauncherSettings {
             }else{
                 if(page==0){
                     paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look, aim and zero-G sensitivity are separate and shared by both touch schemes."));
-                    String[] common={"操控","显示","图像细节","声音与字幕"};
-                    for(String group:common){
-                        boolean started=false;
-                        for(Field f:items)if(f.displaySection().equals(UiLang.section(group))){
-                            if(!started){title(UiLang.section(group));started=true;}field(f);
-                        }
-                    }
+                    title(UiLang.section("操控"));
+                    field(LauncherSettings.this.findField("mode"));
                     int mode=value("mode");
                     paragraph(mode==GamepadState.MODE
                         ?UiLang.t("纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。", "Pure gamepad hides touch controls. Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress is lost.")
                         :UiLang.t("手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。", "A connected controller hides touch controls and restores them when disconnected. Press Back twice in the game to return to the launcher."));
-                    if(SomProfiles.supports(mode)){
-                        String name=mode==SomProfiles.DV?UiLang.t("DV机的小巧思","DV Compact"):UiLang.t("SomJs小巧思","SomJs Compact");
-                        line(body,button(name+UiLang.t("  ·  编辑按键  ›","  ·  Edit controls  ›"),()->app.startActivity(
-                            new android.content.Intent(app,SomEditor.class).putExtra("mode",mode)),false),12);
-                        line(body,button(UiLang.t("小巧思操作说明","Control scheme guide"),()->{page=5;build();},false),8);
-                        paragraph(UiLang.t("小巧思只保存按键位置、显示、手势和方案专属动作。瞄准灵敏度已经移到上面的「操控」分组，不再进入小巧思编辑器调整。按键配置分开保存，编辑器的偏好菜单可导入或导出该方案。", "Compact schemes save button positions, visibility, gestures and scheme actions. Aim sensitivity is in Controls, not in the editor. Each scheme has its own layout and can import or export JSON from Preferences."));
-                    }
-                    line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),16);
+                    title(UiLang.t("详细设置","Detailed settings"));
+                    field(LauncherSettings.this.findField("sensitivity"));
+                    field(LauncherSettings.this.findField("aimSensitivity"));
+                    field(LauncherSettings.this.findField("zeroSensitivity"));
+                    field(LauncherSettings.this.findField("opacity"));
+                    line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),10);
+                    title(UiLang.t("小巧思方案","Compact schemes"));
+                    line(body,button(UiLang.t("SomJs小巧思  ·  编辑按键  ›","SomJs Compact  ·  Edit controls  ›"),()->app.startActivity(
+                        new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.SOM)),false),8);
+                    line(body,button(UiLang.t("DV机小巧思  ·  编辑按键  ›","DV Compact  ·  Edit controls  ›"),()->app.startActivity(
+                        new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.DV)),false),8);
+                    line(body,button(UiLang.t("小巧思操作说明","Control scheme guide"),()->{page=5;build();},false),8);
+                    paragraph(UiLang.t("两个小巧思分别保存按键位置、显示、手势和方案动作。导入导出位于各自编辑器的偏好菜单。瞄准灵敏度已在详细设置中统一调整。", "Each compact scheme keeps its own positions, visibility, gestures and actions. Import and export are in that scheme's Preferences menu. Aim sensitivity is shared from Detailed settings."));
+                    title(UiLang.section("显示"));
+                    for(Field f:items)if(f.displaySection().equals(UiLang.section("显示")))field(f);
+                    title(UiLang.section("图像细节"));
+                    for(Field f:items)if(f.displaySection().equals(UiLang.section("图像细节")))field(f);
+                    title(UiLang.section("声音与字幕"));
+                    for(Field f:items)if(f.displaySection().equals(UiLang.section("声音与字幕")))field(f);
                 }else{
                     JSONArray groups=spec.optJSONArray("groups");
                     for(int i=0;i<groups.length();i++){
