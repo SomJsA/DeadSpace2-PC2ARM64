@@ -1,0 +1,48 @@
+{
+  "tag": "dev-048",
+  "kind": "internal",
+  "title": "安卓启动器存档管理",
+  "notes": "可选择单个进度导入或导出，复制到指定槽位，查看主线和 Severed 的章节、游玩时间、难度、周目及检查点。备注单独保存，可随 ZIP 迁移。覆盖前保留最近一份不同进度。",
+  "reference_build": "dev-048",
+  "android": {
+    "version_name": "0.2.27-internal",
+    "version_code": 29,
+    "file": "DS2Game-arm64-0.2.27-internal.apk",
+    "bytes": 43164741,
+    "sha256": "ba8b9f1528408318217e3a2caaf68590fb598decc12cd153ace8cca50978e9e8",
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "entries_sha256": {
+      "AndroidManifest.xml": "6b44df0e6a7e051b0aca950484383ac6196a9aea3eb764bd62d7f247849ad276",
+      "classes.dex": "68d69d1b99633e3bc51918646b40bf2b941b6315a660616b743d956698f974ec",
+      "lib/arm64-v8a/libds2.so": "911e1c94b40421d2a28f4c94c1f55d39815d5ba50fc2ffd1d91045a43a6c6e50",
+      "assets/controls/somjs.json": "46bec354ae330cf003ec77880861c49252a87e900a448c8811f07456b0cdeef8",
+      "assets/controls/dv.json": "ea8344a25d867fb1d3395cc0ba9a6fb960ab833be5008251aa9b611dbe531977"
+    },
+    "tester_bundle_sha256": "c9667781224cec35467b86b9215aac44efd12c9a845c2343568a5f44c7b58163"
+  },
+  "validation": [
+    "26 份真实存档包括 24 份旧档、两份安卓存档。5 份为 Severed，另有两份主线通关档。各自换至 01 至 20 槽共 520 次，正文保持一致，换回后逐份 SHA-256 与原件一致。",
+    "本机 Java 测试验证了备注编辑和清除、原档和带备注 ZIP 往返、角色进度复制、覆盖前备份与恢复、进程互斥和 28 项拒绝操作。另用合成英文和 UTF-16 标签验证解码。",
+    "APK 同签名，仅更换应用清单及 classes.dex，不增加应用权限。",
+    "PJE110 同签名覆盖安装 29，系统选择器从下载目录导入主线 15 到 02 槽。详情为第五章普通，游玩 1:46:57，第 1 周目，检查点 CALHOUN1。备注保存后返回重开仍可见。",
+    "原档导出与 ZIP 内档和手机实际槽文件逐字节相同，只有两个文本区共 54 字节与源槽不同。进度区 409996 字节全部相同。ZIP 校验及备注通过，在本机 Java 测试中将该 ZIP 导入隔离 06 槽并核对原始进度和备注。",
+    "PJE110 冷启动仅放入重映射的 02 槽，日志两次成功打开该槽。继续后看到与主线 15 一致的角色和存档台。未操作角色或保存。归还时原个人档文件身份、修改时间、哈希及原目录、偏好、环境和游戏资源核对通过。"
+  ],
+  "limitations": [
+    "支持已核实的 420288 字节文件和 01 至 20 槽。导入存档不能替代对应 DLC 游戏数据。游戏内保存不会创建启动器备份。",
+    "真机以主线 15 的隔离副本测试。覆盖、恢复和 ZIP 再导入仅用本机独立目录验证。未测试云端文件提供方或所有语言的存档。",
+    "无重力情景识别与交互键两组自定义手势已记入待办，本版未改动触控或 iOS。",
+    "首轮主机输出编码问题及早期冷启动脚本的首屏文字检查导致中断，已分别修正后复测。跨目录移动的临时测试档文件身份曾改变，已另核哈希。用户原件身份保持。"
+  ],
+  "source_history": "Android build 29 based on dev-047 build 28. Reuses the signed package assets and native runtime. Launcher and game use an exclusive save lock.",
+  "source_paths": [
+    "work/android/controls/SaveManager.java",
+    "work/android/controls/SaveScreen.java",
+    "work/android/controls/build48.py",
+    "work/android/controls/deliver48.py",
+    "work/android/controls/test48.py",
+    "work/android/controls/tests/SaveTest.java",
+    "work/android/controls/README.md",
+    "work/android/controls/TOUCH-TODO.md"
+  ]
+}
