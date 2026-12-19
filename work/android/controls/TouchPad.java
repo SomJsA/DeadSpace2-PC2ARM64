@@ -85,10 +85,12 @@ class TouchPad extends View {
         if (collapsed) return;
         if (controller && openingMinimal) {
             float x=2.26f, y=bottom-2.12f;
-            key(x,y-1.06f,1,"▲",38);
-            key(x-1.06f,y,1,"◀",37);
-            key(x,y+1.06f,1,"▼",40);
-            key(x+1.06f,y,1,"▶",39);
+            // openingMinimal is published through nativeOverlayPad, so these
+            // must be XInput D-pad flags rather than keyboard VK values.
+            key(x,y-1.06f,1,"▲",1);
+            key(x-1.06f,y,1,"◀",4);
+            key(x,y+1.06f,1,"▼",2);
+            key(x+1.06f,y,1,"▶",8);
             // The opening/menu layer is still a real gamepad surface.  Do not
             // send Enter/Escape here: the guest treats menu confirmation and
             // cancellation as XInput A/B, just like the regular overlay.
