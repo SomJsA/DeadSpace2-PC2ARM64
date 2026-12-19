@@ -1,0 +1,61 @@
+{
+  "tag": "dev-049",
+  "kind": "internal",
+  "title": "长按 RIG 指路与独立开关",
+  "notes": "SomJs 和 DV 默认开启长按 RIG 指路。按住约半秒开始，松开后约四秒结束。可在各自偏好中关闭，恢复长按起降。轻点展开、拖动换枪和指路选择目的地保留。",
+  "reference_build": "dev-049",
+  "android": {
+    "version_name": "0.2.29-internal",
+    "version_code": 31,
+    "file": "DS2Game-arm64-0.2.29-internal.apk",
+    "bytes": 43164741,
+    "sha256": "522afba5fb175d12f16118677fc9d8ca7f2de67ca5251fdd8a7c19bfcd8faf03",
+    "tester_bundle_sha256": "5b8268dd03287decdf11ef484def838eb528f37190d82731c80662b5abae1273",
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "entries_sha256": {
+      "AndroidManifest.xml": "a55edf7345426e729ce4b2fe0a01d06e91f2275f1b4956c6a91cf579b0c67687",
+      "classes.dex": "6ef5bd452fc8a1bf118b6544ae2230e93b29885142cd5648c1f4db828556db37",
+      "lib/arm64-v8a/libds2.so": "911e1c94b40421d2a28f4c94c1f55d39815d5ba50fc2ffd1d91045a43a6c6e50",
+      "assets/controls/somjs.json": "e7fa08edfb23b7cf1ef996b5b7d34b4f751bcc3ebe790e5fe4cefa564dbaab88",
+      "assets/controls/dv.json": "62533367cc7e423e54d3337998a97c2c17bc5875059ef1a8627bab06f0aacb18"
+    }
+  },
+  "validation": [
+    "沿用 dev-048 的运行库和存档管理。仅应用清单、DEX 和两份默认按键配置变化。核对同签名与资源清单。",
+    "本机两套布局共 82 项 RIG 测试、43 项配置测试，覆盖阈值、持续按住、松手结束、取消、失焦、切换面板、滑动换枪、关闭选项、展开后起降输入和旧配置。原有布局、面板、手柄、日志与退出回归检查通过。",
+    "PJE110 同签名升级 31，回读安装包摘要一致。SomJs 默认开启长按指路，关闭独立指路键。关闭长按并保存后，重开编辑器两项均关。DV 两项仍开。两份按键配置互不影响。",
+    "主线 15 导出的 02 槽副本在 SomJs 和 DV 各测一轮。短点 RIG 展开与收起，按住 1.4 秒均只触发一次任务指路，未触发起降或选枪。松开后约 1.3 秒可见蓝色目标和结束指路，约 5.7 秒时已消失。DV 独立指路键仍可见。",
+    "原地测试未移动角色或保存。已核对原个人存档的文件身份、时间和内容摘要，目录、偏好、布局、环境与游戏资源已恢复。启动器和游戏进程均已退出。"
+  ],
+  "limitations": [
+    "关闭长按指路后的设置回显已在真机验证。起降只在本机测试中核对了左摇杆按压输入，尚未实测无重力场景。无重力自动切换手势仍在待办。iOS 沿用上次交付版本。",
+    "首轮 SomJs 执行脚本中断，游戏在前台滞留约 3 小时 44 分。发现后终止，结束时电量 97%、温度 37°C，期间无连续温度记录。恢复存档后，两轮补测均由独立看护进程核对启动器和游戏进程，设 105 秒时限。"
+  ],
+  "source_history": "Build 31 inherits dev-048 build 29 and adds the per-profile setting after intermediate build 30.",
+  "source_paths": [
+    "work/android/controls/LauncherSettings.java",
+    "work/android/controls/SomEditor.java",
+    "work/android/controls/SomLayout.java",
+    "work/android/controls/SomPad.java",
+    "work/android/controls/SomProfiles.java",
+    "work/android/controls/somjs.json",
+    "work/android/controls/dv.json",
+    "work/android/controls/build48.py",
+    "work/android/controls/build49.py",
+    "work/android/controls/deliver48.py",
+    "work/android/controls/deliver49.py",
+    "work/android/controls/test47.py",
+    "work/android/controls/tests/ProfileTest.java",
+    "work/android/controls/tests/TouchTest.java",
+    "work/android/controls/tests/profile47.py",
+    "work/android/controls/tests/RigTest.java",
+    "work/android/controls/README.md",
+    "work/android/controls/TOUCH-TODO.md"
+  ],
+  "intermediate_android": {
+    "version_name": "0.2.28-internal",
+    "version_code": 30,
+    "sha256": "f0684e3f4a9cc39f116edb6b33c862428134fd1acafe244ddbcc0ddb8dccf89e",
+    "notes": "30 号仅安装和核对，未进游戏。31 号增加独立开关。"
+  }
+}

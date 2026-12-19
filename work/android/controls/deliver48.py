@@ -15,7 +15,7 @@ EXTRA = """
 • 优先选空槽。覆盖已有存档需要再次确认。启动器每槽只保留最近一次被替换的不同进度，可从该槽的「恢复上份备份」取回。游戏内保存、卸载和清除数据不受此保护。重要进度请另存一份。
 • 遇到校验失败，请保留来源文件，重新导出。请勿只在电脑上改文件名来换槽。
 """
-def android(label):
+def bundle_android(label,BASE,OUT,VERSION,CODE,PIN,previous,oldcode,version_dir,extra,insert):
     assert re.fullmatch('[a-z0-9]+',label)
     path=OUT/label
     m=json.loads(read(path/'package.json'))
@@ -23,7 +23,7 @@ def android(label):
     assert before['sha256']==PIN and (m['version'],m['code'])==(VERSION,CODE)
     apk=path/m['apk']
     assert m['sha256']==v.sha(apk) and m['signer']==v.verify(apk)==before['signer']
-    kit.E=R/'evidence/dev-048/host'
+    kit.E=R/'evidence'/version_dir/'host'
     assert m['sha256'] in read(kit.E/(label+'-host.txt'))
     files={}
     with zipfile.ZipFile(apk) as z:
@@ -31,7 +31,7 @@ def android(label):
         for k in PRESETS:
             name='controls/'+k+'.json'
             files[name]=z.read('assets/'+name)
-            assert files[name]==(P/(k+'.json')).read_bytes()
+            assert hashlib.sha256(files[name]).hexdigest()==m['entries']['assets/'+name]
     ver=VERSION.split('-')[0]
     stem='DS2-Android-'+ver
     box=kit.OUTBOX
@@ -41,13 +41,13 @@ def android(label):
     assert not any(t.exists() for t in (bundle,note,crash,box/apk.name))
 
     def update(kind):
-        body=read(box/f'DS2-Android-0.2.26-{kind}.txt').lstrip('\ufeff')
-        text=(body.replace('0.2.26',ver).replace('internal（28）',f'internal（{CODE}）')
+        body=read(box/f'DS2-Android-{previous}-{kind}.txt').lstrip('\ufeff')
+        text=(body.replace(previous,ver).replace(f'internal（{oldcode}）',f'internal（{CODE}）')
                   .replace(format(before['bytes'],','),format(m['bytes'],',')).replace(PIN,m['sha256']))
-        assert '（28）' not in text and '0.2.26' not in text
+        assert f'（{oldcode}）' not in text and previous not in text
         return text
-    guide=update('Readme').replace('存档检查',EXTRA+'\n存档检查',1)
-    assert m['sha256'] in guide and EXTRA in guide and format(m['bytes'],',') in guide
+    guide=update('Readme').replace(insert,extra+'\n'+insert,1)
+    assert m['sha256'] in guide and extra in guide and format(m['bytes'],',') in guide
     kit.write_once(note,guide)
     kit.write_once(crash,update('Crash'))
     target=kit.copy_once(apk)
@@ -66,6 +66,9 @@ def android(label):
             digest,name=entry.split('  ')
             assert hashlib.sha256(z.read(name)).hexdigest()==digest
     kit.register('kit-'+label,[target,note,crash,bundle])
+
+def android(label):
+    bundle_android(label,BASE,OUT,VERSION,CODE,PIN,'0.2.26',28,'dev-048',EXTRA,'存档检查')
 
 if __name__=='__main__':
     android(sys.argv[1])

@@ -8,11 +8,12 @@ import ds2_variant as v
 
 label = sys.argv[1]
 assert label.isalnum()
-base = R/'work/build/dev-047'/label/'src'
-out = R/'evidence/dev-047/host'
+version='dev-049' if '--dev-049' in sys.argv else 'dev-047'
+base = R/'work/build'/version/label/'src'
+out = R/'evidence'/version/'host'
 out.mkdir(parents=True, exist_ok=True)
 java = Path(v.ENV['JAVA_HOME'])/'bin'
-jar = Path(sys.argv[2]) if len(sys.argv)>2 else next((Path.home()/'.gradle/caches/modules-2/files-2.1/org.json/json/20160810').glob('*/json-20160810.jar'))
+jar = Path(sys.argv[2]) if len(sys.argv)>2 and not sys.argv[2].startswith('--') else next((Path.home()/'.gradle/caches/modules-2/files-2.1/org.json/json/20160810').glob('*/json-20160810.jar'))
 assert hashlib.sha1(jar.read_bytes()).hexdigest() == 'aca5eb39e2a12fddd6c472b240afe9ebea3a6733'
 stubs = {
     'Log.java': 'package android.util; public class Log { public static void w(String k,String m){} }',

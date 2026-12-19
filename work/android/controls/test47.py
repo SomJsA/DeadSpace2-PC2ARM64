@@ -5,8 +5,10 @@ P=Path(__file__).resolve().parent
 R=P.parents[2]
 sys.path.insert(0,str(R/'work/tools'))
 import ds2_variant as v
-B=R/'work/build/dev-047'/sys.argv[1]
-E=R/'evidence/dev-047/host'
+rig='--dev-049' in sys.argv
+version='dev-049' if rig else 'dev-047'
+B=R/'work/build'/version/sys.argv[1]
+E=R/'evidence'/version/'host'
 E.mkdir(parents=True,exist_ok=True)
 meta=json.loads((B/'package.json').read_bytes())
 with zipfile.ZipFile(B/meta['apk']) as z:
@@ -21,9 +23,22 @@ with zipfile.ZipFile(B/meta['apk']) as z:
         row=json.loads(data)
         assert row['profile']==k and row['edge']==row['navAlways']==(k=='dv')
         assert row['actions']==[1,2,3,4,5,0] and row['buttons']['ammo']['area']==122
-    proof=json.loads((B/'native/proof.json').read_bytes())
+    native=R/'work/build/dev-047/t6' if rig else B
+    if rig:
+        from build49 import BASE,PIN,VERSION,CODE,ASSETS,source
+        assert meta['code']==CODE and meta['version']==VERSION
+        parent=json.loads((BASE/'package.json').read_bytes())
+        assert v.sha(R/'deliverables'/parent['apk'])==PIN and v.verify(B/meta['apk'])==parent['signer']
+        assert set(meta['entries'])==set(parent['entries'])
+        assert {k for k,h in meta['entries'].items() if parent['entries'][k]!=h}=={'AndroidManifest.xml','classes.dex',*ASSETS}
+        assert z.read('classes.dex')==(B/'dex/classes.dex').read_bytes()
+        with tempfile.TemporaryDirectory(dir=E) as tmp:
+            expected=Path(tmp)/'src'
+            source(expected)
+            assert {f.name:v.sha(f) for f in expected.glob('*.java')}=={f.name:v.sha(f) for f in (B/'src').glob('*.java')}
+    proof=json.loads((native/'native/proof.json').read_bytes())
     assert not proof['probe'] and proof['reused']==866
-    assert meta['entries'][v.SO]==proof['modified']==v.sha(B/'native/libds2.so')
+    assert meta['entries'][v.SO]==proof['modified']==v.sha(native/'native/libds2.so')
     assert b'[probe47]' not in z.read(v.SO)
     assert proof['original']=='4073bc386cbd77859eaed94ce3d13f53a79052b65b246f786c242cb9c343497c'
 java=Path(v.ENV['JAVA_HOME'])/'bin'
@@ -73,6 +88,9 @@ with tempfile.TemporaryDirectory(dir=E) as d:
     results=[v.run(java/'java.exe','-cp',d,'io.github.ds2port.JournalTest',d).strip()]
     for k in ('TestSom','TouchTest','HardwareTest','ExitTest','PanelTest'):
         results.append(v.run(java/'java.exe','-cp',d,'io.github.ds2port.'+k).strip())
+    if rig:
+        v.run(java/'javac.exe','--release','8','-encoding','UTF-8','-d',d,'-cp',d,tests/'RigTest.java')
+        results.append(v.run(java/'java.exe','-cp',d,'io.github.ds2port.RigTest').strip())
     results.append('PASS profiles, 6 choices, derived native digest, APK signature receipt '+meta['sha256'])
     report='\n'.join(results)+'\n'
     (E/(sys.argv[1]+('-draft' if '--draft' in sys.argv else '')+'-host.txt')).write_text(report,encoding='utf-8')

@@ -25,12 +25,16 @@ public class ProfileTest {
             SomLayout q=SomProfiles.decode(dv,json);
             check(q.dv==dv && q.edge==dv && q.navAlways==dv);
             check(q.compactTop && q.project==!dv);
+            check(q.rigLocator);
             JSONObject legacy=new JSONObject(json);
             legacy.remove("compactTop");
+            legacy.remove("rigLocator");
             legacy.remove("somThrow");
             legacy.put("project",false);
             SomLayout old=SomProfiles.decode(dv,legacy.toString());
             check(old.project==!dv && old.compactTop);
+            check(old.rigLocator);
+            q.rigLocator=false;
             q.compactTop=false;
             q.project=dv;
             q.map[2]=6;
@@ -60,6 +64,7 @@ public class ProfileTest {
             String encoded=SomProfiles.encode(q);
             SomLayout x=SomProfiles.decode(dv,encoded);
             check(!x.compactTop && x.project==dv && x.map[2]==6);
+            check(!x.rigLocator && x.navAlways==q.navAlways);
             check(x.dv==dv && !x.swipes && !x.haptic && x.aimSpeed==85 && x.holdMs==180);
             check(Arrays.equals(x.nx,q.nx) && Arrays.equals(x.ny,q.ny));
             check(Arrays.equals(x.area,q.area) && Arrays.equals(x.size,q.size));

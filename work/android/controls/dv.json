@@ -6,6 +6,7 @@
   "edge": true,
   "project": false,
   "compactTop": true,
+  "rigLocator": true,
   "navAlways": true,
   "pauseAlways": true,
   "haptic": true,

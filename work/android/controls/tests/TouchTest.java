@@ -45,7 +45,11 @@ class GameActivity {
     }
     void nativeOverlaySwipe(float dx,float dy){x+=dx;y+=dy;}
     void nativeWheel(int d){}
-    void padKey(int vk,boolean down){keys[vk]=down;}
+    int guideStarts,guideStops;
+    void padKey(int vk,boolean down){
+        if(vk=='B'){if(down)guideStarts++;else guideStops++;}
+        keys[vk]=down;
+    }
     boolean nativeFocus(int[] data,int id,int off){return true;}
 }
 public class TouchTest {
