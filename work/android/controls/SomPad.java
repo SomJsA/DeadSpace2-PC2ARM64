@@ -737,7 +737,6 @@ final class SomPad extends TouchPad {
         int dir=f.drag?f.slot:-1;
         if(dir==1)zeroAxis(0,-32767,"回正");
         else if(dir==2)zeroAxis(0,32767,"着地");
-        else if(held<325){pulse(A,106);showFeedback(f.sx,f.sy,"交互");buzz(false);}
     }
     private void openPanel(int k){
         expanded=false;disarm();stick.clear();cancelPath();
@@ -746,7 +745,7 @@ final class SomPad extends TouchPad {
     private void interact(Contact f,long held){
         int index=f.drag?f.slot:held>=330?5:0;
         if(index<0)return; // drag back to center cancels
-        if(zeroMode){zeroInteract(f,held);return;}
+        if(zeroMode&&f.drag){zeroInteract(f,held);return;}
         int action=q.map[index];
         Log.i("SomJs","utility gesture="+index+" action="+action);
         switch(action){
@@ -768,6 +767,7 @@ final class SomPad extends TouchPad {
             case 7: cast(TK);break;
             case 8: locator(0);break;
             case 9: openPanel(PAUSE);break;
+            case 11: zeroRigAction();break;
             default:return;
         }
         if(action==1)showFeedback(f.sx,f.sy,"交互");

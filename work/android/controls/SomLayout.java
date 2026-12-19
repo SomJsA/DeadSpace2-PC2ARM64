@@ -5,7 +5,7 @@ final class SomLayout {
     static final int RIG=0, STRIKE=1, USE=2, TK=3, ALT=4, AIM=5, CHARGE=6, MAG=7, SUIT=8, BAG=9,NAV=10,PAUSE=11, FIRE=12, STASIS=13, RELOAD=14;
     static final String[] NAMES={"RIG","近战","交互","念力","副功能","收起瞄准","静滞","弹药","补血","背包","指路","暂停","开火","静滞键","换弹键"};
     static final String[] IDS={"rig","strike","use","tk","alt","exitAim","gauge","ammo","heal","bag","nav","pause","fire","stasis","reload"};
-    static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳"};
+    static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳","起飞/落地"};
     // Aim values use a steeper camera curve in SomPad. 200% is about 3x the
     // previous aimed speed at normal=100, while 250% and 300% go higher.
     static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300};
@@ -20,7 +20,9 @@ final class SomLayout {
     float w,h,u,l,t,r,b;
     final int[] size=new int[COUNT],area=new int[COUNT],alpha=new int[COUNT];
     final boolean[] hidden=new boolean[COUNT];
-    final int[] map={1,2,3,4,5,0}; // tap, up, down, left, right, hold
+    // tap, up, down, left, right, hold. Long-press interaction defaults to
+    // the original L3 gravity transition and is available in both profiles.
+    final int[] map={1,2,3,4,5,11};
     final boolean dv;
     boolean rigLocator,compactTop,edge,project,navAlways,pauseAlways,haptic,swipes,autoDisarm;
     boolean interactionDisarm,kinesisDisarm;
@@ -40,7 +42,7 @@ final class SomLayout {
         edge=navAlways=pauseAlways=dv;
         project=!dv;rigLocator=compactTop=haptic=swipes=autoDisarm=true;
         interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
-        for(int i=0;i<map.length;i++)map[i]=i==5?0:i+1;
+        for(int i=0;i<map.length;i++)map[i]=i==5?11:i+1;
         if(w>0)place();
     }
     boolean inPanel(int k){return k>=BAG&&k<=PAUSE;}

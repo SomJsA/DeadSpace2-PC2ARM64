@@ -169,6 +169,9 @@ public final class SomEditor extends Activity {
                 q.project=i==1;invalidate();
             });
         }
+        void longHoldChoice(){
+            list("长按交互动作",ACTIONS,i->{q.map[5]=i;q.swipes=true;invalidate();});
+        }
         void mapping(){
             String[] directions={"轻点","上滑","下滑","左滑","右滑","长按松开"};
             String[] current=directions.clone();
@@ -188,6 +191,7 @@ public final class SomEditor extends Activity {
                 "常驻暂停键    "+flag(q.pauseAlways),
                 "触觉反馈    "+flag(q.haptic),
                 "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
+                "长按交互    "+ACTIONS[q.map[5]],
                 "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值"
             };
             list(q.title()+"  ·  偏好",menu,at->{
@@ -206,10 +210,11 @@ public final class SomEditor extends Activity {
                     case 8:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
                     case 9:q.haptic=!q.haptic;break;
                     case 10:q.swipes=!q.swipes;break;
-                    case 11:mapping();return;
-                    case 12:document(false);return;
-                    case 13:document(true);return;
-                    case 14:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
+                    case 11:longHoldChoice();return;
+                    case 12:mapping();return;
+                    case 13:document(false);return;
+                    case 14:document(true);return;
+                    case 15:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
                 }
                 q.place();invalidate();if(at<11)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });

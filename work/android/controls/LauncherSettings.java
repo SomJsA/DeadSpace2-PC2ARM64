@@ -287,7 +287,7 @@ final class LauncherSettings {
             title(UiLang.t("交互、商店和工作台","Interaction, shops and workbenches"));
             guideDiagram(dv,2,UiLang.t("靠近门、商店、工作台或掉落物，看到青色角标后直接点角标。商店单点查看，双击同一商品后再点确认。工作台点装备，再点节点查看或升级。", "Approach a door, shop, workbench or pickup and tap the cyan marker. Tap once to inspect a shop item, double-tap the same item, then confirm. At a workbench, tap equipment and then a node to inspect or upgrade."));
             title(UiLang.t("手势和开关","Gestures and switches"));
-            paragraph(UiLang.t("左上区域上滑出拳，下滑踩踏。交互键的四个方向和长按动作可在「编辑按键 → 偏好 → 交互键手势」重新分配。交互后自动退瞄、念力收取后自动退瞄、疾跑时自动退瞄都可以单独关闭。", "Swipe up in the upper-left area to punch and down to stomp. Reassign the four interaction directions and hold action in Edit controls → Preferences → Interaction gestures. Auto-disarm after interaction, after kinesis pickup and during sprint can each be disabled."));
+            paragraph(UiLang.t("左上区域上滑出拳，下滑踩踏。交互键的四个方向和长按动作可在「编辑按键 → 偏好」重新分配。两个小巧思默认把交互键长按设为起飞/落地，在无重力状态可直接使用。交互后自动退瞄、念力收取后自动退瞄、疾跑时自动退瞄都可以单独关闭。", "Swipe up in the upper-left area to punch and down to stomp. Reassign the four interaction directions and the hold action in Edit controls → Preferences. Both compact schemes default the interaction hold to take-off/landing, which works directly in zero-G. Auto-disarm after interaction, after kinesis pickup and during sprint can each be disabled."));
             paragraph(UiLang.t("需要报告问题时，才在「全部设置项 → 调试」打开状态诊断悬浮窗。普通游玩默认关闭。", "Enable the state diagnostic overlay under All settings → Debug only when collecting a report. It is off during normal play."));
         }
         void build(){
