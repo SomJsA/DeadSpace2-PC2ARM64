@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DS2 移植版 · 安装与操作说明</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1419;--paper:#102027;--soft:#152830;--line:#29434b;--text:#e8f4f3;--sub:#a4bfc3;--accent:#91e5d7;--amber:#f4cf99;--radius:15px}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:5rem}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.68 system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:var(--accent);text-underline-offset:.22em}button,summary{font:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+header,.wrap,footer{width:min(1120px,calc(100% - 42px));margin-inline:auto}
+nav{position:sticky;top:0;z-index:2;background:#0b1419f5;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav-inner{width:min(1120px,calc(100% - 42px));margin:auto;display:flex;min-height:50px;align-items:center;gap:clamp(14px,3vw,36px)}
+nav a{color:var(--sub);text-decoration:none;font-size:.9rem}nav a:hover{color:var(--text)}.wordmark{color:var(--accent);margin-right:auto;font-weight:800;letter-spacing:.06em}
+header{position:relative;margin-top:26px;padding:clamp(24px,6vw,70px);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 86% 10%,#24504d 0%,transparent 55%),linear-gradient(133deg,#13272e,#102027 65%)}
+header::after{content:"";position:absolute;pointer-events:none;width:400px;height:400px;right:-150px;top:-185px;border-radius:50%;border:1px solid #91e5d72e;box-shadow:0 0 0 36px #91e5d716,0 0 0 72px #91e5d70b}
+.eyebrow{color:var(--accent);font-size:.76rem;letter-spacing:.15em;font-weight:750}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.35rem,7vw,4.9rem);line-height:1.03;letter-spacing:-.055em;font-weight:800;margin:.22em 0 .28em}
+h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.025em;margin:.2em 0 1rem}h3{font-size:1.1rem;margin-bottom:.55em}
+.lead{max-width:38rem;color:var(--sub)}.badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}
+.badge{border:1px solid #638f8c80;padding:.25rem .7rem;border-radius:30px;color:var(--text);font-size:.85rem}
+.wrap section{margin-top:clamp(40px,8vw,84px)}
+.cols,.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card,.stage,details{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
+.card{padding:clamp(15px,3vw,23px)}.card p+p{margin-top:.7em}.soft{color:var(--sub)}
+ol,ul{padding-inline-start:1.3em;margin:.4em 0 0}li+li{margin-top:.42em}strong{font-weight:760}
+.callout{border-left:3px solid var(--accent);padding:.15rem 0 .15rem 1rem;margin:.9rem 0 0;color:var(--sub)}
+.warning{border-color:var(--amber)}.warning strong{color:var(--amber)}
+code,kbd,.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:.9em}code,kbd{background:#1c343b;border-radius:5px;padding:.08em .32em;overflow-wrap:anywhere}
+.flow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{padding:clamp(11px,2.5vw,22px)}
+figure{margin:0}
+.device{position:relative;aspect-ratio:2.2;border-radius:16px;overflow:hidden;isolation:isolate;border:1px solid #48736f;background:linear-gradient(90deg,#102d32 0 49.7%,#335656 49.7% 50.3%,#183537 50.3%);container-type:inline-size}
+.device::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:repeating-linear-gradient(0deg,transparent 0 17px,#3d60664f 18px 19px)}
+.buttonmark,.zone{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);text-align:center;line-height:1.18;font-size:clamp(.69rem,2.8cqw,.96rem);white-space:nowrap}
+.buttonmark{border:1px solid #9de2d0;color:#dcfff4;border-radius:8px;background:#103331;padding:.35em .55em;box-shadow:0 3px 0 #061718}
+.buttonmark.core{background:#a1e8dd;color:#10272b;border-color:#a1e8dd;font-weight:800}
+.zone{color:#c4e5de;font-weight:690}.zone b{display:block;font-size:.91em;font-weight:480;color:#a1c2be;padding-top:.25em}
+figcaption{padding-top:.67rem;color:var(--sub);font-size:.88rem}
+.tabbar{display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.js .tabbar{display:flex}
+.tabbar button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:.38rem .76rem;background:var(--soft);color:var(--sub)}
+.tabbar button[aria-selected=true]{background:var(--accent);color:#0b2424;border-color:transparent;font-weight:760}
+.panel+.panel{margin-top:1.2rem}.js .panel+.panel{margin-top:0}.panel h3{margin-top:1rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:.55rem .65rem;border-bottom:1px solid var(--line)}
+thead th{color:var(--accent)}th:first-child{width:30%}tr:last-child td,tr:last-child th{border-bottom:none}
+details{margin-top:10px;padding:.8rem 1rem}summary{cursor:pointer;font-weight:750}details p{margin-top:.55em;color:var(--sub)}
+.checks{list-style:none;padding:0}.checks li{position:relative;padding-left:1.4rem}.checks li::before{position:absolute;left:0;content:"□";color:var(--accent);font-weight:800}
+footer{margin-block:60px 35px;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--sub);font-size:.85rem}
+@media(max-width:825px){.flow{grid-template-columns:1fr}}
+@media(max-width:630px){header,.wrap,footer,.nav-inner{width:calc(100% - 26px)}nav a{font-size:.8rem}.nav-inner{gap:11px}.cols,.mini-grid{grid-template-columns:1fr}.badge{font-size:.78rem}table{font-size:.88rem}th,td{padding:.45rem}}
+@media print{*{color:#111!important}body,header,.card,.stage,details,.badge,.buttonmark,.device{background:white!important;box-shadow:none}nav,.tabbar{display:none!important}[hidden]{display:block!important}.wrap section{margin-top:1.5rem}.device{border-color:#aaa}.buttonmark{border-color:#555}header{padding:1rem}header::after{display:none}}
+</style>
+</head>
+<body>
+<nav aria-label="目录"><div class="nav-inner"><a class="wordmark" href="#top">DS2 移植版</a><a href="#install">安装</a><a href="#android">安卓</a><a href="#ios">iOS</a><a href="#test">测试</a></div></nav>
+<header id="top">
+<div class="eyebrow">测试人员手册</div>
+<h1>安装与按键说明</h1>
+<p class="lead">第一次运行先导入自备的 PC 游戏数据。已经装过的设备可直接覆盖，继续使用原来的数据和存档。</p>
+<div class="badges"><span class="badge">Android R57 · 0.2.57（59）</span><span class="badge">iOS I5 · 0.2.26（6）</span></div>
+</header>
+<main class="wrap">
+<section id="install">
+<div class="eyebrow">准备</div><h2>装好启动器，再导入游戏</h2>
+<div class="cols">
+<article class="card"><h3>Android · APK</h3><ol>
+<li>解压测试包，打开 <code>DS2Game-arm64-0.2.57.apk</code>。系统提示时，只为当前用于打开 APK 的来源允许安装。已有同签版直接选更新。</li>
+<li>打开启动器，点「选择目录读取」。选直接包含 DAT 和 <code>movies</code> 的那一级，随后点「导入到本机 → 完整导入」。也可用「Wi-Fi 导入」，按启动器显示的地址在电脑浏览器选择原文件夹。</li>
+<li>Wi-Fi 中断后，重新开启同一种导入，选回同一份文件夹续传。完成并识别本体后，从启动器开始游戏。</li>
+</ol><p class="callout">升级前可在启动器的「存档管理」导出备份。遇到签名不一致，先核对当前 APK 来源和存档备份。</p></article>
+<article class="card"><h3>iOS · LiveContainer</h3><ol>
+<li>先按<a href="https://livecontainer.github.io/docs/installation">LiveContainer 官方安装指南</a>准备宿主。解压外层测试包，把 <code>DS2Game-arm64-iOS-0.2.26-I5-LC.ipa</code> 存进「文件」。IPA 保持整件。</li>
+<li>在 LiveContainer 按「+」选这个 IPA。覆盖更新时选原条目 <code>io.github.ds2port.ios.lc.app</code>，以沿用原游戏数据容器。</li>
+<li>把游戏目录放到「我的 iPhone → LiveContainer → DS2 → game」。打开 DS2 LC 后确认已识别。若没有，点「选择 game 文件夹」并选到 DAT 所在那一级。用 LiveContainer 的免 JIT 方式启动。</li>
+</ol><p class="callout">I5 面向 arm64、iOS 15 或更新版本。宿主也要能在本机正常打开。大文件可用系统的 USB 文件共享传入。</p></article>
+</div>
+<details><summary>游戏文件夹应该长什么样</summary><p>游戏目录直接包含 <code>DS2DAT0.DAT</code>、<code>DS2DAT1.DAT</code>、<code>DS2DAT6.DAT</code> 到 <code>DS2DAT9.DAT</code>，以及原版 <code>movies/en/</code> 等目录。避免多套一层 <code>game/game</code>。Severed 和 Marker Patch 使用同一套已处理的游戏数据，确认启动器识别后再测 DLC。测试包内只有安装包、说明和校验文件。</p></details>
+</section>
+
+<section id="android">
+<div class="eyebrow">Android R57</div><h2>小巧思的按键位置和手势</h2>
+<div class="flow">
+<div class="stage" data-tabs>
+<div class="tabbar" role="tablist" aria-label="安卓按键图">
+<button id="tab-som" role="tab" aria-controls="panel-som" aria-selected="true">SomJs · 双指</button>
+<button id="tab-dv" role="tab" aria-controls="panel-dv" aria-selected="false">DV · 三指</button>
+<button id="tab-zg" role="tab" aria-controls="panel-zg" aria-selected="false">无重力</button>
+</div>
+<article class="panel" id="panel-som" aria-labelledby="tab-som">
+<figure><div class="device" role="img" aria-label="SomJs 默认地面布局：左上近战，右上 RIG，中央下方弹药，右下交互">
+<span class="buttonmark" style="--x:10%;--y:14%">↑ 拳 / ↓ 踩</span><span class="buttonmark" style="--x:91%;--y:14%">RIG</span>
+<span class="zone" style="--x:25%;--y:48%">左半屏<b>移动</b></span><span class="zone" style="--x:75%;--y:48%">右半屏<b>转视角 · 举枪</b></span>
+<span class="buttonmark core" style="--x:45%;--y:73%">换弹</span><span class="buttonmark" style="--x:76%;--y:81%">念力</span><span class="buttonmark" style="--x:89%;--y:89%">交互</span>
+</div><figcaption>默认位置示意。自定义布局和不同屏幕比例会改变实际坐标。</figcaption></figure>
+<h3>SomJs</h3><p>右半屏空白点一下举枪。瞄准后短点空白开火，按住可连发。左上上滑出拳、下滑踩踏。用「退瞄」放下武器。念力持物时，右侧轻点默认投射，念力键负责解除。</p>
+</article>
+<article class="panel" id="panel-dv" aria-labelledby="tab-dv">
+<figure><div class="device" role="img" aria-label="DV 默认地面布局：左上拳或开火，顶部指路，右上 RIG，右半屏交互，中央下方换弹">
+<span class="buttonmark" style="--x:13%;--y:14%">拳 / 开火</span><span class="buttonmark" style="--x:34%;--y:14%">指路</span><span class="buttonmark" style="--x:91%;--y:14%">RIG</span>
+<span class="buttonmark" style="--x:90%;--y:35%">交互</span><span class="zone" style="--x:25%;--y:51%">左半屏<b>移动</b></span><span class="zone" style="--x:71%;--y:53%">右半屏<b>瞄准 · 念力</b></span>
+<span class="buttonmark core" style="--x:45%;--y:73%">换弹</span><span class="buttonmark" style="--x:58%;--y:89%">暂停</span>
+</div><figcaption>默认位置示意。DV 的开火位置固定在左上近战键，便于同时移动和转向。</figcaption></figure>
+<h3>DV 机</h3><p>左上轻点出拳、下滑踩踏。举枪后左上立刻开火，可按住。瞄准时轻点右半屏空白用念力。持物后右侧轻点默认尝试收取，左上投射，最右侧约六分之一轻点退瞄或放下。滑动仍然可以转视角。</p>
+</article>
+<article class="panel" id="panel-zg" aria-labelledby="tab-zg">
+<figure><div class="device" role="img" aria-label="无重力时右上 RIG，底部可见回正和起飞降落按钮">
+<span class="buttonmark" style="--x:90%;--y:14%">RIG</span><span class="zone" style="--x:25%;--y:48%">左半屏<b>控制移动方向</b></span><span class="zone" style="--x:73%;--y:48%">右半屏<b>转视角</b></span>
+<span class="buttonmark" style="--x:86%;--y:69%">交互</span><span class="buttonmark core" style="--x:35%;--y:87%">回正</span><span class="buttonmark" style="--x:57%;--y:87%">起飞 / 降落</span>
+</div><figcaption>底部动作位置随方案和屏幕变化。进入飞行后，左上拳击／踩踏会收起。</figcaption></figure>
+<h3>起飞、回正和着地</h3><p>失重区贴地时，长按「交互」，或展开 RIG 点「起飞／降落」。飞起来后可以点独立「回正」或「起飞／降落」，也可以长按 RIG 松手请求降落。短点 RIG 仍能展开或收起。</p>
+</article>
+</div>
+<article class="card">
+<h3>两套方案都能用</h3>
+<table aria-label="小巧思常用操作"><tbody>
+<tr><th scope="row">移动／视角</th><td>左边轻推走，推远跑。右边滑动看。后退或侧移不会触发自动退瞄。</td></tr>
+<tr><th scope="row">放松时换弹</th><td>点画面中下方枪械待机位置的「换弹／弹药」区域，按住拖动可以继续转视角或移动。</td></tr>
+<tr><th scope="row">RIG／换枪</th><td>点 RIG 展开后点装备卡，或从收起的 RIG 向内拖，松手选扇形武器槽。</td></tr>
+<tr><th scope="row">指路</th><td>点「指路」看当前目标，从该键向内拖选任务、储存点、工作台或商店。展开 RIG 后长按指路是可选项，默认关。</td></tr>
+<tr><th scope="row">情景交互</th><td>靠近门、掉落物和设施，出现青色提示后直接点。商店、背包和工作台可点选，也可用十字键微调。</td></tr>
+</tbody></table>
+</article>
+</div>
+<div class="mini-grid" style="margin-top:14px">
+<article class="card"><h3>交互键默认动作</h3>
+<p>轻点交互，上滑背包，下滑踩踏，左滑补血，右滑静滞。长按松手默认请求起飞／降落。清晰地滑回中心可以取消。</p>
+<p class="callout">漂浮时交互键上滑请求回正，下滑请求着地。起降和回正由游戏状态决定。</p></article>
+<article class="card"><h3>改键、灵敏度和退出</h3>
+<p>「游戏设置 → 操作方式」可选 SomJs、DV、XInput 手柄（无显示）或双摇杆。选小巧思后，在「编辑按键 → 偏好」拖动或细调，分别保存，也可导入、导出本方案的 JSON。</p>
+<p>视角和瞄准灵敏度在游戏设置，默认都是 100%。视角最高 1500%，瞄准最高 2500%，飞行沿用普通视角设置。游戏内连续按两次系统返回回到启动器。</p>
+</article>
+</div>
+<details><summary>商店、升级与最常用的开关</summary><p>商店单点看商品，双击同一商品才请求购买，随后单独确认。工作台点装备，再点「查看」进入节点图。点节点只选中，升级要确认。商店横拖换页、纵拖滚列表。</p><p>编辑器里可改交互的四个方向和长按动作，并分别设置疾跑、交互或念力收取后的自动退瞄。背部青色五边形出现时可点按静滞。</p></details>
+</section>
+
+<section id="ios">
+<div class="eyebrow">iOS I5</div><h2>用虚拟手柄，或直接接实体手柄</h2>
+<div class="flow">
+<div class="stage">
+<figure><div class="device" role="img" aria-label="iOS XInput 布局：顶部十字键、Back、Start 与隐藏。左侧 LT、LB、L3；右侧 RT、RB、R3 和 ABXY">
+<span class="buttonmark" style="--x:14%;--y:12%">◀ ▲ ▼ ▶</span><span class="buttonmark" style="--x:48%;--y:12%">Back / Start</span><span class="buttonmark core" style="--x:92%;--y:12%">隐藏</span>
+<span class="buttonmark" style="--x:15%;--y:31%">LT · LB · L3</span><span class="buttonmark" style="--x:83%;--y:31%">R3 · RB · RT</span>
+<span class="zone" style="--x:25%;--y:64%">左半屏<b>虚拟摇杆</b></span><span class="zone" style="--x:65%;--y:61%">右半屏<b>滑动转向</b></span><span class="buttonmark" style="--x:89%;--y:78%">ABXY</span>
+</div><figcaption>iOS 的虚拟按键对应 XInput。用右上角「隐藏／按键」切换，实体手柄接管时虚拟层会收起。</figcaption></figure>
+<h3>虚拟手柄快速查找</h3>
+<table aria-label="iOS 虚拟按键"><tbody>
+<tr><th scope="row">A / B</th><td>确认或取消。具体情景按游戏提示操作。</td></tr>
+<tr><th scope="row">LT / RT / RB</th><td>按住 LT 瞄准，RT 主开火、RB 副开火。未举枪时 RT 近战、RB 踩踏。</td></tr>
+<tr><th scope="row">L3 / R3</th><td>对应摇杆按下。L3 起飞／着地由场景决定，R3 呼出指路。</td></tr>
+<tr><th scope="row">十字键</th><td>切换武器。菜单中用于选择。</td></tr>
+<tr><th scope="row">Back / Start</th><td>打开 RIG／暂停。</td></tr>
+</tbody></table>
+</div>
+<article class="card"><h3>接管与恢复触控</h3>
+<ol><li>在 iOS 系统配对支持标准扩展布局的手柄。</li><li>打开游戏设置，选「灵活切换」或「纯手柄」，保存后再启动游戏。灵活切换在实体手柄有输入时隐藏触控，纯手柄始终隐藏触控。</li><li>虚拟层因手柄接管而隐藏时，在画面中部双指按住约 1.2 秒。菜单可继续游戏、让本局改用触屏，或结束并返回启动器。结束前先保存游戏。</li></ol>
+<p class="callout">当前 I5 提供虚拟 XInput 与系统手柄。SomJs、DV、待机换弹热区和 RIG 扇形属于安卓版。</p>
+</article>
+</div>
+</section>
+
+<section id="test">
+<div class="eyebrow">测试与反馈</div><h2>测这几步就够了</h2>
+<div class="cols">
+<article class="card"><h3>Android R57</h3><ul class="checks"><li>读档后站在熟悉的位置，点待机枪械区域换弹，确认没有同时举枪或开火。</li><li>在已有失重存档起飞，再短点 RIG 收起。另试一次长按交互起飞。看画面有没有退出、突然移动或固定方向转动。</li><li>飞行时点「回正」与「起飞／降落」，观察触发后能否停止转向。另试把手指拖离按钮再松开。</li></ul><p class="callout">如果闪退，先记时间。回启动器点「导出诊断包」，选对应那一条，再重新进游戏。</p></article>
+<article class="card"><h3>iOS I5</h3><ul class="checks"><li>检查启动器左上显示 I5 和 0.2.26，英文数据及 DLC 标记与实际文件一致。</li><li>按住一个虚拟按钮，再用另一指点隐藏。恢复按键后，旧触点松手不应继续移动或触发按键。</li><li>若有实体手柄，确认实体输入接管、断开后触控恢复，以及双指菜单可用。</li></ul><p class="callout">异常时记时间、iOS 与 LiveContainer 版本。可保存应用可访问的日志或截图，反馈前检查是否含私人路径或资料。</p></article>
+</div>
+<details><summary>帧率、诊断和验证范围</summary><p>先用 720p 和 30 FPS 建立对照，再试更高档。Android 90／120 FPS 属实验档。iOS I5 的启动器限帧档为 30、45、60。Android 的状态诊断悬浮窗默认关，需要取证时再开启。</p><p>Android R57 已在 PJE110 覆盖并通过启动器自检。iOS I5 已编译验签，已到 SE 3 的同名覆盖确认界面。两个新版的局内用例仍需实机复验。</p></details>
+</section>
+</main>
+<footer>说明适用 Android 0.2.57（59）与 iOS I5 0.2.26（6）。安装包版本与 SHA-256 可在测试包的 <code>SHA256SUMS.txt</code> 核对。</footer>
+<script>
+document.documentElement.classList.add('js');
+for (const widget of document.querySelectorAll('[data-tabs]')) {
+  const buttons = Array.from(widget.querySelectorAll('[role=tab]'));
+  function select(index, focus = false) {
+    for (const [i, button] of buttons.entries()) {
+      const chosen = i === index;
+      button.setAttribute('aria-selected', String(chosen));
+      button.tabIndex = chosen ? 0 : -1;
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      panel.setAttribute('role','tabpanel');
+      panel.hidden = !chosen;
+    }
+    if (focus) buttons[index].focus();
+  }
+  buttons.forEach((button, i) => {
+    button.addEventListener('click', () => select(i));
+    button.addEventListener('keydown', (event) => {
+      const key = event.key;
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(key)) return;
+      event.preventDefault();
+      const next = key === 'Home' ? 0 : key === 'End' ? buttons.length - 1 :
+        (i + (key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
+      select(next, true);
+    });
+  });
+  select(0);
+}
+</script>
+</body>
+</html>
