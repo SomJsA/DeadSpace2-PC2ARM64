@@ -28,6 +28,6 @@ def source(src):
             ((SomPad)pad).setDiagnosticOverlay(config.value("stateOverlay") == 1);'''
     if anchor not in text: raise RuntimeError("GameActivity sensitivity anchor missing")
     emit(f,text.replace(anchor,addition))
-    f=src/"MainActivity.java";emit(f,read(f).replace("0.2.46-zero-rig-layout",VERSION).replace("0.2.44-state-diag",VERSION))
+    f=src/"MainActivity.java";emit(f,read(f).replace("0.2.46-zero-rig-layout",VERSION).replace("0.2.45-zero-rig-aim",VERSION).replace("0.2.44-state-diag",VERSION))
 if __name__=="__main__":
     prepare_base();assemble(sys.argv[1] if len(sys.argv)>1 else "t1",BASE,OUT,PIN,VERSION,CODE,source,False,ASSETS)
