@@ -17,8 +17,9 @@ def build_native():
     meta = json.loads((R / "build/android/libds2.json").read_text(encoding="utf-8"))
     source = R / "ext/android-win32-d3d9-host/host/input.c"
     obj = NATIVE_OUT / "input_fixed_swipe.o"
-    flags = list(meta["cflags"])
-    v.run(CLANG, *flags, "-c", source, "-o", obj)
+    flags = list(meta["cflags"])+["-DPORT_ANDROID_APP", "-std=gnu11", "-Wall",
+                                  "-Wno-unused-function", "-Wno-unused-variable"]
+    v.run(CLANG, *flags, "-I" + str(source.parent), "-c", source, "-o", obj)
 
     base_rsp = R / "work/build/dev-047/t6/native/link.rsp"
     rsp = NATIVE_OUT / "link.rsp"
