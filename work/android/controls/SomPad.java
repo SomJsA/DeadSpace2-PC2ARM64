@@ -11,7 +11,7 @@ import static io.github.ds2port.SomArt.*;
 
 /** SomJs小巧思. Each touch has a single owner, including across modal transitions. */
 final class SomPad extends TouchPad {
-    private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,GRID=30,KEY=31,WORLD=32,CROSS=33;
+    private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,ZG=25,GRID=30,KEY=31,WORLD=32,CROSS=33;
     private static final int START=16,BACK=32,L3=64,LB=256,RB=512,A=4096,B=8192,X=16384,Y=32768,RT=65536;
     private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000;
     private static final String[] ROUTE={"目标","储存点","工作台","商店"};
@@ -135,6 +135,14 @@ final class SomPad extends TouchPad {
         cancelPath();melee=0;
         if(!aim){aim=true;aimStart=now();removeCallbacks(fadeEdge);if(q.edge)postDelayed(fadeEdge,1080);}
         send();invalidate();
+    }
+    private float zeroButtonX(){return q.fullX()-1.78f*q.u;}
+    private float zeroButtonY(){return q.b-1.66f*q.u;}
+    /** Send the game's original L3 transition from an explicit RIG submenu action. */
+    private void zeroRigAction(){
+        disarm();pulse(L3,135);buzz(false);
+        showFeedback(zeroButtonX(),zeroButtonY(),"起飞/降落");
+        Log.i("SomJs","zero g rig action s5="+s[5]);
     }
     private void send(){
         if(legacy()||!running)return;
@@ -509,6 +517,7 @@ final class SomPad extends TouchPad {
             for(int k=BAG;k<=PAUSE;k++)tag(c,k);
             int[] slots=q.others(s);
             for(int n=0;n<3;n++)if(slots[n]>=0)card(c,slots[n],q.cardX(n),q.cardY(n),false);
+            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
             art.tag(c,q.fullX(),q.b-.64f*u,u,1.64f,"手柄",false);
             button(c,RIG,rig!=null&&rig.held?"起降":"收起");return;
         }
@@ -625,6 +634,7 @@ final class SomPad extends TouchPad {
             return f;
         }
         if(route>=0&&near(x,y,q.w/2,q.t+.7f*q.u,1.4f,.53f)){cancelPath();return new Contact(NONE,x,y);}
+        if(expanded&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
         if(expanded){
             for(int i=BAG;i<=PAUSE;i++)if(q.touch(i,x,y))return new Contact(i,x,y);
@@ -668,7 +678,7 @@ final class SomPad extends TouchPad {
         // short flick feel stuck and caused rapid repeated swipes to vanish.
         // The first accepted event still sends the full displacement from the
         // original contact point, so no motion is lost at the threshold.
-        float limit=f.kind==LOOK?(aim?.035f:.075f):f.kind==USE?.20f:.115f;
+        float limit=f.kind==LOOK?(aim?.018f:.035f):f.kind==USE?.20f:.115f;
         if(d>limit*u)f.drag=true;
         if(f.kind==CROSS){
             int dir=crossHit(x,y);
@@ -699,9 +709,12 @@ final class SomPad extends TouchPad {
                 if(f.drag)walk(f,dx/u,-dy/u);
             }else if(f.kind==LOOK&&f.drag){
                 float a=first?f.sx:f.x,b=first?f.sy:f.y;
-                // The launcher scale is user-facing 200% = the normal no-aim
-                // camera speed. 300% is an intentional 1.5x experimental boost.
-                float delta=(zeroMode?zeroGain:gain*(aim?q.aimSpeed*.005f:1))/q.h;
+                // Aim is intentionally steeper than the old linear mapping.
+                // At the default normal sensitivity, 200% is about 3x the
+                // previous aimed speed and 300% is about 4.5x. Historical
+                // MotionEvent samples below preserve fast short swipes.
+                float aimFactor=1.5f*q.aimSpeed/100f;
+                float delta=(zeroMode?zeroGain:gain*(aim?aimFactor:1))/q.h;
                 if(x!=a||y!=b)game.nativeOverlaySwipe((x-a)*delta,(b-y)*delta);
             }
         }
@@ -813,6 +826,7 @@ final class SomPad extends TouchPad {
             }
             return;
         }
+        if(k==ZG){if(held<700)zeroRigAction();return;}
         if(k==STRIKE){
             int swipe=s[3]==0?SomLayout.swipe(f.x-f.sx,f.y-f.sy,.43f*q.u):0;
             if(q.dv&&s[3]==0&&!aim&&!f.drag&&held<325)swipe=1;
@@ -877,6 +891,7 @@ final class SomPad extends TouchPad {
         if(action==MotionEvent.ACTION_CANCEL){neutral();send();return true;}
         int id=e.getPointerId(idx);
         if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){
+            if(action==MotionEvent.ACTION_DOWN)requestUnbufferedDispatch(e);
             Contact f=down(e.getX(idx),e.getY(idx));f.expanded=expanded;
             if(screen!=0&&fingers.size()>0){direct.reset(game);f.kind=NONE;for(int i=0;i<fingers.size();i++)fingers.valueAt(i).kind=NONE;}
             if(owner(f.kind)!=null||owner(RIG)!=null||owner(NAV)!=null)f.kind=NONE;
@@ -897,7 +912,11 @@ final class SomPad extends TouchPad {
         }else if(action==MotionEvent.ACTION_MOVE){
             for(int i=0;i<e.getPointerCount();i++){
                 Contact f=fingers.get(e.getPointerId(i));
-                if(f!=null)move(f,e.getX(i),e.getY(i));
+                if(f!=null){
+                    int h=e.getHistorySize();
+                    for(int j=0;j<h;j++)move(f,e.getHistoricalX(i,j),e.getHistoricalY(i,j));
+                    move(f,e.getX(i),e.getY(i));
+                }
             }
         }else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP){
             Contact f=fingers.get(id);

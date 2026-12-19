@@ -6,8 +6,8 @@ final class SomLayout {
     static final String[] NAMES={"RIG","近战","交互","念力","副功能","收起瞄准","静滞","弹药","补血","背包","指路","暂停","开火","静滞键","换弹键"};
     static final String[] IDS={"rig","strike","use","tk","alt","exitAim","gauge","ammo","heal","bag","nav","pause","fire","stasis","reload"};
     static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳"};
-    // 200% is the no-aim camera-speed baseline. 250% and 300% are intentionally
-    // faster experimental values for devices where the aimed turn still feels slow.
+    // Aim values use a steeper camera curve in SomPad. 200% is about 3x the
+    // previous aimed speed at normal=100, while 250% and 300% go higher.
     static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300};
     static final int[] SIZES={75,85,100,115,122,125,150};
     static final int[] ALPHAS={25,40,55,70,85,100};

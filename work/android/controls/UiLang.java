@@ -53,7 +53,7 @@ final class UiLang {
             case "fxaa": return "FXAA, SMAA 1x or off. Higher supersampling can improve edges but costs memory and GPU time.";
             case "supersample": return "Renders above the output resolution, then resolves down. 2x is the sharpest and most expensive option.";
             case "sharpen": return "Adds a post-process edge pass. Too much can make ringing and aliasing more visible.";
-            case "aimSensitivity": return "200% is approximately the un-aimed look speed. 250% and 300% are experimental.";
+            case "aimSensitivity": return "Aim uses a steeper curve. 200% is about 3x the previous aimed speed at normal=100. 250% and 300% are faster options.";
             case "zeroSensitivity": return "Used while the game reports a zero-gravity state. It is separate from normal and aim sensitivity.";
             case "fontScale": return "Marker Patch subtitle scale. Larger Chinese subtitles can split into additional segments or exceed the safe area.";
             case "history": return "Enables the joystick input-history compatibility fix.";
@@ -72,7 +72,7 @@ final class UiLang {
         if ("supersample".equals(id)) return new String[]{"Off","1.25x","1.5x","2x"}[index];
         if ("sharpen".equals(id)) return new String[]{"Off","Low","Medium","High"}[index];
         if ("fontScale".equals(id)) return new String[]{"Original cap","Match resolution · 1x","Match resolution · 1.1x","Match resolution · 1.25x","Match resolution · 1.5x","Match resolution · 1.75x"}[index];
-        if ("aimSensitivity".equals(id)&&index==10) return "200% · no-aim baseline";
+        if ("aimSensitivity".equals(id)&&index==10) return "200% · about 3x previous aim";
         if ("aimSensitivity".equals(id)&&index==12) return "300% · experimental";
         if ("zeroSensitivity".equals(id)&&index==8) return "300% · experimental";
         return zh.replace("（实验）"," (experimental)").replace("×","x").replace("游戏默认","Game default");
