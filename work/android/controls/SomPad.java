@@ -150,7 +150,7 @@ final class SomPad extends TouchPad {
     /** Send the game's original L3 transition from an explicit RIG submenu action. */
     private void zeroRigAction(){
         disarm();pulse(L3,135);buzz(false);
-        showFeedback(zeroButtonX(),zeroButtonY(),"起飞/降落");
+        showFeedback(zeroButtonX(),zeroButtonY(),txt("起飞/降落","Take off/Land"));
         Log.i("SomJs","zero g rig action s5="+s[5]);
     }
     private void send(){
@@ -339,18 +339,18 @@ final class SomPad extends TouchPad {
         Contact held=owner(STRIKE);
         u=q.unit(STRIKE);
         if(q.dv&&(aim||s[3]!=0)){
-            button(c,STRIKE,s[3]!=0?"投射":"开火");return;
+            button(c,STRIKE,s[3]!=0?txt("投射","Launch"):txt("开火","Fire"));return;
         }
         int dir=held!=null?held.slot:flashEnd>now()?flashKind:-1;
         float x=q.x[STRIKE],y=q.y[STRIKE];
         boolean active=held!=null||dir>=0;
         art.rect(c,x,y,1.06f*u,1.13f*u,.33f*u,active?0xd9092333:0x80071a24,active?SKY:0x9965babd);
         if(dir>0)art.rect(c,x,y+(dir==1?-.249f:.249f)*u,.98f*u,.51f*u,.20f*u,SKY,0);
-        art.text(c,x,y-.235f*u,.266f*u,q.dv?"点 拳":"↑ 拳",dir==1?0xff082332:0xe2defaff);
-        art.text(c,x,y+.235f*u,.266f*u,"↓ 踩",dir==2?0xff082332:0xe2defaff);
+        art.text(c,x,y-.235f*u,.266f*u,q.dv?txt("点 拳","Melee"):txt("↑ 拳","↑ Melee"),dir==1?0xff082332:0xe2defaff);
+        art.text(c,x,y+.235f*u,.266f*u,txt("↓ 踩","↓ Stomp"),dir==2?0xff082332:0xe2defaff);
         if(active){
             float bx=x+(x<q.w*.5f?1.40f:-1.40f)*u;
-            String msg=dir==0?"已取消":dir<0?"上下滑":dir==1?"出拳":"踩踏";
+            String msg=dir==0?txt("已取消","Canceled"):dir<0?txt("上下滑","Swipe up/down"):dir==1?txt("出拳","Melee"):txt("踩踏","Stomp");
             art.rect(c,bx,y,1.51f*u,.66f*u,.23f*u,0xea08212b,dir>0?SKY:HOT);
             art.text(c,bx,y,.31f*u,msg,dir>0?SKY:HOT);
         }
@@ -364,15 +364,15 @@ final class SomPad extends TouchPad {
         if(ax>=.88f&&ax>ay*1.20f&&(f.sector==SomStation.SHOP||f.sector==SomStation.TREE)){
             boolean next=dx<0;key=next?RB:LB;
             flashKey=next?7:6;flashEnd=now()+275;
-            showFeedback(f.x,f.y,next?"下页":"上页");
+            showFeedback(f.x,f.y,next?txt("下页","Next page"):txt("上页","Previous page"));
         }else if(ay>ax&&f.sector==SomStation.SHOP&&ay>=.62f){
             int rows=(dy<0?1:-1)*(ay>1.85f?2:1);
             if(direct.scroll(game,s,rows,now())){
                 startSelection();
-                showFeedback(f.x,f.y,dy<0?"向下滚动":"向上滚动");buzz(true);
+                showFeedback(f.x,f.y,dy<0?txt("向下滚动","Scroll down"):txt("向上滚动","Scroll up"));buzz(true);
                 Log.i("SomJs","scroll rows="+rows+" target="+direct.target());return;
             }
-            showFeedback(f.x,f.y,dy<0?"已到底":"已到顶");return;
+            showFeedback(f.x,f.y,dy<0?txt("已到底","End of list"):txt("已到顶","Top of list"));return;
         }else key=ax>ay?(dx>0?8:4):(dy>0?2:1);
         direct.reset(game);pulse(key,88);buzz(true);
         Log.i("SomJs","facility drag key="+key);
@@ -401,6 +401,17 @@ final class SomPad extends TouchPad {
         for(int i=0;i<fingers.size();i++)if(fingers.valueAt(i).kind==k)return fingers.valueAt(i);
         return null;
     }
+    private String txt(String zh,String en){return UiLang.t(zh,en);}
+    private String actionLabel(int action){
+        switch(action){
+            case 1:return txt("交互","Interact"); case 2:return txt("背包","Inventory");
+            case 3:return txt("踩踏","Stomp"); case 4:return txt("补血","Heal");
+            case 5:return txt("静滞","Stasis"); case 6:return txt("换弹","Reload");
+            case 7:return txt("念力","Kinesis"); case 8:return txt("指路","Locator");
+            case 9:return txt("暂停","Pause"); case 10:return txt("出拳","Melee");
+            case 11:return txt("起飞/降落","Take off/Land"); default:return txt("取消","Cancel");
+        }
+    }
     private void button(Canvas c,int k,String label){
         if(q.hidden[k])return;
         art.opacity=q.alpha[k];art.ring(c,q.x[k],q.y[k],q.unit(k),label,owner(k)!=null);art.opacity=100;
@@ -414,13 +425,13 @@ final class SomPad extends TouchPad {
         if(!zeroMode&&(!q.swipes||f==null||(!f.held&&!f.outer)))return;
         if(zeroMode){
             float u=q.u;
-            String[] z={"回正","着地"};
+            String[] z={txt("回正","Recenter"),txt("着地","Land")};
             for(int i=1;i<=2;i++){
                 float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.20f*u;
                 float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.05f*u;
                 art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),u,1.29f,z[i-1],f.slot==i);
             }
-            art.ring(c,q.x[USE],q.y[USE],u,f.drag?"取消":"交互",false);
+            art.ring(c,q.x[USE],q.y[USE],u,f.drag?txt("取消","Cancel"):txt("交互","Interact"),false);
             return;
         }
         float u=q.u;
@@ -428,9 +439,9 @@ final class SomPad extends TouchPad {
             float x=q.x[USE]+(i==3?-1:i==4?1:0)*1.20f*u;
             float y=q.y[USE]+(i==1?-1:i==2?1:0)*1.05f*u;
             art.tag(c,clip(x,q.l+.69f*u,q.r-.69f*u),clip(y,q.t+.5f*u,q.b-.5f*u),
-                    u,1.29f,ACTIONS[q.map[i]],f.slot==i);
+                    u,1.29f,actionLabel(q.map[i]),f.slot==i);
         }
-        art.ring(c,q.x[USE],q.y[USE],u,f.drag?"取消":ACTIONS[q.map[5]],false);
+        art.ring(c,q.x[USE],q.y[USE],u,f.drag?txt("取消","Cancel"):actionLabel(q.map[5]),false);
     }
     private void card(Canvas c,int slot,float x,float y,boolean lit){
         float u=q.u;int id=q.item(s,slot);
@@ -450,7 +461,7 @@ final class SomPad extends TouchPad {
                 art.text(c,cx,cy,.31f*u,ROUTE[i],hot?0xff081726:COLORS[i]);
             }
         }
-        art.ring(c,q.x[k],q.y[k],u,"取消",false);
+        art.ring(c,q.x[k],q.y[k],u,txt("取消","Cancel"),false);
     }
     // Fit beside the hologram's credit readout. Stack the three tabs on narrow displays.
     private boolean stackTabs(){return q.w*.5f-.45f*q.h-q.l<3.86f*q.u;}
@@ -512,7 +523,7 @@ final class SomPad extends TouchPad {
             Contact f=owner(GRID);
             if(f!=null&&f.drag&&Math.abs(f.x-f.sx)>.88f*u&&Math.abs(f.x-f.sx)>Math.abs(f.y-f.sy)*1.2f&&
                     (f.sector==SomStation.SHOP||f.sector==SomStation.TREE))
-                art.tag(c,q.w*.5f,q.b-.62f*u,u,1.9f,f.x<f.sx?"← 下页":"上页 →",true);
+                art.tag(c,q.w*.5f,q.b-.62f*u,u,1.9f,f.x<f.sx?txt("← 下页","← Next page"):txt("上页 →","Previous page →"),true);
             if(feedbackEnd>now()){
                 art.rect(c,fx,fy,.88f*u,.88f*u,.17f*u,0x155ffbff,SKY);
                 if(!feedback.isEmpty())art.tag(c,fx,Math.max(q.t+u,fy-.95f*u),u,2.15f,feedback,false);
@@ -526,41 +537,41 @@ final class SomPad extends TouchPad {
             for(int k=BAG;k<=PAUSE;k++)tag(c,k);
             int[] slots=q.others(s);
             for(int n=0;n<3;n++)if(slots[n]>=0)card(c,slots[n],q.cardX(n),q.cardY(n),false);
-            art.tag(c,handButtonX(),handButtonY(),u,1.64f,"手柄",false);
-            if(zeroMode)art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,"回正",false);
-            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
-            button(c,RIG,rig!=null&&rig.held&&rigGuide(rig)?"指路":"收起");return;
+            art.tag(c,handButtonX(),handButtonY(),u,1.64f,txt("手柄","Gamepad"),false);
+            if(zeroMode)art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,txt("回正","Recenter"),false);
+            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,txt("起飞/降落","Take off/Land"),false);
+            button(c,RIG,rig!=null&&rig.held&&rigGuide(rig)?txt("指路","Locator"):txt("收起","Collapse"));return;
         }
         if(rig==null){
             float z=q.unit(RIG);art.opacity=q.alpha[RIG];
             art.rect(c,q.x[RIG],q.y[RIG],1.04f*z,1.04f*z,.52f*z,0x73092230,0x8885e7ec);
             art.text(c,q.x[RIG],q.y[RIG],.297f*z,"RIG",0xb8c6fbff);art.opacity=100;
-        }else button(c,RIG,rig.held?(rigGuide(rig)?"指路":"RIG"):"RIG");
+        }else button(c,RIG,rig.held?(rigGuide(rig)?txt("指路","Locator"):"RIG"):"RIG");
         if(route>=0){
-            art.tag(c,q.w*.5f,q.t+.7f*u,u,2.64f,"结束指路  ×",false);
+            art.tag(c,q.w*.5f,q.t+.7f*u,u,2.64f,txt("结束指路  ×","End locator  ×"),false);
         }
         if(q.navAlways)tag(c,NAV);
         if(q.pauseAlways)tag(c,PAUSE);
-        button(c,USE,q.swipes?ACTIONS[q.map[0]]:"交互");button(c,TK,s[3]!=0?"解除":"念力");
+        button(c,USE,q.swipes?actionLabel(q.map[0]):txt("交互","Interact"));button(c,TK,s[3]!=0?txt("解除","Release"):txt("念力","Kinesis"));
         if(!zeroMode){art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;}
         if(s[21]!=0&&!aim&&s[2]==0&&s[3]==0){
             art.hint(c,q.w*.5f,q.h*.49f,q.h,owner(WORLD)!=null);
         }
         if(feedbackEnd>now()&&!feedback.isEmpty())art.tag(c,fx,Math.max(q.t+u,fy-.95f*u),u,1.65f,feedback,true);
         if(zeroMode){
-            art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,"回正",false);
-            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,"起飞/降落",false);
+            art.tag(c,zeroCenterX(),zeroCenterY(),u,1.72f,txt("回正","Recenter"),false);
+            art.tag(c,zeroButtonX(),zeroButtonY(),u,2.18f,txt("起飞/降落","Take off/Land"),false);
             Contact z=owner(USE);
-            if(z!=null&&(!z.drag||z.slot<0))art.tag(c,q.x[USE],q.y[USE]-.98f*u,u,1.7f,"上滑回正 / 下滑着地",false);
+            if(z!=null&&(!z.drag||z.slot<0))art.tag(c,q.x[USE],q.y[USE]-.98f*u,u,1.7f,txt("上滑回正 / 下滑着地","Swipe up: recenter / down: land"),false);
         }
         if(aim){
-            button(c,AIM,"退瞄");
+            button(c,AIM,txt("退瞄","Lower weapon"));
             int type=s[16]==0?0:q.item(s,s[16]-1);
-            if(type!=0&&s[3]==0)button(c,ALT,toggle(type)?"切换":"副模式");
-            button(c,FIRE,s[3]!=0?"投射":"开火");
+            if(type!=0&&s[3]==0)button(c,ALT,toggle(type)?txt("切换","Switch"):txt("副模式","Alt fire"));
+            button(c,FIRE,s[3]!=0?txt("投射","Launch"):txt("开火","Fire"));
             if(ready()){
-                if(s[16]>0)button(c,RELOAD,"换弹");
-                button(c,STASIS,"静滞");
+                if(s[16]>0)button(c,RELOAD,txt("换弹","Reload"));
+                button(c,STASIS,txt("静滞","Stasis"));
                 if(charged()&&!q.hidden[CHARGE]){
                     art.opacity=q.alpha[CHARGE];art.anchor(c,q.x[CHARGE],q.y[CHARGE],q.unit(CHARGE));art.opacity=100;
                 }
@@ -568,7 +579,7 @@ final class SomPad extends TouchPad {
             if(q.edge&&now()-aimStart<1050){
                 float x=q.r-.035f*u;
                 art.rect(c,x,q.h*.5f,.05f*u,1.03f*u,.02f*u,0xb077edf2,0);
-                art.text(c,x-.63f*u,q.h*.5f,.23f*u,s[3]!=0?"轻点放下":"轻点退瞄",0xc2c6fbff);
+                art.text(c,x-.63f*u,q.h*.5f,.23f*u,s[3]!=0?txt("轻点放下","Tap to drop"):txt("轻点退瞄","Tap to lower weapon"),0xc2c6fbff);
             }
         }
         utility(c);
@@ -724,7 +735,10 @@ final class SomPad extends TouchPad {
                 // the high experimental range follows the same soft curve.
                 float aimFactor=1.5f*sensitivityCurve(q.aimSpeed);
                 // Zero-G deliberately reuses normal sensitivity.
-                float delta=gain*(aim?aimFactor:1)/q.h;
+                // Touch screens need more travel per sample than a physical
+                // stick. Keep the multiplier independent from the launcher
+                // percentage so the high experimental values remain useful.
+                float delta=2.0f*gain*(aim?aimFactor:1)/q.h;
                 if(x!=a||y!=b)game.nativeOverlaySwipe((x-a)*delta,(b-y)*delta);
             }
         }
@@ -745,8 +759,8 @@ final class SomPad extends TouchPad {
     private void zeroInteract(Contact f,long held){
         if(!zeroMode)return;
         int dir=f.drag?f.slot:-1;
-        if(dir==1)zeroAxis(0,-32767,"回正");
-        else if(dir==2)zeroAxis(0,32767,"着地");
+        if(dir==1)zeroAxis(0,-32767,txt("回正","Recenter"));
+        else if(dir==2)zeroAxis(0,32767,txt("着地","Land"));
     }
     private void openPanel(int k){
         expanded=false;disarm();stick.clear();cancelPath();
@@ -780,8 +794,8 @@ final class SomPad extends TouchPad {
             case 11: zeroRigAction();break;
             default:return;
         }
-        if(action==1)showFeedback(f.sx,f.sy,"交互");
-        else if(index!=0)showFeedback(f.sx,f.sy,ACTIONS[action]);
+        if(action==1)showFeedback(f.sx,f.sy,txt("交互","Interact"));
+        else if(index!=0)showFeedback(f.sx,f.sy,actionLabel(action));
     }
     private void finish(Contact f){
         int k=f.kind;long held=now()-f.down;
@@ -840,7 +854,7 @@ final class SomPad extends TouchPad {
             return;
         }
         if(k==ZG){if(held<700)zeroRigAction();return;}
-        if(k==ZC){if(held<700)zeroAxis(0,-32767,"回正");return;}
+        if(k==ZC){if(held<700)zeroAxis(0,-32767,txt("回正","Recenter"));return;}
         if(k==STRIKE){
             int swipe=s[3]==0?SomLayout.swipe(f.x-f.sx,f.y-f.sy,.43f*q.u):0;
             if(q.dv&&s[3]==0&&!aim&&!f.drag&&held<325)swipe=1;

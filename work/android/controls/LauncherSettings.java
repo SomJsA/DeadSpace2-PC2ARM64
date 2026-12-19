@@ -340,7 +340,7 @@ final class LauncherSettings {
                 line(body,button("查看许可文本",()->{page=4;build();},false),17);
             }else{
                 if(page==0){
-                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look, aim and zero-G sensitivity are separate and shared by both touch schemes."));
+                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，无重力沿用视角灵敏度，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look, aim and zero-G sensitivity are separate and shared by both touch schemes."));
                     title(UiLang.section("操控"));
                     field(LauncherSettings.this.findField("mode"));
                     int mode=value("mode");
