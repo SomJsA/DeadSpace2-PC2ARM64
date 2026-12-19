@@ -41,8 +41,8 @@ final class SomPad extends TouchPad {
     private final long[] pulses=new long[17],keys=new long[256];
     private final Runnable tick=this::poll;
     private boolean running,manual,expanded,aim,active,zeroMode;
-    private float gain=1,zeroGain=1;
-    private int aimPercent=100,zeroPercent=100;
+    private float gain=1;
+    private int aimPercent=100;
     private int zeroRx,zeroRy;
     private long zeroAxisUntil;
     private int screen,route=-1,steps,pending,melee;
@@ -63,12 +63,17 @@ final class SomPad extends TouchPad {
         for(int v:SPEEDS)if(v==percent){q.aimSpeed=percent;Log.i("SomJs","launcherAimSensitivity="+percent+"%");return;}
         Log.w("SomJs","invalid launcher aim sensitivity="+percent);
     }
-    void setLauncherSensitivities(int normal,int aim,int zero){
-        gain=.01f*SomLayout.clip(normal,25,300);
-        zeroPercent=(int)SomLayout.clip(zero,25,300);
-        zeroGain=.01f*zeroPercent;
+    private static float sensitivityCurve(int percent){
+        float p=SomLayout.clip(percent,25,2500);
+        // Keep the familiar linear response through 300%, then soften the
+        // experimental range so a very high touch value stays controllable.
+        if(p<=300f)return p/100f;
+        return 3f+(float)Math.sqrt((p-300f)/100f);
+    }
+    void setLauncherSensitivities(int normal,int aim){
+        gain=sensitivityCurve(normal);
         for(int v:SPEEDS)if(v==aim){aimPercent=v;q.aimSpeed=v;break;}
-        Log.i("SomJs","sens normal="+Math.round(gain*100)+" aim="+aimPercent+" zero="+zeroPercent);
+        Log.i("SomJs","sens normal="+normal+" aim="+aimPercent+" zero=normal");
     }
     @Override protected void onSizeChanged(int w,int h,int ow,int oh){
         super.onSizeChanged(w,h,ow,oh);layoutHud();
@@ -715,12 +720,11 @@ final class SomPad extends TouchPad {
                 if(f.drag)walk(f,dx/u,-dy/u);
             }else if(f.kind==LOOK&&f.drag){
                 float a=first?f.sx:f.x,b=first?f.sy:f.y;
-                // Aim is intentionally steeper than the old linear mapping.
-                // At the default normal sensitivity, 200% is about 3x the
-                // previous aimed speed and 300% is about 4.5x. Historical
-                // MotionEvent samples below preserve fast short swipes.
-                float aimFactor=1.5f*q.aimSpeed/100f;
-                float delta=(zeroMode?zeroGain:gain*(aim?aimFactor:1))/q.h;
+                // Aim keeps the existing 1.5x relationship at 100%, while
+                // the high experimental range follows the same soft curve.
+                float aimFactor=1.5f*sensitivityCurve(q.aimSpeed);
+                // Zero-G deliberately reuses normal sensitivity.
+                float delta=gain*(aim?aimFactor:1)/q.h;
                 if(x!=a||y!=b)game.nativeOverlaySwipe((x-a)*delta,(b-y)*delta);
             }
         }

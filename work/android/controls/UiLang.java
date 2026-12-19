@@ -53,7 +53,7 @@ final class UiLang {
             case "subtitles": return "Subtitles"; case "MusicVol": return "Music volume";
             case "SFXVol": return "Sound effects volume"; case "VoiceVol": return "Voice volume";
             case "sensitivity": return "Look sensitivity"; case "aimSensitivity": return "Aim sensitivity";
-            case "zeroSensitivity": return "Zero-G sensitivity"; case "opacity": return "Touch opacity";
+            case "opacity": return "Touch opacity";
             case "invertX": return "Invert horizontal look"; case "invertY": return "Invert vertical look";
             case "assist": return "Aim assist"; case "history": return "Stick input history fix";
             case "abxy": return "ABXY layout"; case "skip": return "Skip intro marker";
@@ -72,8 +72,7 @@ final class UiLang {
             case "fxaa": return "FXAA, SMAA 1x or off. Higher supersampling can improve edges but costs memory and GPU time.";
             case "supersample": return "Renders above the output resolution, then resolves down. 2x is the sharpest and most expensive option.";
             case "sharpen": return "Adds a post-process edge pass. Too much can make ringing and aliasing more visible.";
-            case "aimSensitivity": return "Aim uses a steeper curve. 200% is about 3x the previous aimed speed at normal=100. 250% and 300% are faster options.";
-            case "zeroSensitivity": return "Used while the game reports a zero-gravity state. It is separate from normal and aim sensitivity.";
+            case "aimSensitivity": return "Aim uses a steeper curve. 200% is about 3x the previous aimed speed at normal=100. Values above 300% use a softened experimental curve.";
             case "fontScale": return "Marker Patch subtitle scale. Larger Chinese subtitles can split into additional segments or exceed the safe area.";
             case "history": return "Enables the joystick input-history compatibility fix.";
             case "abxy": return "Swaps the ABXY labels and touch hit positions together.";
@@ -85,8 +84,12 @@ final class UiLang {
     static String label(String id, int index, String zh) {
         if (!english()) return zh;
         if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Dual stick"}[index];
-        if ("sensitivity".equals(id)||"aimSensitivity".equals(id)||"zeroSensitivity".equals(id)) {
-            String[] values={"40%","50%","65%","75%","85%","100%","115%","125%","150%","175%","200%","250%","300% (experimental)","350% (experimental)","400% (experimental)","500% (experimental)"};
+        if ("sensitivity".equals(id)) {
+            String[] values={"50%","75%","100%","125%","150%","175%","200%","250%","300% (experimental)","400% (experimental)","500% (experimental)","750% (experimental)","1000% (experimental)","1250% (experimental)","1500% (experimental)"};
+            return values[Math.min(index,values.length-1)];
+        }
+        if ("aimSensitivity".equals(id)) {
+            String[] values={"40%","50%","65%","75%","85%","100%","115%","125%","150%","175%","200%","250%","300% (experimental)","350% (experimental)","400% (experimental)","500% (experimental)","750% (experimental)","1000% (experimental)","1250% (experimental)","1500% (experimental)","1750% (experimental)","2000% (experimental)","2250% (experimental)","2500% (experimental)"};
             return values[Math.min(index,values.length-1)];
         }
         if ("resolution".equals(id)) return new String[]{"Native 1:1","Smart 540p","Smart 720p","Smart 900p","Smart 1080p"}[index];
@@ -98,8 +101,6 @@ final class UiLang {
         if ("sharpen".equals(id)) return new String[]{"Off","Low","Medium","High"}[index];
         if ("fontScale".equals(id)) return new String[]{"Original cap","Match resolution · 1x","Match resolution · 1.1x","Match resolution · 1.25x","Match resolution · 1.5x","Match resolution · 1.75x"}[index];
         if ("aimSensitivity".equals(id)&&index==10) return "200% · about 3x previous aim";
-        if ("aimSensitivity".equals(id)&&index==12) return "300% · experimental";
-        if ("zeroSensitivity".equals(id)&&index==8) return "300% · experimental";
         return zh.replace("（实验）"," (experimental)").replace("×","x").replace("游戏默认","Game default");
     }
     static String[] labels(String id, String[] zh) { String[] out=new String[zh.length]; for(int i=0;i<zh.length;i++)out[i]=label(id,i,zh[i]); return out; }

@@ -8,7 +8,8 @@ final class SomLayout {
     static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳","起飞/落地"};
     // Aim values use a steeper camera curve in SomPad. 200% is about 3x the
     // previous aimed speed at normal=100, while 250% and 300% go higher.
-    static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500};
+    static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500,
+            600,750,900,1100,1300,1500,1750,2000,2250,2500};
     static final int[] SIZES={75,85,100,115,122,125,150};
     static final int[] ALPHAS={25,40,55,70,85,100};
     static final int[] HOLDS={100,140,180,215,260,320};

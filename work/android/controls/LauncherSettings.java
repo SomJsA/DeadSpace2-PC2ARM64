@@ -103,15 +103,15 @@ final class LauncherSettings {
     int value(String key){for(Field f:items)if(key.equals(f.id))return f.value();throw new IllegalArgumentException(key);}
     private Field findField(String key){for(Field f:items)if(key.equals(f.id))return f;throw new IllegalArgumentException(key);}
     int[] snapshot(int cap){
-        // aimSensitivity, zeroSensitivity and stateOverlay are Java-side options.  The
+        // aimSensitivity and stateOverlay are Java-side options.  The
         // native R34 settings ABI predates both fields and requires its exact
         // fixed-length snapshot.  Passing either one shifts the following
         // values and makes nativeSettings reject the whole launch.
         int count=0;for(Field f:items)
-            if(!"aimSensitivity".equals(f.id)&&!"zeroSensitivity".equals(f.id)&&!"stateOverlay".equals(f.id))count++;
+            if(!"aimSensitivity".equals(f.id)&&!"stateOverlay".equals(f.id))count++;
         int[] v=new int[count];int at=0;
         for(Field f:items){
-            if("aimSensitivity".equals(f.id)||"zeroSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
+            if("aimSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
             // The native ABI only knows the SomPad family (3). Profile 4 lives entirely in Java.
             v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&f.value()==SomProfiles.DV?SomProfiles.SOM:
                 "mode".equals(f.id)&&f.value()==GamepadState.MODE?2:f.value();
@@ -344,7 +344,6 @@ final class LauncherSettings {
                     title(UiLang.t("详细设置","Detailed settings"));
                     field(LauncherSettings.this.findField("sensitivity"));
                     field(LauncherSettings.this.findField("aimSensitivity"));
-                    field(LauncherSettings.this.findField("zeroSensitivity"));
                     field(LauncherSettings.this.findField("opacity"));
                     line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),10);
                     title(UiLang.t("小巧思方案","Compact schemes"));
