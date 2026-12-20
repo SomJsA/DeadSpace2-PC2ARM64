@@ -54,7 +54,7 @@ The Save Manager imports and exports raw `.deadspace2saved` files. Android also 
 - 开发记录使用 `dev-020` 这样的编号。只做分析或实测的轮次会标出复用的安装包。
 - 历史安装包记录保留实际的 `0.2.x-internal` 版本名及 Android versionCode。首批补录的末项是 [dev-044](docs/versions/dev-044.json)，对应 `0.2.21-internal`（23）。
 - `R` 前缀预留给项目所有者确定的正式版。开发记录和测试包均不自动取得正式版编号。
-- iOS 独立出包。Android 版本更新时同步源码和开发记录，不自动构建或分发 iOS。
+- Android 与 iOS 作为同一发行单元同步构建、测试和分发。
 
 ## 工程目录
 
