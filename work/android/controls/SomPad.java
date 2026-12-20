@@ -269,11 +269,12 @@ final class SomPad extends TouchPad {
                 else if(key!=0)panel.stop();
             }
             if(screen>=2&&direct.moving()&&fingers.size()==0&&hasWindowFocus()){
-                int id=direct.target(),result=direct.poll(game,s,t);
+                boolean confirmReady=!direct.confirming()||!panel.guarded(t)&&live()&&direct.focused(check);
+                int id=direct.target(),result=direct.poll(game,s,t,confirmReady);
                 if(result!=0){
                     java.util.Arrays.fill(pulses,0,4,0L);
                     Log.i("SomJs","point ack="+result+" goal="+id+" elapsedMs="+direct.elapsed(t));
-                    if(result==2&&!panel.guarded(t)&&live()){panel.applied(t);pulse(A,94);showFeedback(fx,fy,"购买");buzz(false);}
+                    if(result==2){panel.applied(t);pulse(A,94);showFeedback(fx,fy,txt("购买","Buy"));buzz(false);}
                     if(result<0)showFeedback(fx,fy,"未选中");
                 }
             }
@@ -379,7 +380,7 @@ final class SomPad extends TouchPad {
         }else if(ay>ax&&f.sector==SomStation.SHOP&&ay>=.62f){
             int rows=(dy<0?1:-1)*(ay>1.85f?2:1);
             if(direct.scroll(game,s,rows,now())){
-                startSelection();
+                startSelection(s);
                 showFeedback(f.x,f.y,dy<0?txt("向下滚动","Scroll down"):txt("向上滚动","Scroll up"));buzz(true);
                 Log.i("SomJs","scroll rows="+rows+" target="+direct.target());return;
             }
@@ -388,23 +389,23 @@ final class SomPad extends TouchPad {
         direct.reset(game);pulse(key,88);buzz(true);
         Log.i("SomJs","facility drag key="+key);
     }
-    private void startSelection(){
-        int dir=direct.transition(s);
+    private void startSelection(int[] snapshot){
+        int dir=direct.transition(snapshot);
         if(dir!=0){
             Log.i("SomJs","focus edge="+dir+" to="+direct.target());
             pulse(dir,68);
         }
     }
-    private void selectAt(Contact f){
-        int id=SomStation.hit(s,f.x,f.y,q.w,q.h);
-        int from=SomStation.id(s,f.sector);
+    private void selectAt(Contact f,int[] snapshot){
+        int id=SomStation.hit(snapshot,f.x,f.y,q.w,q.h);
+        int from=SomStation.id(snapshot,f.sector);
         if(id<=0){direct.reset(game);Log.i("SomJs","blank cell");return;}
         if(f.sector==SomStation.CHOOSER){
-            direct.reset(game);station.tap(s,f.x,f.y,q.w,q.h,now());
-        }else if(!direct.select(game,s,id,f.sector==SomStation.SHOP?s[34]:0,f.x,f.y,q.u,now(),true)){
+            direct.reset(game);station.tap(snapshot,f.x,f.y,q.w,q.h,now());
+        }else if(!direct.select(game,snapshot,id,f.sector==SomStation.SHOP?snapshot[34]:0,f.x,f.y,q.u,now(),true)){
             showFeedback(f.x,f.y,"请再点一次");return;
         }
-        if(f.sector!=SomStation.CHOOSER)startSelection();
+        if(f.sector!=SomStation.CHOOSER)startSelection(snapshot);
         showFeedback(f.x,f.y,"");buzz(true);
         Log.i("SomJs","point page="+f.sector+" from="+from+" target="+id);
     }
@@ -882,8 +883,14 @@ final class SomPad extends TouchPad {
             return;
         }
         boolean shopGrid=k==GRID&&screen==3&&f.sector==SomStation.SHOP;
-        if((k==GRID||k==KEY||k==CROSS)&&(!live()||!shopGrid&&f.version!=panel.version)){direct.reset(game);return;}
-        if(shopGrid&&(f.sector!=SomStation.page(s)||f.epoch!=s[20]||f.context!=s[33]||f.top!=s[34]||f.catalog!=s[40])){
+        if(shopGrid){
+            // Selection may change between two taps. The same catalog window still owns the contact.
+            game.nativeSom(check);
+            if(check[0]==0||(check[1]&0x40000000)!=0||f.sector!=SomStation.page(check)||f.epoch!=check[20]||
+                    f.context!=check[33]||f.top!=check[34]||f.catalog!=check[40]||f.drag&&!panel.matches(check)){
+                direct.reset(game);return;
+            }
+        }else if((k==GRID||k==KEY||k==CROSS)&&(!live()||f.version!=panel.version)){
             direct.reset(game);return;
         }
         if(k==CROSS){
@@ -909,8 +916,9 @@ final class SomPad extends TouchPad {
                     grid.tap(f.x,f.y,q,now());
                     Log.i("SomJs","inventory focus="+s[30]+" target="+SomGrid.cell(f.x,f.y,q.w,q.h));
                 }
+                else if(held<365&&shopGrid)selectAt(f,check);
                 else if(held<365&&screen>=2&&f.sector!=0&&f.sector==SomStation.page(s)&&
-                        f.epoch==s[20]&&f.context==s[33]&&f.top==s[34])selectAt(f);
+                        f.epoch==s[20]&&f.context==s[33]&&f.top==s[34])selectAt(f,s);
                 else direct.reset(game);
                 break;
             case OUT: expanded=false;break;

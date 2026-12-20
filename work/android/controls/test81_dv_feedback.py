@@ -1,4 +1,4 @@
-"""Exercise the R61 ship sources against a recording overlay and controllable clock."""
+"""Exercise the compact controls against a recording overlay and controllable clock."""
 from pathlib import Path
 import ast
 import sys
@@ -9,7 +9,7 @@ from build48 import v
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SRC = Path(sys.argv[1])
-EVIDENCE = ROOT / "evidence/r61/host"
+EVIDENCE = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "evidence/r62/host"
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 JAVA = Path(v.ENV["JAVA_HOME"]) / "bin"
 

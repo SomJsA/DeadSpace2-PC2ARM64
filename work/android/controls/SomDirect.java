@@ -10,6 +10,7 @@ final class SomDirect {
     private boolean confirm,edgePending;
     private float x,y;
     boolean moving(){return goal!=0;}
+    boolean confirming(){return confirm;}
     int target(){return goal;}
     long elapsed(long now){return now-started;}
     void reset(GameActivity game){
@@ -32,6 +33,9 @@ final class SomDirect {
            (page==SomStation.LIST?s[34]==count:
             page==SomStation.TREE?s[33]==tab&&s[36]==count:
             page==SomStation.SHOP&&s[33]==tab&&count==s[40]);
+    }
+    boolean focused(int[] s){
+        return inContext(s)&&goal==SomStation.id(s,page)&&(page!=SomStation.SHOP||top==s[34]);
     }
     boolean select(GameActivity game,int[] s,int id,int offset,float px,float py,float unit,long t,boolean tap){
         int k=SomStation.page(s);
@@ -81,10 +85,10 @@ final class SomDirect {
         return select(game,s,id,off,0,0,0,t,false);
     }
     // 0 pending, 1 moved, 2 second tap acknowledged, -1 invalidated.
-    int poll(GameActivity game,int[] s,long t){
+    int poll(GameActivity game,int[] s,long t,boolean allowConfirm){
         if(goal==0)return 0;
         if(t>until||!inContext(s)){reset(game);return -1;}
-        if(goal!=SomStation.id(s,page)||(page==SomStation.SHOP&&top!=s[34]))return 0;
+        if(!focused(s)||confirm&&!allowConfirm)return 0;
         boolean buy=confirm&&page==SomStation.SHOP&&tab==0&&t>=blocked;
         confirm=edgePending=false;goal=0;
         if(buy){lockOut(game,t);return 2;}

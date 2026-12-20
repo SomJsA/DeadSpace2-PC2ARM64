@@ -54,11 +54,12 @@ public final class DVFeedbackTest extends TouchTest {
         java.lang.reflect.Field expiry=SomPad.class.getDeclaredField("feedbackEnd");
         expiry.setAccessible(true);ok(expiry.getLong(pad)==0,"single interact did not enqueue any overlay feedback");
     }
-    private static void shop(boolean dv,int tab){
+    private static void openShop(boolean dv,int tab){
         init(dv);
         g.s[4]=3;g.s[20]=2;g.s[32]=8;g.s[33]=tab;g.s[37]=6;g.s[38]=3;g.s[39]=1;g.s[40]=16;
-        tick(340);tick(260);
+        tick(32);
     }
+    private static void shop(boolean dv,int tab){openShop(dv,tab);tick(568);}
     private static void cell(int edge,float x){
         event(edge,0,x,324);
     }
@@ -84,11 +85,26 @@ public final class DVFeedbackTest extends TouchTest {
         tick(401);cell(0,1084);SystemClock.t+=9;cell(1,1084);
         tick(30);ok((g.buttons&4096)==0,"expired pair never buys");
     }
+    private static void shopRaces(boolean dv){
+        shop(dv,0);cell(0,1198);SystemClock.t+=8;cell(1,1198);
+        cell(0,1198);g.s[36]=1;SystemClock.t+=8;cell(1,1198);
+        tick(12);ok(g.requests==1&&(g.buttons&4096)!=0,"focus changes between overlay poll and second pointer-up");
+
+        openShop(dv,0);cell(0,1084);SystemClock.t+=8;cell(1,1084);
+        cell(0,1084);SystemClock.t+=8;cell(1,1084);
+        tick(12);ok((g.buttons&4096)==0,"shop transition guard delays confirm");
+        tick(192);ok((g.buttons&4096)!=0,"valid double tap survives the transition guard");
+
+        openShop(dv,0);cell(0,1084);SystemClock.t+=8;cell(1,1084);
+        cell(0,1084);SystemClock.t+=8;cell(1,1084);
+        tick(12);g.s[33]=1;tick(212);
+        ok((g.buttons&4096)==0,"pending purchase is canceled on tab change");
+    }
     public static void main(String[] args)throws Exception{
         poll=SomPad.class.getDeclaredMethod("poll");poll.setAccessible(true);
         for(boolean dv:new boolean[]{false,true}){
-            rig(dv);reload(dv);flight(dv);quickPair(dv);
+            rig(dv);reload(dv);flight(dv);quickPair(dv);shopRaces(dv);
         }
-        System.out.println("PASS "+checks+" R61 checks for SomJs and DV");
+        System.out.println("PASS "+checks+" compact-control checks for SomJs and DV");
     }
 }
