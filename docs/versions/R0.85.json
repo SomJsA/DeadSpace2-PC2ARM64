@@ -1,8 +1,8 @@
 {
-  "tag": "R0.9",
-  "title": "R0.9 \u516c\u5f00\u6d4b\u8bd5\u7248",
+  "tag": "R0.85",
+  "title": "R0.85",
   "version": "0.85",
-  "channel": "public test",
+  "channel": "stable",
   "android": {
     "packageId": "com.somjs.ds2.android",
     "build": 67,
@@ -21,25 +21,25 @@
       "bytes": 43193413,
       "sha256": "81193ef35849d81816f5c4d233a160bc33ec9faeca3f28e1919e1de400e9a9f4"
     },
-    "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa": {
+    "SomJs-DS2-arm64-iOS-0.85-R0.85-LC.ipa": {
       "bytes": 33763685,
       "sha256": "6d796258da6e2e9d427bfe11b6b016b94584fd9a12be06ea819fd310c1ae8c7e"
     },
-    "DS2-R0.9-Guide.en.html": {
+    "DS2-R0.85-Guide.en.html": {
       "bytes": 6793,
-      "sha256": "60d0713dc9c429feca377b7e73618f4d1f6da9d914fe9220852be80030319cfb"
+      "sha256": "56b4213a39610cb384e095aad073c93b71986b622b237254782b361ecaaa3b7f"
     },
-    "DS2-R0.9-Guide.zh-Hans.html": {
-      "bytes": 5273,
-      "sha256": "0688978c2c5faef91ab52e1934e12c0fba90829ec0ad9c73cf7fd34cd3388213"
+    "DS2-R0.85-Guide.zh-Hans.html": {
+      "bytes": 5253,
+      "sha256": "6a57d64a2162d8b00998e585baef7b37430270c40d452d7e54495916e48fcd56"
     },
-    "SomJs-DS2-Android-R0.9-Tester.zip": {
-      "bytes": 43199816,
-      "sha256": "bc737eea9e5101b3071d9199d224b1ce3fa97150ccafc94ad97a273507275a90"
+    "SomJs-DS2-Android-R0.85-Tester.zip": {
+      "bytes": 43199806,
+      "sha256": "0781586923d077a30201eafb30d72cb6e5cdddc9b503c0c6c0e5b6bf741c8e7e"
     },
-    "SomJs-DS2-iOS-R0.9-Tester.zip": {
-      "bytes": 33770100,
-      "sha256": "ef9d3ba66a587fba1cd449de8bb591f63c7d5c106a71c45cc82410ff28175fe4"
+    "SomJs-DS2-iOS-R0.85-Tester.zip": {
+      "bytes": 33770092,
+      "sha256": "62c073fb41ab70dd9a727a92165be5763b5174c23298c0ad8e8b7ac64106009d"
     }
   }
 }

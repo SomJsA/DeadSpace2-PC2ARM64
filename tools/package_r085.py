@@ -1,4 +1,4 @@
-"""Verify both mobile packages and assemble the fixed R0.9 public test release."""
+"""Verify both mobile packages and assemble the fixed R0.85 formal release."""
 
 import json
 import plistlib
@@ -11,11 +11,12 @@ from patch_ds2_clflush import verify_fixed
 
 
 BUILDS = ROOT / "work/build/r09"
-DIST = ROOT / "deliverables/R0.9"
+DIST = ROOT / "deliverables/R0.85"
 DOCS = ROOT / "docs/versions"
 ANDROID = "SomJs-DS2-Android-arm64-0.85.apk"
-IOS = "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa"
-RELEASE_TITLE = "R0.9 公开测试版"
+IOS_SOURCE = "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa"
+IOS = "SomJs-DS2-arm64-iOS-0.85-R0.85-LC.ipa"
+RELEASE_TITLE = "R0.85"
 
 
 def android():
@@ -41,12 +42,12 @@ def ios():
     base = BUILDS / "ios/hud-mac-out"
     report = json.loads((base / "artifact-sha256.json").read_text(encoding="utf-8"))
     objects = json.loads((base / "object-verification.json").read_text(encoding="utf-8"))
-    data = (base / IOS).read_bytes()
-    assert entry(data) == report['artifacts'][IOS]
+    data = (base / IOS_SOURCE).read_bytes()
+    assert entry(data) == report['artifacts'][IOS_SOURCE]
     assert report['strict_ad_hoc'] and report['ipa_crc_ok'] and report['symbols_crc_ok']
     assert objects['aot_count'] == 806 and objects['aot_unchanged'] and objects['host_count'] == 71
     assert set(objects['host_changes']) == {'DS2CompactPad.m', 'ios_screen.m'}
-    with ZipFile(base / IOS) as archive:
+    with ZipFile(base / IOS_SOURCE) as archive:
         assert archive.testzip() is None
         info = plistlib.loads(archive.read(APP + 'Info.plist'))
         assert (info['CFBundleShortVersionString'], info['CFBundleVersion'], info['CFBundleIdentifier']) == (
@@ -60,9 +61,9 @@ def ios():
 
 
 def guide(language):
-    content = (DOCS / f'r0.9-guide.{language}.md').read_text(encoding='utf-8')
+    content = (DOCS / f'r0.85-guide.{language}.md').read_text(encoding='utf-8')
     body = markdown.markdown(content, extensions=['tables', 'fenced_code'])
-    title = RELEASE_TITLE if language == 'zh-Hans' else 'DS2 R0.9 Public Test Build'
+    title = RELEASE_TITLE if language == 'zh-Hans' else 'DS2 R0.85 Official Release'
     return f'''<!DOCTYPE html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>
@@ -77,7 +78,7 @@ th{{color:var(--accent)}}code{{color:var(--accent);overflow-wrap:anywhere}}li{{m
 
 
 def kit(platform, installer, data, guides):
-    name = f'SomJs-DS2-{platform}-R0.9-Tester.zip'
+    name = f'SomJs-DS2-{platform}-R0.85-Tester.zip'
     content = {installer: data, **guides}
     content['SHA256SUMS.txt'] = checksums(content)
     with ZipFile(DIST / name, 'w') as archive:
@@ -92,18 +93,18 @@ def main():
     DIST.mkdir(parents=True, exist_ok=True)
     apk, android_record = android()
     ipa, ios_record = ios()
-    guides = {f'DS2-R0.9-Guide.{language}.html': guide(language) for language in ('en', 'zh-Hans')}
+    guides = {f'DS2-R0.85-Guide.{language}.html': guide(language) for language in ('en', 'zh-Hans')}
     files = {ANDROID: apk, IOS: ipa, **guides}
     files.update((kit('Android', ANDROID, apk, guides), kit('iOS', IOS, ipa, guides)))
     for name, data in files.items():
         (DIST / name).write_bytes(data)
     (DIST / 'SHA256SUMS.txt').write_bytes(checksums(files))
-    required = {ANDROID, IOS, 'DS2-R0.9-Guide.en.html', 'DS2-R0.9-Guide.zh-Hans.html',
-                'SomJs-DS2-Android-R0.9-Tester.zip', 'SomJs-DS2-iOS-R0.9-Tester.zip'}
+    required = {ANDROID, IOS, 'DS2-R0.85-Guide.en.html', 'DS2-R0.85-Guide.zh-Hans.html',
+                'SomJs-DS2-Android-R0.85-Tester.zip', 'SomJs-DS2-iOS-R0.85-Tester.zip'}
     assert required.issubset(files) and len(files) == 6
-    summary = {'tag': 'R0.9', 'title': RELEASE_TITLE, 'version': '0.85', 'channel': 'public test',
+    summary = {'tag': 'R0.85', 'title': RELEASE_TITLE, 'version': '0.85', 'channel': 'stable',
                'android': android_record, 'ios': ios_record, 'files': {name: entry(data) for name, data in files.items()}}
-    (DOCS / 'R0.9.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8', newline='\n')
+    (DOCS / 'R0.85.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(f'Checked {len(files)} artifacts in {DIST}')
 
 

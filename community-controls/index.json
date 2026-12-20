@@ -2,13 +2,13 @@
   "format": 1,
   "android": {
     "version": "0.85",
-    "tag": "R0.9",
+    "tag": "R0.85",
     "asset": "SomJs-DS2-Android-arm64-0.85.apk"
   },
   "ios": {
     "version": "0.85",
-    "tag": "R0.9",
-    "asset": "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa"
+    "tag": "R0.85",
+    "asset": "SomJs-DS2-arm64-iOS-0.85-R0.85-LC.ipa"
   },
   "profiles": [
     {
