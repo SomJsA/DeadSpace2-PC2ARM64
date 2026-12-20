@@ -61,7 +61,7 @@ def native(dest,source_text):
     assert b'default playback resolved to Android AAudio' in lib.read_bytes()
     (na/'proof.json').write_text(json.dumps(dict(previous=v.sha(N/'libds2.so'),source=v.sha(na/'dsound.c'),lib=v.sha(lib),identical_relink=True,reused=866),indent=2))
     return lib
-def sign(dest,raw,version,code):
+def sign(dest,raw,version,code,*,application_id='io.github.ds2port'):
     bt=v.BT
     apk=dest/('DS2Game-arm64-'+version+'.apk')
     aligned=dest/'aligned.apk'
@@ -73,7 +73,7 @@ def sign(dest,raw,version,code):
     assert cert==v.verify(OLD)
     v.run(bt/'zipalign.exe','-c','-P','16','4',apk)
     badge=v.run(bt/'aapt2.exe','dump','badging',apk)
-    assert "name='io.github.ds2port'" in badge and f"versionCode='{code}'" in badge and f"versionName='{version}'" in badge
+    assert f"package: name='{application_id}'" in badge and f"versionCode='{code}'" in badge and f"versionName='{version}'" in badge
     with zipfile.ZipFile(apk)as z:
         assert z.testzip() is None
         entries={n:v.sha(z.read(n)) for n in z.namelist() if not n.startswith('META-INF/')}

@@ -1,0 +1,30 @@
+{
+  "appId": "com.somjs.ds2.android",
+  "displayName": "DS2 Android",
+  "version": "0.2.58",
+  "code": 60,
+  "launchActivity": "com.somjs.ds2.android/io.github.ds2port.MainActivity",
+  "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+  "kind": "release",
+  "tag": "R58",
+  "priorAppId": "io.github.ds2port",
+  "files": {
+    "SomJs-DS2-Android-arm64-0.2.58.apk": {
+      "bytes": 43177029,
+      "sha256": "11cfa11b7b585c0feed376bfe0d155ffa36adc51395b843dd34db9991a4bb839"
+    },
+    "SomJs-DS2-Android-R58-Tester.zip": {
+      "bytes": 43185439,
+      "sha256": "ff482576978ce9a594dbb8cf5845fc50ab29e1cba123283e97e753591d1dc783"
+    },
+    "DS2-Android-R58-English-Guide.html": {
+      "bytes": 9301,
+      "sha256": "deabd33dc41d5229c6dfcd1af52cdad95de263b11245419d42f5a24a59d8a886"
+    },
+    "DS2-Android-R58-Controls.zh-Hans.html": {
+      "bytes": 6455,
+      "sha256": "2b6d098e07dc8eac0481c63dcdbce1647f88d35d394f39897e036def0adaf43c"
+    }
+  },
+  "r57UnchangedPayloads": "All native libraries and assets match R57 byte-for-byte."
+}

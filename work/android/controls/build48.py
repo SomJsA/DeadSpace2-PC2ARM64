@@ -52,7 +52,7 @@ def source(src):
     emit(f,v.change(s,'        guard.close();','''        if(!started && saveLease!=null)saveLease.close();
         guard.close();'''))
 
-def assemble(label,base,outroot,pin,version,code,make_source,add_screen,assets=None):
+def assemble(label,base,outroot,pin,version,code,make_source,add_screen,assets=None,*,application_id='io.github.ds2port'):
     assets=assets or {}
     assert re.fullmatch(r't[1-9][0-9]*',label)
     out=outroot/label
@@ -83,7 +83,7 @@ def assemble(label,base,outroot,pin,version,code,make_source,add_screen,assets=N
             if k in assets:z.write(assets[k],k)
             elif k.startswith(('assets/','lib/')):z.writestr(k,before.read(k))
         z.write(dex/'classes.dex','classes.dex')
-    meta=sign(out,raw,version,code)
+    meta=sign(out,raw,version,code,application_id=application_id)
     diff={k for k,h in meta['entries'].items() if parent['entries'].get(k)!=h}
     assert parent['signer']==meta['signer'] and set(meta['entries'])==set(parent['entries'])
     assert diff=={'AndroidManifest.xml','classes.dex',*assets}
