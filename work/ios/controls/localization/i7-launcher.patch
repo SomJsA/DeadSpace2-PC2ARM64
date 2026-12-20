@@ -1,0 +1,1214 @@
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -61,12 +61,12 @@
+ info.update({'DTPlatformName':'iphoneos','DTSDKName':'iphoneos'+sdk('--show-sdk-version'),'CFBundleSupportedPlatforms':['iPhoneOS']})
+ with (app/'Info.plist').open('wb') as fp: plistlib.dump(info,fp,fmt=plistlib.FMT_BINARY)
+ for f in Path('.').glob('Icon*.png'):shutil.copyfile(f,app/f.name)
+-for name in ['MarkerPatch-LICENSE.txt', 'MarkerPatch_Logo.png', 'Notices.txt', 'ds2-settings.json']:shutil.copyfile(name,app/name)
++for name in ['MarkerPatch-LICENSE.txt', 'MarkerPatch_Logo.png', 'Notices.txt', 'ds2-settings.json', 'ds2-settings.en.json', 'ds2-help.en.txt', 'ds2-help.zh.txt']:shutil.copyfile(name,app/name)
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('DS2Game-arm64-iOS-0.2.27-I6'+suffix+'.ipa')
+-symbols=out/('DS2-iOS-I6'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.2.28-I7'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-I7'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+--- /dev/null
++++ b/ios/ds2-help.en.txt
+@@ -0,0 +1,19 @@
++SET UP GAME DATA
++
++1. In Files, copy the game folder you received into On My iPhone (or iPad) → LiveContainer → DS2. Create DS2 if needed. The bundle is about 13 GB. If it arrived as a ZIP, extract it first.
++2. Open the DS2 app in LiveContainer. If the launcher cannot find the data, tap Choose game folder. Choose the folder that directly contains DS2DAT0.DAT, DS2DAT1.DAT and movies.
++3. Tap Start Game when the data is ready. If your bundle already includes Severed and the language you want, keep Load separate Addons off to avoid mixing packs.
++
++TOUCH CONTROLS
++
++Open Game Settings to choose SomJs Compact or DV Compact. Drag on the left to move. Drag on the right to look and tap empty space on the right to aim. Use the on-screen Fire button in DV Compact while aiming. Tap the ammo display to reload when it is shown, or use the standby reload area over the weapon.
++
++Tap RIG for quick actions and weapon slots. Drag from RIG towards a slot to switch weapons. Open Locator to choose a destination. During zero-G flight, look for Land and Recenter.
++
++In a facility or inventory screen, tap an item or node to select it. Use the D-pad to change focus and the labelled buttons to confirm or go back.
++
++Each Compact Settings screen includes sensitivity, gestures, button placement and profile import/export. To get touch controls back after a controller takes over, hold two fingers on the screen for about a second and choose Use Touch Controls.
++
++LANGUAGE
++
++Language changes the launcher, this help and touch labels. In-game text and voices come from the game data.
+--- /dev/null
++++ b/ios/ds2-help.zh.txt
+@@ -0,0 +1,19 @@
++安装游戏数据
++
++1. 在「文件」中，把收到的 game 文件夹复制到「我的 iPhone（或 iPad）→ LiveContainer → DS2」。缺少 DS2 时可新建。数据约 13 GB。若下载的是 ZIP，请先解压。
++2. 在 LiveContainer 打开 DS2。若未识别数据，请点「选择 game 文件夹」，选择直接包含 DS2DAT0.DAT、DS2DAT1.DAT 和 movies 的目录。
++3. 数据就绪后点「启动游戏」。数据已包含所需语言和 Severed 时，关闭「加载独立 Addons」，以免混用不同版本。
++
++触屏操作
++
++在「游戏设置」选择 SomJs 小巧思或 DV 机小巧思。左侧拖动移动，右侧拖动转动视角，轻点右侧空白举枪。DV 举枪时使用界面的开火键。弹药数字出现时可点击换弹，也可点待机枪械上方的换弹区域。
++
++轻点 RIG 展开快捷操作和武器槽，从 RIG 向对应枪械槽拖动换枪。指路可以选择导航目标。无重力飞行时可使用降落和回正。
++
++在设施或背包内可点选商品、物品和升级节点。十字键可以移动高亮，按界面显示的操作键确认或返回。
++
++两个小巧思的设置页均可调灵敏度、交互手势和按钮位置，并导入或导出配置。实体手柄接管后，可双指长按约一秒，在菜单中选择「本局改用触屏」。
++
++启动器语言
++
++「语言」会切换启动器、这份帮助和触控按钮。游戏内的文字与语音由数据包决定。
+--- /dev/null
++++ b/ios/ds2-settings.en.json
+@@ -0,0 +1,666 @@
++{
++  "version": 34,
++  "items": [
++    {
++      "id": "mode",
++      "title": "Control Scheme",
++      "section": "Controls",
++      "values": [
++        3,
++        4,
++        0,
++        5,
++        1,
++        2
++      ],
++      "labels": [
++        "SomJs Compact",
++        "DV Compact",
++        "Flexible Controls",
++        "Controller Only",
++        "Smart Swipe",
++        "Twin Sticks"
++      ],
++      "default": 0,
++      "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu.",
++      "game": "",
++      "kind": "bool",
++      "marker": false,
++      "quick": true
++    },
++    {
++      "id": "resolution",
++      "title": "Resolution",
++      "section": "Display",
++      "values": [
++        0,
++        540,
++        720,
++        900,
++        1080
++      ],
++      "labels": [
++        "Native 1:1",
++        "Smart 540p",
++        "Smart 720p",
++        "Smart 900p",
++        "Smart 1080p"
++      ],
++      "default": 720,
++      "note": "Native matches the app window. Smart modes preserve the display ratio. The number is the maximum size of the shorter edge.",
++      "game": "",
++      "kind": "bool",
++      "marker": false,
++      "quick": true
++    },
++    {
++      "id": "fps",
++      "title": "Frame Rate",
++      "section": "Display",
++      "values": [
++        30,
++        45,
++        60
++      ],
++      "labels": [
++        "30 FPS",
++        "45 FPS",
++        "60 FPS"
++      ],
++      "default": 30,
++      "note": "45 and 60 FPS are experimental. Performance depends on scene load and screen refresh rate.",
++      "game": "",
++      "kind": "bool",
++      "marker": false,
++      "quick": true
++    },
++    {
++      "id": "fxaa",
++      "title": "Anti-aliasing",
++      "section": "Display",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "FXAA"
++      ],
++      "default": 1,
++      "note": "Use Marker Patch FXAA to smooth edges.",
++      "game": "QualityOptions.EdgeAA",
++      "kind": "bool",
++      "marker": true,
++      "quick": true
++    },
++    {
++      "id": "af",
++      "title": "Anisotropic Filtering",
++      "section": "Display",
++      "values": [
++        0,
++        2,
++        4,
++        8,
++        16
++      ],
++      "labels": [
++        "Game Default",
++        "2×",
++        "4×",
++        "8×",
++        "16×"
++      ],
++      "default": 0,
++      "note": "Makes textures clearer at an angle, such as floors and walls. Device support limits the multiplier.",
++      "game": "",
++      "kind": "bool",
++      "marker": true,
++      "quick": false
++    },
++    {
++      "id": "Shadows",
++      "title": "Shadows",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Low",
++        "High"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Shadows",
++      "kind": "int",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "ShaderQuality",
++      "title": "Shader Quality",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Low",
++        "High"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.ShaderQuality",
++      "kind": "int",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "HighLightQuality",
++      "title": "High-quality Lighting",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.HighLightQuality",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Decals",
++      "title": "Decals",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Decals",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Bloom",
++      "title": "Bloom",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Bloom",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Glow",
++      "title": "Glow",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Glow",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "DoF",
++      "title": "Depth of Field",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.DoF",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Blur",
++      "title": "Scene Blur",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Blur",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "ActorMotionBlur",
++      "title": "Character Motion Blur",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.ActorMotionBlur",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Distortion",
++      "title": "Distortion",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Distortion",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "Flare",
++      "title": "Lens Flare",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.Flare",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "ManipColor",
++      "title": "Color Grading",
++      "section": "Graphics",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "QualityOptions.ManipColor",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "subtitles",
++      "title": "Subtitles",
++      "section": "Audio and Subtitles",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "Audio.Subtitles",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "MusicVol",
++      "title": "Music Volume",
++      "section": "Audio and Subtitles",
++      "values": [
++        0,
++        10,
++        20,
++        30,
++        40,
++        50,
++        60,
++        70,
++        80,
++        90,
++        100
++      ],
++      "labels": [
++        "0%",
++        "10%",
++        "20%",
++        "30%",
++        "40%",
++        "50%",
++        "60%",
++        "70%",
++        "80%",
++        "90%",
++        "100%"
++      ],
++      "default": 100,
++      "note": "",
++      "game": "Audio.MusicVol",
++      "kind": "pct",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "SFXVol",
++      "title": "Sound Effects Volume",
++      "section": "Audio and Subtitles",
++      "values": [
++        0,
++        10,
++        20,
++        30,
++        40,
++        50,
++        60,
++        70,
++        80,
++        90,
++        100
++      ],
++      "labels": [
++        "0%",
++        "10%",
++        "20%",
++        "30%",
++        "40%",
++        "50%",
++        "60%",
++        "70%",
++        "80%",
++        "90%",
++        "100%"
++      ],
++      "default": 100,
++      "note": "",
++      "game": "Audio.SFXVol",
++      "kind": "pct",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "VoiceVol",
++      "title": "Dialogue Volume",
++      "section": "Audio and Subtitles",
++      "values": [
++        0,
++        10,
++        20,
++        30,
++        40,
++        50,
++        60,
++        70,
++        80,
++        90,
++        100
++      ],
++      "labels": [
++        "0%",
++        "10%",
++        "20%",
++        "30%",
++        "40%",
++        "50%",
++        "60%",
++        "70%",
++        "80%",
++        "90%",
++        "100%"
++      ],
++      "default": 100,
++      "note": "",
++      "game": "Audio.VoiceVol",
++      "kind": "pct",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "sensitivity",
++      "title": "Swipe Look Sensitivity",
++      "section": "Controls",
++      "values": [
++        50,
++        75,
++        100,
++        125,
++        150,
++        175,
++        200
++      ],
++      "labels": [
++        "50%",
++        "75%",
++        "100%",
++        "125%",
++        "150%",
++        "175%",
++        "200%"
++      ],
++      "default": 100,
++      "note": "Adjusts right-side camera movement in Smart Swipe. Compact sensitivity is in its own settings.",
++      "game": "",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "opacity",
++      "title": "On-screen Button Opacity",
++      "section": "Controls",
++      "values": [
++        25,
++        40,
++        55,
++        70,
++        85,
++        100
++      ],
++      "labels": [
++        "25%",
++        "40%",
++        "55%",
++        "70%",
++        "85%",
++        "100%"
++      ],
++      "default": 100,
++      "note": "",
++      "game": "",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "invertX",
++      "title": "Invert Horizontal Camera",
++      "section": "Controls",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 0,
++      "note": "",
++      "game": "Control.InvertX",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "invertY",
++      "title": "Invert Vertical Camera",
++      "section": "Controls",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 0,
++      "note": "",
++      "game": "Control.InvertY",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "assist",
++      "title": "Aim Assist",
++      "section": "Controls",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "",
++      "game": "Control.AimAssistEnabled",
++      "kind": "bool",
++      "marker": false,
++      "quick": false
++    },
++    {
++      "id": "history",
++      "title": "Stick Input History Fix",
++      "section": "Patch Options",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 1,
++      "note": "Clears lingering input after the stick returns to center.",
++      "game": "",
++      "kind": "bool",
++      "marker": true,
++      "quick": false
++    },
++    {
++      "id": "abxy",
++      "title": "Swap ABXY Buttons",
++      "section": "Patch Options",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 0,
++      "note": "Swaps the virtual button positions and their assigned actions.",
++      "game": "",
++      "kind": "bool",
++      "marker": true,
++      "quick": false
++    },
++    {
++      "id": "skip",
++      "title": "Skip Startup Logos",
++      "section": "Patch Options",
++      "values": [
++        0,
++        1
++      ],
++      "labels": [
++        "Off",
++        "On"
++      ],
++      "default": 0,
++      "note": "Skips the startup logo videos. Story cutscenes still play.",
++      "game": "",
++      "kind": "bool",
++      "marker": true,
++      "quick": false
++    }
++  ],
++  "groups": [
++    "Controls",
++    "Display",
++    "Graphics",
++    "Audio and Subtitles",
++    "Patch Options"
++  ],
++  "intro": "SomJs contributes to this unofficial port. Supply your own Dead Space 2 PC game data. The app uses ARM64 ahead-of-time recompilation and OpenGL ES 3. JIT is not required.",
++  "patch": "Includes Wemino’s Marker Patch FXAA shader and adapted graphics and input fixes. The logo is from Marker Patch. The launcher settings take priority over MarkerPatch.ini.",
++  "parts": [
++    "Marker Patch · Wemino\nFXAA and patch reference. License included.\ngithub.com/Wemino/MarkerPatch",
++    "Plastiquewind · Porting toolchain\nx86-recomp-lifter provides ahead-of-time recompilation. android-win32-d3d9-host provides Win32 and D3D9 compatibility, based on the porting work by phys-winner. GPL-3.0-or-later.",
++    "Rendering and runtime libraries\nMojoShader converts shaders (zlib). dlmalloc handles memory allocation (MIT-0). Also includes FSR 1 code and its MIT license notice.",
++    "Game data and saves\nThe base game uses DAT files and movies/en. Localizations and Severed require the corresponding data. Game assets are supplied by the player. The game name and logos belong to their respective owners."
++  ],
++  "ios": "iOS 15 or later · ARM64 · OpenGL ES 3 · AudioQueue. Supports LiveContainer’s Documents folder."
++}
+--- a/ios/DS2CompactPad.m
++++ b/ios/DS2CompactPad.m
+@@ -1,4 +1,5 @@
+ #import "ios_ui.h"
++#import "DS2UILanguage.h"
+ #import "ios_motion.h"
+ #import "DS2TouchPolicy.h"
+ #import "DS2TouchProfile.h"
+@@ -60,7 +61,7 @@
+     DS2Motion _move;
+ }
+ static NSString *label(NSString *zh,NSString *en) {
+-    return [NSLocale.preferredLanguages.firstObject.lowercaseString hasPrefix:@"zh"] ? zh : en;
++    return DS2Text(zh,en);
+ }
+ static CFTimeInterval tickTime(void){return CACurrentMediaTime();}
+ static float bound(float x,float a,float b){return fmaxf(a,fminf(x,b));}
+--- a/ios/DS2Preferences.m
++++ b/ios/DS2Preferences.m
+@@ -1,15 +1,20 @@
+ #import "DS2Preferences.h"
+ #import "DS2TouchProfile.h"
++#import "DS2UILanguage.h"
+ static NSString *const domain=@"DS2.Launcher.34";
++static NSDictionary *loadSpec(NSString *name) {
++    NSURL *url=[NSBundle.mainBundle URLForResource:name withExtension:@"json"];
++    NSData *data=url?[NSData dataWithContentsOfURL:url]:nil;
++    return data?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;
++}
+ static NSDictionary *spec(void) {
+-    static NSDictionary *doc;
++    static NSDictionary *chinese,*english;
+     static dispatch_once_t once;
+     dispatch_once(&once,^{
+-        NSURL *url=[NSBundle.mainBundle URLForResource:@"ds2-settings" withExtension:@"json"];
+-        NSData *data=url?[NSData dataWithContentsOfURL:url]:nil;
+-        if(data)doc=[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
++        chinese=loadSpec(@"ds2-settings");
++        english=loadSpec(@"ds2-settings.en");
+     });
+-    return doc;
++    return DS2EnglishUI()&&[english[@"items"] count]==R34_N?english:chinese;
+ }
+ static NSMutableDictionary *preferences(BOOL reset) {
+     NSMutableDictionary *out=[NSMutableDictionary dictionary];
+@@ -53,35 +58,35 @@
+ @implementation DS2Settings
+ -(void)viewDidLoad{
+     [super viewDidLoad];
+-    self.title=@[@"游戏设置",@"Marker Patch",@"关于",@"全部设置项"][self.page];
++    self.title=@[DS2Text(@"游戏设置",@"Game Settings"),@"Marker Patch",DS2Text(@"关于",@"About"),DS2Text(@"全部设置项",@"All Settings")][self.page];
+     self.tableView.backgroundColor=navy();self.tableView.tintColor=aqua();
+     self.tableView.rowHeight=UITableViewAutomaticDimension;self.tableView.estimatedRowHeight=60;
+     self.tableView.separatorColor=[UIColor colorWithWhite:1 alpha:.1];
+     self.tableView.cellLayoutMarginsFollowReadableWidth=YES;
+     self.navigationController.navigationBar.tintColor=aqua();
+-    if(self.page!=3)self.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:self.page==2?@"关闭":@"取消" style:UIBarButtonItemStylePlain target:self action:@selector(cancel)];
+-    if(self.page!=2)self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"保存" style:UIBarButtonItemStyleDone target:self action:@selector(done)];
++    if(self.page!=3)self.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:self.page==2?DS2Text(@"关闭",@"Close"):DS2Text(@"取消",@"Cancel") style:UIBarButtonItemStylePlain target:self action:@selector(cancel)];
++    if(self.page!=2)self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:DS2Text(@"保存",@"Save") style:UIBarButtonItemStyleDone target:self action:@selector(done)];
+     NSMutableArray *rows=[NSMutableArray array],*titles=[NSMutableArray array];
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?@"集成与依赖":@"DS2 LC   /   0.2.27 · I6"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 · SomJs   /   0.2.28 · I7"];
+     }
+     if(self.page==2){
+-        [rows addObject:doc[@"parts"]];[titles addObject:@"软件依赖与致谢"];
+-        [rows addObject:@[@"许可文本"]];[titles addObject:@""];
++        [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
++        [rows addObject:@[DS2Text(@"许可文本",@"License Notices")]];[titles addObject:@""];
+     }else if(self.page==0){
+         NSMutableArray *a=[NSMutableArray array];
+         for(NSDictionary *f in doc[@"items"])if([f[@"quick"] boolValue])[a addObject:f];
+-        [rows addObject:a];[titles addObject:@"常用设置"];
+-        [rows addObject:@[@"全部设置项",@"SomJs 小巧思设置",@"DV 机小巧思设置"]];[titles addObject:@""];
++        [rows addObject:a];[titles addObject:DS2Text(@"常用设置",@"Quick Settings")];
++        [rows addObject:@[DS2Text(@"全部设置项",@"All Settings"),DS2Text(@"SomJs 小巧思设置",@"SomJs Compact Settings"),DS2Text(@"DV 机小巧思设置",@"DV Compact Settings")]];[titles addObject:@""];
+     }else{
+         for(NSString *key in doc[@"groups"]){
+             NSMutableArray *a=[NSMutableArray array];
+             for(NSDictionary *f in doc[@"items"])if([key isEqual:f[@"section"]]&&(self.page==3||[f[@"marker"] boolValue]))[a addObject:f];
+             if(a.count){[rows addObject:a];[titles addObject:key];}
+         }
+-        [rows addObject:@[self.page==1?@"恢复补丁默认值":@"恢复全部默认值"]];[titles addObject:@""];
++        [rows addObject:@[self.page==1?DS2Text(@"恢复补丁默认值",@"Reset Patch Defaults"):DS2Text(@"恢复全部默认值",@"Reset All Defaults")]];[titles addObject:@""];
+     }
+     _rows=rows;_headers=titles;
+ }
+@@ -95,7 +100,7 @@
+ -(NSInteger)tableView:(UITableView*)t numberOfRowsInSection:(NSInteger)i{return [_rows[i] count];}
+ -(NSString*)tableView:(UITableView*)t titleForHeaderInSection:(NSInteger)i{return _headers[i];}
+ -(NSString*)tableView:(UITableView*)t titleForFooterInSection:(NSInteger)i{
+-    if((_page==0 && i==1)||(_page!=0&&_page!=2&&i==0))return @"保存后在下次启动游戏时应用。游戏内设置不会保存到启动器。";
++    if((_page==0 && i==1)||(_page!=0&&_page!=2&&i==0))return DS2Text(@"保存后在下次启动游戏时应用。游戏内设置不会保存到启动器。",@"Saved settings apply the next time you start the game.");
+     return nil;
+ }
+ -(CGFloat)tableView:(UITableView *)t heightForHeaderInSection:(NSInteger)i{
+@@ -133,7 +138,7 @@
+     cell.textLabel.text=f[@"title"];cell.detailTextLabel.text=_page==0&&![f[@"id"] isEqual:@"mode"]?nil:f[@"note"];
+     cell.accessibilityIdentifier=[@"r34." stringByAppendingString:f[@"id"]];
+     cell.textLabel.font=[UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
+-    if([f[@"labels"] isEqual:@[@"关",@"开"]]){
++    if([f[@"labels"] isEqual:@[DS2Text(@"关",@"Off"),DS2Text(@"开",@"On")]]){
+         UISwitch *sw=[UISwitch new];sw.on=[_state[f[@"id"]] boolValue];sw.accessibilityLabel=f[@"title"];
+         sw.onTintColor=[UIColor colorWithRed:.06 green:.55 blue:.59 alpha:1];
+         sw.accessibilityIdentifier=f[@"id"];
+@@ -146,7 +151,8 @@
+ }
+ -(CGFloat)tableView:(UITableView*)t heightForRowAtIndexPath:(NSIndexPath*)path{
+     id f=_rows[path.section][path.row];
+-    if(_page==0)return 44;
++    if(_page==0 && [f isKindOfClass:NSString.class])return 44;
++    if(_page==0 && ![f[@"id"] isEqual:@"mode"])return 44;
+     if([f isKindOfClass:NSString.class])return path.section==_rows.count-1?52:UITableViewAutomaticDimension;
+     if(![f[@"note"] length])return 52;
+     CGFloat w=MAX(105,MIN(520,t.bounds.size.width-220));
+@@ -163,7 +169,7 @@
+             DS2Settings *all=[[DS2Settings alloc] initWithStyle:UITableViewStyleInsetGrouped];
+             all.state=_state;all.page=3;all.close=_close;[self.navigationController pushViewController:all animated:YES];
+         }else if(_page==2){
+-            UIViewController *vc=[UIViewController new];vc.title=@"许可文本";
++            UIViewController *vc=[UIViewController new];vc.title=DS2Text(@"许可文本",@"License Notices");
+             UITextView *text=[UITextView new];text.backgroundColor=navy();text.textColor=UIColor.whiteColor;
+             text.textContainerInset=UIEdgeInsetsMake(14,20,22,20);text.editable=NO;text.font=[UIFont systemFontOfSize:13];
+             text.text=[NSString stringWithContentsOfFile:[NSBundle.mainBundle pathForResource:@"Notices" ofType:@"txt"] encoding:NSUTF8StringEncoding error:NULL];
+@@ -186,7 +192,7 @@
+             self.state[f[@"id"]]=v;[t reloadRowsAtIndexPaths:@[p] withRowAnimation:UITableViewRowAnimationNone];
+         }]];
+     }
+-    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
++    [sheet addAction:[UIAlertAction actionWithTitle:DS2Text(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+     sheet.popoverPresentationController.sourceView=cell;sheet.popoverPresentationController.sourceRect=cell.bounds;
+     [self presentViewController:sheet animated:YES completion:nil];
+ }
+--- a/ios/DS2TouchProfile.m
++++ b/ios/DS2TouchProfile.m
+@@ -1,10 +1,11 @@
+ #import "DS2TouchProfile.h"
++#import "DS2UILanguage.h"
+ #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+ #import <CoreFoundation/CoreFoundation.h>
+ #include <math.h>
+
+ static NSString *T(NSString *zh,NSString *en){
+-    return [NSLocale.preferredLanguages.firstObject.lowercaseString hasPrefix:@"zh"]?zh:en;
++    return DS2Text(zh,en);
+ }
+ static NSString *profileKey(BOOL dv){return dv?@"DS2.Touch.DV.1":@"DS2.Touch.SomJs.1";}
+ static NSString *const sensitivityKey=@"DS2.Touch.Sensitivity.1";
+--- /dev/null
++++ b/ios/DS2UILanguage.h
+@@ -0,0 +1,17 @@
++#import <Foundation/Foundation.h>
++
++typedef NS_ENUM(NSInteger, DS2UILanguage) {
++    DS2UILanguageSystem, DS2UILanguageEnglish, DS2UILanguageChinese
++};
++static NSString *const DS2UILanguageKey = @"DS2.Launcher.Language";
++
++static inline BOOL DS2EnglishUI(void) {
++    NSInteger choice = [NSUserDefaults.standardUserDefaults integerForKey:DS2UILanguageKey];
++    if (choice == DS2UILanguageEnglish) return YES;
++    if (choice == DS2UILanguageChinese) return NO;
++    return ![NSLocale.preferredLanguages.firstObject.lowercaseString hasPrefix:@"zh"];
++}
++
++static inline NSString *DS2Text(NSString *chinese, NSString *english) {
++    return DS2EnglishUI() ? english : chinese;
++}
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -3,9 +3,9 @@
+ <plist version="1.0">
+ <dict>
+ 	<key>CFBundleDevelopmentRegion</key>
+-	<string>zh-Hans</string>
++	<string>en</string>
+ 	<key>CFBundleDisplayName</key>
+-	<string>DS2 LC</string>
++	<string>DS2 · SomJs</string>
+ 	<key>CFBundleExecutable</key>
+ 	<string>DS2Game</string>
+ 	<key>CFBundleIcons</key>
+@@ -35,6 +35,7 @@
+ 	<string>6.0</string>
+ 	<key>CFBundleLocalizations</key>
+ 	<array>
++		<string>en</string>
+ 		<string>zh-Hans</string>
+ 	</array>
+ 	<key>CFBundleName</key>
+@@ -42,9 +43,9 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.2.27</string>
++	<string>0.2.28</string>
+ 	<key>CFBundleVersion</key>
+-	<string>8</string>
++	<string>9</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -2,6 +2,7 @@
+ #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+ #import "ios_data.h"
+ #import "DS2Preferences.h"
++#import "DS2UILanguage.h"
+ #include "lc_folder.h"
+ #include <stdio.h>
+ #include <stdarg.h>
+@@ -148,12 +149,16 @@
+ void ios_did_finish(int code){[owner didFinish:code];}
+ void ios_first_frame(void){[owner firstFrame];}
+
++@interface DS2Launcher (LocalizedStatus)
++-(void)showExitSummary;
++@end
++
+ @implementation DS2Launcher {
+     UIView *_panel;
+     CAGradientLayer *_gradient;
+     UILabel *_title,*_summary,*_path,*_sub,*_hint,*_tag,*_logo,*_loading;
+     UISwitch *_extra;
+-    UIButton *_play,*_pick,*_local,*_settings,*_marker,*_about;
++    UIButton *_play,*_pick,*_local,*_settings,*_marker,*_about,*_help,*_language;
+     NSURL *_data,*_selected,*_game;
+     BOOL _testRun;
+     BOOL _scope,_playing,_active,_checking,_ended,_launched,_oldIdle;
+@@ -165,6 +170,7 @@
+     CGRect _lastScreen;
+     DS2Packs _packs;
+     NSUInteger _generation;
++    int _exitCode;
+ }
+ -(BOOL)prefersStatusBarHidden{return YES;}
+ -(BOOL)prefersHomeIndicatorAutoHidden{return _playing;}
+@@ -192,30 +198,32 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I6 LC   ·   0.2.27":@"iOS    /    I6     ·     0.2.27",12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I7 LC   ·   0.2.28":@"iOS    /    I7     ·     0.2.28",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DEAD\nSPACE 2",45,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+-    _hint=label(@"左侧轻推慢走，推远疾跑\n右侧滑动调整视角",14,UIFontWeightRegular,muted);
+-    _title=label(@"游戏数据",23,UIFontWeightBold,UIColor.whiteColor);
+-    _summary=label(@"正在检查…",15,UIFontWeightMedium,cyan());
++    _hint=label(@"",14,UIFontWeightRegular,muted);
++    _title=label(DS2Text(@"游戏数据",@"Game Data"),23,UIFontWeightBold,UIColor.whiteColor);
++    _summary=label(DS2Text(@"正在检查…",@"Checking…"),15,UIFontWeightMedium,cyan());
+     _path=label(@"",12,UIFontWeightRegular,muted);
+     _path.lineBreakMode=NSLineBreakByTruncatingMiddle;_path.numberOfLines=1;
+-    _sub=label(@"加载独立 Addons",14,UIFontWeightMedium,UIColor.whiteColor);
++    _sub=label(DS2Text(@"加载独立 Addons",@"Load separate Addons"),14,UIFontWeightMedium,UIColor.whiteColor);
+     _extra=[UISwitch new];
+     _extra.on=![NSUserDefaults.standardUserDefaults boolForKey:@"DS2.no.extra"];
+     _extra.onTintColor=[UIColor colorWithRed:.03 green:.5 blue:.54 alpha:1];
+     [_extra addTarget:self action:@selector(changed) forControlEvents:UIControlEventValueChanged];
+-    _play=[self button:@"启动游戏" action:@selector(start) strong:YES];
+-    _pick=[self button:@"选择 game 文件夹" action:@selector(choose) strong:NO];
+-    _local=[self button:@"用本机目录" action:@selector(useLocal) strong:NO];
+-    _settings=[self button:@"游戏设置" action:@selector(options:) strong:NO];
++    _play=[self button:DS2Text(@"启动游戏",@"Start Game") action:@selector(start) strong:YES];
++    _pick=[self button:DS2Text(@"选择 game 文件夹",@"Choose game folder") action:@selector(choose) strong:NO];
++    _local=[self button:DS2Text(@"用本机目录",@"Use local folder") action:@selector(useLocal) strong:NO];
++    _settings=[self button:DS2Text(@"游戏设置",@"Game Settings") action:@selector(options:) strong:NO];
+     _marker=[self button:@"Marker Patch" action:@selector(options:) strong:NO];
+-    _about=[self button:@"关于" action:@selector(options:) strong:NO];
++    _about=[self button:DS2Text(@"关于",@"About") action:@selector(options:) strong:NO];
++    _help=[self button:DS2Text(@"帮助",@"Help") action:@selector(help) strong:NO];
++    _language=[self button:DS2Text(@"语言",@"Language") action:@selector(language:) strong:NO];
+     _settings.tag=0;_marker.tag=1;_about.tag=2;
+     _hint.text=DS2Summary();_hint.numberOfLines=2;
+     _hint.adjustsFontSizeToFitWidth=YES;_hint.minimumScaleFactor=.75;
+-    for(UIView *v in @[_tag,_logo,_hint,_title,_summary,_path,_sub,_extra,_pick,_local,_play,_settings,_marker,_about])[_panel addSubview:v];
++    for(UIView *v in @[_tag,_logo,_hint,_title,_summary,_path,_sub,_extra,_pick,_local,_play,_settings,_marker,_about,_help,_language])[_panel addSubview:v];
+     UIDevice.currentDevice.batteryMonitoringEnabled=YES;
+     _data=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+     [NSFileManager.defaultManager createDirectoryAtURL:_data withIntermediateDirectories:YES attributes:nil error:nil];
+@@ -223,7 +231,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DS2 I6 launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DS2 I7 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+@@ -261,8 +269,12 @@
+     _settings.frame=CGRectMake(0,row,left,btn);
+     _marker.frame=CGRectMake(0,h-btn,floor(left*.64)-4,btn);
+     _about.frame=CGRectMake(floor(left*.64)+4,h-btn,left-floor(left*.64)-4,btn);
+-    _title.frame=CGRectMake(x,0,cw,30);
+-    _path.frame=CGRectMake(x,32,cw,21);
++    CGFloat headerButtonWidth=MIN(88,floor(cw*.25));
++    _title.frame=CGRectMake(x,0,cw-2*headerButtonWidth-12,36);
++    _title.numberOfLines=1;_title.adjustsFontSizeToFitWidth=YES;_title.minimumScaleFactor=.65;
++    _help.frame=CGRectMake(x+cw-2*headerButtonWidth-5,0,headerButtonWidth,36);
++    _language.frame=CGRectMake(x+cw-headerButtonWidth,0,headerButtonWidth,36);
++    _path.frame=CGRectMake(x,37,cw,17);
+     CGFloat third=h-step*3-12;
+     _summary.frame=CGRectMake(x,54,cw,MAX(42,third-56));
+     _sub.frame=CGRectMake(x,third,cw-60,step);
+@@ -273,6 +285,70 @@
+     _play.frame=CGRectMake(x,h-step,cw,step);
+     _screen.frame=b;_pad.frame=b;_loading.frame=CGRectInset(b,40,40);
+ }
++-(void)applyLanguage:(DS2UILanguage)choice{
++    NSUserDefaults *prefs=NSUserDefaults.standardUserDefaults;
++    if(choice==DS2UILanguageSystem)[prefs removeObjectForKey:DS2UILanguageKey];
++    else [prefs setInteger:choice forKey:DS2UILanguageKey];
++    _hint.text=DS2Summary();
++    _sub.text=DS2Text(@"加载独立 Addons",@"Load separate Addons");
++    [_pick setTitle:DS2Text(@"选择 game 文件夹",@"Choose game folder") forState:UIControlStateNormal];
++    [_local setTitle:DS2Text(@"用本机目录",@"Use local folder") forState:UIControlStateNormal];
++    [_settings setTitle:DS2Text(@"游戏设置",@"Game Settings") forState:UIControlStateNormal];
++    [_about setTitle:DS2Text(@"关于",@"About") forState:UIControlStateNormal];
++    [_help setTitle:DS2Text(@"帮助",@"Help") forState:UIControlStateNormal];
++    [_language setTitle:DS2Text(@"语言",@"Language") forState:UIControlStateNormal];
++    if(_ended){
++        _title.text=DS2Text(@"游戏已结束",@"Game Ended");
++        [_play setTitle:DS2Text(@"请重新打开应用",@"Reopen the App") forState:UIControlStateNormal];
++        [self showExitSummary];
++    }else{
++        _title.text=DS2Text(@"游戏数据",@"Game Data");
++        [_play setTitle:DS2Text(@"启动游戏",@"Start Game") forState:UIControlStateNormal];
++        [self inspect:NO];
++    }
++}
++-(void)language:(UIButton *)sender{
++    UIAlertController *sheet=[UIAlertController alertControllerWithTitle:@"English / 中文"
++        message:nil preferredStyle:UIAlertControllerStyleActionSheet];
++    NSArray<NSString *> *options=@[DS2Text(@"跟随系统",@"System Default"),@"English",@"简体中文"];
++    for(NSInteger i=0;i<(NSInteger)options.count;i++){
++        NSString *title=options[i];
++        if(i==[NSUserDefaults.standardUserDefaults integerForKey:DS2UILanguageKey])
++            title=[@"✓  " stringByAppendingString:title];
++        [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){
++            [self applyLanguage:(DS2UILanguage)i];
++        }]];
++    }
++    [sheet addAction:[UIAlertAction actionWithTitle:DS2Text(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
++    sheet.popoverPresentationController.sourceView=sender;
++    sheet.popoverPresentationController.sourceRect=sender.bounds;
++    [self presentViewController:sheet animated:YES completion:nil];
++}
++-(void)showExitSummary{
++    int code=_exitCode;
++    _summary.text=code==75?DS2Text(@"电量过低或设备过热，已停止运行",@"Game stopped due to low battery or high temperature."):code?[NSString stringWithFormat:DS2Text(@"启动或运行中止（%d）\n请查看文稿中的 ds2.log",@"The game stopped (%d).\nSee ds2.log in Documents."),code]:DS2Text(@"本次运行结束",@"Session ended.");
++}
++-(void)dismissHelp{
++    [self dismissViewControllerAnimated:YES completion:nil];
++}
++-(void)help{
++    UIViewController *page=[UIViewController new];
++    page.title=DS2Text(@"安装与操作",@"Setup and Controls");
++    page.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:DS2Text(@"完成",@"Done")
++        style:UIBarButtonItemStyleDone target:self action:@selector(dismissHelp)];
++    UITextView *guide=[UITextView new];guide.editable=NO;
++    guide.backgroundColor=[UIColor colorWithRed:.032 green:.071 blue:.099 alpha:1];
++    guide.textColor=UIColor.whiteColor;guide.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody];
++    guide.adjustsFontForContentSizeCategory=YES;
++    guide.textContainerInset=UIEdgeInsetsMake(16,24,22,24);
++    NSURL *resource=[NSBundle.mainBundle URLForResource:DS2Text(@"ds2-help.zh",@"ds2-help.en") withExtension:@"txt"];
++    guide.text=resource?[NSString stringWithContentsOfURL:resource encoding:NSUTF8StringEncoding error:nil]:nil;
++    page.view=guide;
++    UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:page];
++    nav.modalPresentationStyle=UIModalPresentationFullScreen;
++    nav.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
++    [self presentViewController:nav animated:YES completion:nil];
++}
+ -(void)choose{
+     UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeFolder] asCopy:NO];
+     picker.delegate=self;
+@@ -305,7 +381,7 @@
+     NSUInteger ticket=++_generation;
+     _checking=YES;_play.enabled=NO;_play.alpha=.4;
+     _pick.enabled=_local.enabled=_extra.enabled=NO;
+-    _summary.textColor=cyan();_summary.text=@"正在检查数据包…";
++    _summary.textColor=cyan();_summary.text=DS2Text(@"正在检查数据包…",@"Checking game data…");
+     NSURL *selected=_selected,*base=_data;BOOL useExtra=_extra.on;
+     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
+         NSURL *shared=selected?nil:sharedDS2(base);
+@@ -328,15 +404,15 @@
+             if(ticket!=self->_generation)return;
+             self->_checking=NO; self->_game=folder; self->_packs=packs;
+             self->_pick.enabled=self->_local.enabled=self->_extra.enabled=YES;
+-            self->_path.text=selected?[NSString stringWithFormat:@"文件  /  %@  /  %@",folder.URLByDeletingLastPathComponent.lastPathComponent,folder.lastPathComponent]:@"本机  /  文稿  /  game";
++            self->_path.text=selected?[NSString stringWithFormat:DS2Text(@"文件  /  %@  /  %@",@"Files  /  %@  /  %@"),folder.URLByDeletingLastPathComponent.lastPathComponent,folder.lastPathComponent]:DS2Text(@"本机  /  文稿  /  game",@"Local  /  Documents  /  game");
+             if(isShared)self->_path.text=@"LiveContainer  /  DS2  /  game";
+             if(issue){
+                 self->_summary.textColor=[UIColor colorWithRed:1 green:.72 blue:.43 alpha:1];
+-                self->_summary.text=[NSString stringWithFormat:@"%@ 缺失或无效\n请选择包含 DAT 和 movies 的目录",issue];
++                self->_summary.text=[NSString stringWithFormat:DS2Text(@"%@ 缺失或无效\n请选择包含 DAT 和 movies 的目录",@"%@ is missing or invalid.\nChoose the folder containing the DAT files and movies."),issue];
+             }else{
+-                self->_summary.text=[NSString stringWithFormat:@"本体%@%@\n%@",
+-                    packs.severed?@"  ·  Severed（实验）":@"",packs.overlay?@"  ·  Addons":@"",
+-                    packs.marker?@"补丁数据已识别 · 以启动器为准":@"游戏目录已就绪"];
++                self->_summary.text=[NSString stringWithFormat:DS2Text(@"本体%@%@\n%@",@"Base game%@%@\n%@"),
++                    packs.severed?DS2Text(@"  ·  Severed（实验）",@"  ·  Severed (experimental)"):@"",packs.overlay?@"  ·  Addons":@"",
++                    packs.marker?DS2Text(@"补丁数据已识别 · 以启动器为准",@"Patch data detected. Launcher settings apply."):DS2Text(@"游戏目录已就绪",@"Game data is ready.")];
+                 self->_play.enabled=YES;self->_play.alpha=1;
+                 if(launch && self->_active) [self launch];
+                 if(!launch && self->_active && isShared && !self->_testRun){
+@@ -362,8 +438,8 @@
+     float level=d.batteryLevel;
+     BOOL ext=d.batteryState==UIDeviceBatteryStateCharging||d.batteryState==UIDeviceBatteryStateFull;
+     void_power_android_snapshot(ext,1,level<0?-1:(int)lroundf(level*100),100,ext?2:3);
+-    if(level>=0&&level<=.05f)return @"电量过低";
+-    if(NSProcessInfo.processInfo.thermalState>=NSProcessInfoThermalStateSerious)return @"设备过热";
++    if(level>=0&&level<=.05f)return DS2Text(@"电量过低",@"Battery is too low.");
++    if(NSProcessInfo.processInfo.thermalState>=NSProcessInfoThermalStateSerious)return DS2Text(@"设备过热",@"Device is too hot.");
+     return nil;
+ }
+ -(void)power:(NSNotification *)note{
+@@ -376,16 +452,16 @@
+     _controllerMenu=YES;
+     [_hardware suspend];[_pad reset];ios_running(0);ios_audio_foreground(NO);
+     __weak DS2Launcher *weakSelf=self;
+-    UIAlertController *sheet=[UIAlertController alertControllerWithTitle:@"手柄操作"
+-        message:@"结束会丢失未保存的进度。返回启动器后可以改设置，再次启动游戏需要重新打开应用。"
++    UIAlertController *sheet=[UIAlertController alertControllerWithTitle:DS2Text(@"手柄操作",@"Controller")
++        message:DS2Text(@"结束会丢失未保存的进度。返回启动器后可以改设置，再次启动游戏需要重新打开应用。",@"Ending this session discards unsaved progress. Reopen the app to start another session.")
+         preferredStyle:UIAlertControllerStyleAlert];
+-    [sheet addAction:[UIAlertAction actionWithTitle:@"继续游戏" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a){
++    [sheet addAction:[UIAlertAction actionWithTitle:DS2Text(@"继续游戏",@"Resume Game") style:UIAlertActionStyleCancel handler:^(UIAlertAction *a){
+         [weakSelf resumeController:NO];
+     }]];
+-    [sheet addAction:[UIAlertAction actionWithTitle:@"本局改用触屏" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
++    [sheet addAction:[UIAlertAction actionWithTitle:DS2Text(@"本局改用触屏",@"Use Touch Controls") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
+         [weakSelf resumeController:YES];
+     }]];
+-    [sheet addAction:[UIAlertAction actionWithTitle:@"结束并返回启动器" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a){
++    [sheet addAction:[UIAlertAction actionWithTitle:DS2Text(@"结束并返回启动器",@"End Game and Return to Launcher") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a){
+         [weakSelf didFinish:0];
+     }]];
+     [self presentViewController:sheet animated:YES completion:nil];
+@@ -403,12 +479,12 @@
+     if(_launched||!_active||_ended)return;
+     if(![_game.path getFileSystemRepresentation:gamePath maxLength:sizeof gamePath]||
+        ![_data.path getFileSystemRepresentation:rootPath maxLength:sizeof rootPath]){
+-        _summary.text=@"文件夹路径过长，请换一个目录";return;
+-    }
+-    if(!DS2Prepare(&_packs)){_summary.text=@"启动器设置读取失败";return;}
++        _summary.text=DS2Text(@"文件夹路径过长，请换一个目录",@"This folder path is too long. Choose a different folder.");return;
++    }
++    if(!DS2Prepare(&_packs)){_summary.text=DS2Text(@"启动器设置读取失败",@"Could not read launcher settings.");return;}
+     CGFloat scale=self.view.window.screen.scale?:UIScreen.mainScreen.scale;
+     int w=(int)lround(self.view.bounds.size.width*scale),h=(int)lround(self.view.bounds.size.height*scale);
+-    if(w<h||!r34_start(w,h)){_summary.text=@"请横屏后重新启动";return;}
++    if(w<h||!r34_start(w,h)){_summary.text=DS2Text(@"请横屏后重新启动",@"Rotate to landscape and try again.");return;}
+     _launched=_playing=YES;_panel.hidden=YES;_gradient.hidden=YES;
+     _oldIdle=UIApplication.sharedApplication.idleTimerDisabled;
+     UIApplication.sharedApplication.idleTimerDisabled=YES;
+@@ -426,7 +502,7 @@
+     UILongPressGestureRecognizer *menu=[[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(controllerMenu:)];
+     menu.minimumPressDuration=1.2;menu.numberOfTouchesRequired=2;menu.allowableMovement=28;
+     [_screen addGestureRecognizer:menu];
+-    _loading=label(@"正在启动游戏…",17,UIFontWeightMedium,cyan());
++    _loading=label(DS2Text(@"正在启动游戏…",@"Starting game…"),17,UIFontWeightMedium,cyan());
+     _loading.textAlignment=NSTextAlignmentCenter;_loading.userInteractionEnabled=NO;
+     [self.view addSubview:_loading];[self.view setNeedsLayout];[self.view layoutIfNeeded];
+     [self setNeedsUpdateOfHomeIndicatorAutoHidden];[self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+@@ -488,9 +564,10 @@
+     if(_scope){[_selected stopAccessingSecurityScopedResource];_scope=NO;}
+     _panel.hidden=NO;_gradient.hidden=NO;
+     _play.enabled=_pick.enabled=_local.enabled=_extra.enabled=NO;
+-    _play.alpha=.4;[_play setTitle:@"请重新打开应用" forState:UIControlStateNormal];
+-    _title.text=@"游戏已结束";
+-    _summary.text=code==75?@"电量过低或设备过热，已停止运行":code?[NSString stringWithFormat:@"启动或运行中止（%d）\n请查看文稿中的 ds2.log",code]:@"本次运行结束";
++    _play.alpha=.4;[_play setTitle:DS2Text(@"请重新打开应用",@"Reopen the App") forState:UIControlStateNormal];
++    _title.text=DS2Text(@"游戏已结束",@"Game Ended");
++    _exitCode=code;
++    [self showExitSummary];
+     ios_trace("[ios] stopped code=%d",code);
+ }
+ @end

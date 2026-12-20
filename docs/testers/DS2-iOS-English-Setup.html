@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Space 2 · SomJs iPhone setup</title>
+<style>
+:root{color-scheme:dark;--page:#0d1820;--card:#15242e;--line:#304650;--text:#edf4f6;--muted:#b7ccd4;--link:#82dce8}
+*{box-sizing:border-box} body{margin:0;background:var(--page);color:var(--text);font:16px/1.65 system-ui,sans-serif}
+main{width:min(760px,calc(100% - 36px));margin:36px auto 56px} h1{font-size:clamp(28px,6vw,42px);line-height:1.14;margin:8px 0 14px}h2{font-size:21px;margin:0 0 10px}
+p{margin:0 0 12px}section{margin-top:16px;padding:18px 22px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--link)}em,.muted{color:var(--muted)}a{color:var(--link)}li+li{margin-top:8px}ol,ul{padding-left:21px;margin:0 0 6px}
+</style>
+<main>
+<p class="muted">Dead Space 2 PC2ARM64 · SomJs</p>
+<h1>Set up game data on iPhone or iPad</h1>
+<p>For testers who have already installed the IPA in LiveContainer. The shared <code>ds2DOCUM</code> folder contains the English game data and the Severed expansion.</p>
+<section>
+<h2>Copy the game folder</h2>
+<ol>
+<li>Download <code>ds2DOCUM/game</code> and keep its contents together. It is about 13 GB. If you downloaded a ZIP, extract it first and allow space for both the ZIP and the extracted copy.</li>
+<li>In Files, open <strong>Browse → On My iPhone → LiveContainer</strong>. Create a folder named <code>DS2</code> if needed. Copy the <code>game</code> subfolder into <code>DS2</code>. On iPad, look under <strong>On My iPad</strong>.</li>
+<li>Open <code>LiveContainer/DS2/game</code> in Files. It should contain files such as <code>DS2DAT0.DAT</code> and <code>DS2DAT1.DAT</code>, together with the <code>movies</code> folder. Keep the original filenames and folder structure.</li>
+</ol>
+</section>
+<section>
+<h2>Open the game</h2>
+<ol>
+<li>Open the DS2 app from LiveContainer. When the data is ready, tap <strong>Start Game</strong> <span lang="zh-Hans">（启动游戏）</span>. JIT can stay off.</li>
+<li>If Start Game is unavailable, tap <strong>Choose game folder</strong> <span lang="zh-Hans">（选择 game 文件夹）</span>. In the picker, open <code>On My iPhone/LiveContainer/DS2/game</code> and tap <strong>Open</strong>. Select the folder that directly contains the DAT files.</li>
+<li>If you already selected a different copy, use <strong>Use local folder</strong> <span lang="zh-Hans">（用本机目录）</span> to return to automatic detection. Keep <strong>Load separate Addons</strong> <span lang="zh-Hans">（加载独立 Addons）</span> off when using this bundle to avoid mixing it with another language pack.</li>
+</ol>
+<p>LiveContainer’s import button is for the IPA. Place game data using Files and select it in the DS2 launcher if needed.</p>
+</section>
+<section>
+<h2>Language and setup help</h2>
+<p>The I6 launcher has Chinese menus. The English game data in <code>ds2DOCUM/game</code> works with that build. In the SomJs I7 launcher, use <strong>Language</strong> at the top to choose <strong>English</strong> or <strong>System Default</strong>. The <strong>Help</strong> button opens the setup instructions. The language choice controls the launcher and its touch labels. The game reads language assets from the game folder.</p>
+<p>If the cloud copy stalls, download and extract it on a computer first, then move it onto the device. <a href="https://support.apple.com/en-us/120402">Apple Devices file sharing on Windows</a> · <a href="https://support.apple.com/en-us/119585">Finder file sharing on Mac</a>.</p>
+</section>
+<section>
+<h2>First time using the touch controls</h2>
+<ul>
+<li><strong>Choose a layout.</strong> In <strong>Game Settings → Control Scheme</strong>, choose <strong>SomJs Compact</strong> or <strong>DV Compact</strong> and tap <strong>Save</strong>. Edit gestures, sensitivity or button placement in the matching Compact settings page.</li>
+<li><strong>Move and aim.</strong> Drag on the left to move. Drag on the right to look, then tap open space on the right to raise the weapon. While aiming with SomJs, tap the right side to fire. In DV, use the <strong>Fire</strong> button. Tap the displayed ammo count to reload.</li>
+<li><strong>Open RIG.</strong> Tap <strong>RIG</strong> to show the backpack, locator and available weapons. Drag from RIG toward a weapon in the fan to switch to it. From the locator control, drag toward the objective, save station, workbench or shop to set the destination.</li>
+<li><strong>Navigate menus.</strong> Tap an item in a shop or inventory screen, or tap a workbench node to move the highlight. You can also use the D-pad. Confirm after checking which item is highlighted. Exit using the on-screen Back or Cancel button.</li>
+<li><strong>Fly in zero gravity.</strong> Use <strong>Take off / Land</strong> in the RIG panel where the game permits it. In flight, use <strong>Recenter</strong> to straighten the view or <strong>Land</strong> to approach a surface.</li>
+<li><strong>Return from a controller to touch.</strong> Hold two fingers on screen until the controller menu appears, then choose <strong>Use Touch Controls</strong>.</li>
+</ul>
+</section>
+</main></html>
