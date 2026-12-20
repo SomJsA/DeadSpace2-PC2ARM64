@@ -1,0 +1,634 @@
+# Apply to the I8 build source. Canonicalize ds2-settings.json and ds2-settings.en.json
+# to json.dumps(json.loads(text), ensure_ascii=False, indent=2) plus LF first.
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -65,8 +65,8 @@
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.2.29-I8'+suffix+'.ipa')
+-symbols=out/('SomJs-DS2-iOS-I8'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.2.30-I9'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-I9'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+--- a/ios/ds2-help.en.txt
++++ b/ios/ds2-help.en.txt
+@@ -21,3 +21,7 @@
+ SHARE DIAGNOSTICS
+
+ After a crash, reopen DS2 iOS and open Help → Share Logs before starting another game. This exports the app report through the iOS share sheet. To report a crash, also include its local time, the chapter or save, and the matching crash report from Settings → Privacy & Security → Analytics & Improvements → Analytics Data.
++
++SAVE MANAGER
++
++Open Saves in the launcher before starting the game. To import, choose one raw .deadspace2saved file and select a slot. Tap an occupied row to share the raw save. When replacing a slot, its previous file is copied into DS2 Save Backups.
+--- a/ios/ds2-help.zh.txt
++++ b/ios/ds2-help.zh.txt
+@@ -21,3 +21,7 @@
+ 导出诊断
+
+ 闪退后重新打开 DS2 iOS，在下一次启动游戏前进入「帮助 → 导出诊断」，通过 iOS 分享面板保存或发送报告。反馈时请注明本地时间、章节或存档位置。系统崩溃报告可从「设置 → 隐私与安全性 → 分析与改进 → 分析数据」选择同一时间的条目。
++
++存档管理
++
++启动游戏前可点「存档管理」。导入时选择单个 .deadspace2saved 原档，再指定槽位。点已有存档的条目可导出。确认替换前会把旧档备份到 DS2 Save Backups。
+--- a/ios/ds2-settings.en.json
++++ b/ios/ds2-settings.en.json
+@@ -8,20 +8,16 @@
+       "values": [
+         3,
+         4,
+-        0,
+         5,
+-        1,
+         2
+       ],
+       "labels": [
+         "SomJs Compact",
+         "DV Compact",
+-        "Flexible Controls",
+         "Controller Only",
+-        "Smart Swipe",
+         "Twin Sticks"
+       ],
+-      "default": 0,
++      "default": 3,
+       "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu.",
+       "game": "",
+       "kind": "bool",
+--- a/ios/ds2-settings.json
++++ b/ios/ds2-settings.json
+@@ -8,20 +8,16 @@
+       "values": [
+         3,
+         4,
+-        0,
+         5,
+-        1,
+         2
+       ],
+       "labels": [
+         "SomJs 小巧思",
+         "DV 机小巧思",
+-        "灵活切换",
+         "纯手柄",
+-        "智能滑动",
+         "双摇杆"
+       ],
+-      "default": 0,
++      "default": 3,
+       "note": "可选两套小巧思或原虚拟手柄。实体手柄接管后隐藏触控，双指长按可恢复触屏。",
+       "game": "",
+       "kind": "bool",
+--- a/ios/DS2CompactPad.m
++++ b/ios/DS2CompactPad.m
+@@ -477,10 +477,11 @@
+     _actUntil=now+.52;_aim=NO;_pendingAction=0;
+     [self pulse:DS2Takeoff duration:.135];
+ }
+--(void)recenter:(CFTimeInterval)now{
++-(void)zeroVertical:(int)axis now:(CFTimeInterval)now{
+     if(!_floating||now<_actUntil||_state[3])return;
+-    _actUntil=now+.18;_recenter=-32767;_zeroUntil=now+.125;
+-}
++    _actUntil=now+.18;_recenter=axis;_zeroUntil=now+.125;
++}
++-(void)recenter:(CFTimeInterval)now{[self zeroVertical:-32767 now:now];}
+ -(void)locator:(int)target now:(CFTimeInterval)now{
+     if(target<0||target>3)return;
+     _routeSteps=target;_routeUntil=now+4+target*1.05;_routeNext=now+1.27;
+@@ -556,7 +557,7 @@
+     if(f.control==TouchLocator){[self locator:f.moved?f.direction:0 now:now];return;}
+     if(f.control==TouchUse){
+         if(f.moved&&_floating){
+-            if(f.direction==1)[self recenter:now];if(f.direction==2)[self takeoff:now];
++            if(f.direction==1)[self recenter:now];if(f.direction==2)[self zeroVertical:32767 now:now];
+         }else if(!f.moved||f.direction){
+             BOOL map=[_profile[@"swipes"] boolValue];
+             int index=f.moved?f.direction:hold>=.33?5:0;
+--- a/ios/DS2Preferences.m
++++ b/ios/DS2Preferences.m
+@@ -70,7 +70,7 @@
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.29 · I8"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.30 · I9"];
+     }
+     if(self.page==2){
+         [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
+@@ -79,11 +79,13 @@
+         NSMutableArray *a=[NSMutableArray array];
+         for(NSDictionary *f in doc[@"items"])if([f[@"quick"] boolValue])[a addObject:f];
+         [rows addObject:a];[titles addObject:DS2Text(@"常用设置",@"Quick Settings")];
+-        [rows addObject:@[DS2Text(@"全部设置项",@"All Settings"),DS2Text(@"SomJs 小巧思设置",@"SomJs Compact Settings"),DS2Text(@"DV 机小巧思设置",@"DV Compact Settings")]];[titles addObject:@""];
++        [rows addObject:@[DS2Text(@"全部设置项",@"All Settings"),DS2Text(@"SomJs 小巧思设置",@"SomJs Compact Settings"),DS2Text(@"DV 机小巧思设置",@"DV Compact Settings"),
++                         DS2Text(@"普通／无重力视角灵敏度",@"Look / Zero-G Sensitivity"),
++                         DS2Text(@"瞄准灵敏度",@"Aim Sensitivity")]];[titles addObject:@""];
+     }else{
+         for(NSString *key in doc[@"groups"]){
+             NSMutableArray *a=[NSMutableArray array];
+-            for(NSDictionary *f in doc[@"items"])if([key isEqual:f[@"section"]]&&(self.page==3||[f[@"marker"] boolValue]))[a addObject:f];
++            for(NSDictionary *f in doc[@"items"])if(![f[@"id"] isEqual:@"sensitivity"]&&[key isEqual:f[@"section"]]&&(self.page==3||[f[@"marker"] boolValue]))[a addObject:f];
+             if(a.count){[rows addObject:a];[titles addObject:key];}
+         }
+         [rows addObject:@[self.page==1?DS2Text(@"恢复补丁默认值",@"Reset Patch Defaults"):DS2Text(@"恢复全部默认值",@"Reset All Defaults")]];[titles addObject:@""];
+@@ -164,6 +166,7 @@
+     [t deselectRowAtIndexPath:p animated:YES];id f=_rows[p.section][p.row];
+     if([f isKindOfClass:NSString.class]){
+         if(p.section!=_rows.count-1)return;
++        if(_page==0&&p.row>=3){DS2OpenTouchSensitivity(self,p.row==4);return;}
+         if(_page==0&&p.row>=1){DS2OpenTouchEditor(self,p.row==2);return;}
+         if(_page==0){
+             DS2Settings *all=[[DS2Settings alloc] initWithStyle:UITableViewStyleInsetGrouped];
+--- /dev/null
++++ b/ios/DS2Saves.m
+@@ -0,0 +1,253 @@
++#import <UIKit/UIKit.h>
++#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
++#import "DS2UILanguage.h"
++#include <stdint.h>
++#include <unistd.h>
++
++enum { DS2SaveSize=420288, DS2SaveSlots=20 };
++
++static NSString *slotFile(int slot) {
++    return [NSString stringWithFormat:@"ds_slot_%02d.deadspace2saved",slot];
++}
++static uint32_t le32(const uint8_t *b) {
++    return (uint32_t)b[0]|((uint32_t)b[1]<<8)|((uint32_t)b[2]<<16)|((uint32_t)b[3]<<24);
++}
++static uint32_t saveCRC(const uint8_t *b,size_t len) {
++    uint32_t x=~((uint32_t)b[0]<<24|(uint32_t)b[1]<<16|(uint32_t)b[2]<<8|b[3]);
++    for(size_t i=4;i<len;i++) {
++        // Fold the top byte with the MSB-first CRC polynomial.
++        uint32_t state=(x>>24)<<24;
++        for(int bit=0;bit<8;bit++)
++            state=(state<<1)^((state&0x80000000U)?0x04c11db7U:0);
++        x=state^((x<<8)|b[i]);
++    }
++    return ~x;
++}
++typedef struct { size_t start,end,fieldEnd; } SlotLabel;
++
++static int slotLabel(const uint8_t *b,size_t start,const char *prefix,SlotLabel *positions) {
++    size_t end=start;
++    while(end<start+0x800 && (b[end]||b[end+1]))end+=2;
++    if(end==start+0x800)return 0;
++    size_t p=start;
++    for(const char *f=prefix;*f;f++,p+=2)
++        if(p>=end || b[p]!=(uint8_t)*f || b[p+1])return 0;
++    const size_t digits=p;
++    int number=0;
++    while(p<end && b[p]>='0' && b[p]<='9' && !b[p+1]){
++        if(p-digits>=4)return 0;
++        number=number*10+b[p]-'0';
++        p+=2;
++    }
++    if(p==digits || (p<end && (b[p]!=' '||b[p+1])) || number<1 || number>DS2SaveSlots)return 0;
++    *positions=(SlotLabel){digits,p,end};
++    return number;
++}
++
++static int saveSlot(NSData *data,SlotLabel *first,SlotLabel *second) {
++    if(data.length!=DS2SaveSize)return 0;
++    const uint8_t *b=data.bytes;
++    static const uint8_t title[]={'D',0,'e',0,'a',0,'d',0,' ',0,'S',0,'p',0,'a',0,'c',0,'e',0,' ',0,'2',0,0,0};
++    if(memcmp(b,"RGMH",4)||le32(b+4)!=1||le32(b+8)!=0x2028||memcmp(b+0x28,title,sizeof title)||
++       memcmp(b+0x2028,"NMSD",4)||le32(b+0x202c)!=1||le32(b+0x2030)!=0x80c)return 0;
++    int slot=slotLabel(b,0x828,"Dead Space 2: SG ",first);
++    if(!slot||slotLabel(b,0x2034,"SG ",second)!=slot)return 0;
++    uint32_t used=le32(b+0x28bc);
++    if(memcmp(b+0x2834,"20CM",4)||le32(b+0x2838)!=DS2SaveSize-0x2834||
++       le32(b+0x283c)!=368||le32(b+0x2840)!=409600||!used||used>409600)return 0;
++    uint32_t hash=0;
++    for(size_t i=0x2850;i<0x29c0+used;i++)
++        hash=hash*0x1003fU+((i>=0x2854 && i<0x2858)?0:b[i]);
++    if(le32(b+0x2844)!=saveCRC(b+0x2850,368)||le32(b+0x2848)!=saveCRC(b+0x29c0,409600)||
++       le32(b+0x284c)!=saveCRC(b+0x2834,24)||hash!=le32(b+0x2854))return 0;
++    if((memcmp(b+0x2858,"ds_2",5)||memcmp(b+0x2878,"ds_2.str",9)) &&
++       (memcmp(b+0x2858,"pdlc1_ch01_mng",sizeof "pdlc1_ch01_mng")||memcmp(b+0x2878,"pdlc1_ch01_mng.str",sizeof "pdlc1_ch01_mng.str")))return 0;
++    return slot;
++}
++
++static BOOL rewriteLabel(uint8_t *b,SlotLabel pos,size_t field,int slot) {
++    const size_t count=slot>=10?4:2;
++    const size_t removed=pos.end-pos.start;
++    if(pos.fieldEnd+2-removed+count>field+0x800)return NO;
++    memmove(b+pos.start+count,b+pos.end,pos.fieldEnd+2-pos.end);
++    if(count<removed)memset(b+pos.fieldEnd+2-removed+count,0,removed-count);
++    b[pos.start]='0'+(count==4?slot/10:slot);
++    b[pos.start+1]=0;
++    if(count==4){b[pos.start+2]='0'+slot%10;b[pos.start+3]=0;}
++    return YES;
++}
++NSData *DS2SaveForSlot(NSData *input,int requested,int *sourceSlot) {
++    SlotLabel first={0},second={0};
++    int slot=saveSlot(input,&first,&second);
++    if(sourceSlot)*sourceSlot=slot;
++    if(!slot||requested<0||requested>DS2SaveSlots)return nil;
++    if(!requested||slot==requested)return input;
++    NSMutableData *copy=[input mutableCopy];
++    if(!rewriteLabel(copy.mutableBytes,first,0x828,requested)||
++       !rewriteLabel(copy.mutableBytes,second,0x2034,requested))return nil;
++    return saveSlot(copy,&first,&second)==requested?copy:nil;
++}
++static NSURL *saveDirectory(NSURL *root,NSArray<NSString *> *parts,BOOL create) {
++    if(!root.isFileURL)return nil;
++    NSFileManager *fm=NSFileManager.defaultManager;
++    NSURL *dir=root;
++    for(NSString *part in parts) {
++        dir=[dir URLByAppendingPathComponent:part isDirectory:YES];
++        NSDictionary *meta=[fm attributesOfItemAtPath:dir.path error:nil];
++        if(!meta && create) {
++            if(![fm createDirectoryAtURL:dir withIntermediateDirectories:NO attributes:nil error:nil])return nil;
++            meta=[fm attributesOfItemAtPath:dir.path error:nil];
++        }
++        if(![meta[NSFileType] isEqual:NSFileTypeDirectory])return nil;
++    }
++    return dir;
++}
++BOOL DS2EnsureSaveDirectory(NSURL *root) {
++    return saveDirectory(root,@[@"Documents",@"EA Games",@"Dead Space 2"],YES)!=nil;
++}
++static NSData *readSave(NSURL *url) {
++    NSDictionary *meta=[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil];
++    if(![meta[NSFileType] isEqual:NSFileTypeRegular]||meta.fileSize!=DS2SaveSize)return nil;
++    NSFileHandle *file=[NSFileHandle fileHandleForReadingFromURL:url error:nil];
++    NSData *data=[file readDataUpToLength:DS2SaveSize+1 error:nil];
++    [file closeAndReturnError:nil];
++    return data.length==DS2SaveSize?data:nil;
++}
++
++@interface DS2SaveList:UITableViewController <UIDocumentPickerDelegate>
++@property(nonatomic,strong) NSURL *root,*directory;
++@property(nonatomic) BOOL picking,exporting;
++@end
++
++@implementation DS2SaveList
++-(void)viewDidLoad {
++    [super viewDidLoad];
++    self.title=DS2Text(@"存档管理",@"Save Manager");
++    self.directory=saveDirectory(self.root,@[@"Documents",@"EA Games",@"Dead Space 2"],NO);
++    self.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone
++        target:self action:@selector(close)];
++    self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:DS2Text(@"导入存档",@"Import")
++        style:UIBarButtonItemStylePlain target:self action:@selector(importSave)];
++}
++-(void)close{[self dismissViewControllerAnimated:YES completion:nil];}
++-(void)error:(NSString *)message {
++    UIAlertController *notice=[UIAlertController alertControllerWithTitle:DS2Text(@"存档管理",@"Save Manager")
++        message:message preferredStyle:UIAlertControllerStyleAlert];
++    [notice addAction:[UIAlertAction actionWithTitle:DS2Text(@"关闭",@"Close") style:UIAlertActionStyleCancel handler:nil]];
++    [self presentViewController:notice animated:YES completion:nil];
++}
++-(NSURL *)file:(int)slot{return [self.directory URLByAppendingPathComponent:slotFile(slot)];}
++-(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section{return DS2SaveSlots;}
++-(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
++    UITableViewCell *cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
++    int slot=(int)path.row+1;
++    NSURL *url=[self file:slot];
++    NSDictionary *meta=url?[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil]:nil;
++    cell.textLabel.text=[NSString stringWithFormat:DS2Text(@"%02d 号存档",@"Slot %02d"),slot];
++    NSDate *date=meta.fileModificationDate;
++    cell.detailTextLabel.text=date?[NSDateFormatter localizedStringFromDate:date
++        dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle]:DS2Text(@"空槽",@"Empty");
++    cell.selectionStyle=meta?UITableViewCellSelectionStyleDefault:UITableViewCellSelectionStyleNone;
++    if(meta)cell.accessoryType=UITableViewCellAccessoryDisclosureIndicator;
++    return cell;
++}
++-(void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
++    [tableView deselectRowAtIndexPath:path animated:YES];
++    if(self.picking||self.exporting)return;
++    NSURL *url=[self file:(int)path.row+1];
++    NSData *data=url?readSave(url):nil;
++    if(!data)return;
++    NSURL *temp=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString] isDirectory:YES];
++    NSFileManager *fm=NSFileManager.defaultManager;
++    if(![fm createDirectoryAtURL:temp withIntermediateDirectories:NO attributes:nil error:nil]){
++        [self error:DS2Text(@"无法创建导出文件。",@"Could not create the export.")];return;
++    }
++    NSURL *out=[temp URLByAppendingPathComponent:url.lastPathComponent];
++    if(![data writeToURL:out options:NSDataWritingAtomic error:nil]){
++        [fm removeItemAtURL:temp error:nil];
++        [self error:DS2Text(@"无法写入导出文件。",@"Could not write the export.")];return;
++    }
++    self.exporting=YES;
++    UIActivityViewController *share=[[UIActivityViewController alloc] initWithActivityItems:@[out] applicationActivities:nil];
++    share.popoverPresentationController.sourceView=tableView;
++    share.popoverPresentationController.sourceRect=[tableView rectForRowAtIndexPath:path];
++    share.completionWithItemsHandler=^(UIActivityType type, BOOL done, NSArray *items, NSError *error){
++        [fm removeItemAtURL:temp error:nil];self.exporting=NO;
++    };
++    [self presentViewController:share animated:YES completion:nil];
++}
++-(void)importSave {
++    if(self.picking||self.exporting)return;
++    UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeData] asCopy:YES];
++    picker.allowsMultipleSelection=NO;
++    picker.delegate=self;self.picking=YES;
++    [self presentViewController:picker animated:YES completion:nil];
++}
++-(void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller{self.picking=NO;}
++-(void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
++    self.picking=NO;
++    NSURL *url=urls.firstObject;if(!url)return;
++    BOOL scope=[url startAccessingSecurityScopedResource];
++    NSData *input=readSave(url);
++    if(scope)[url stopAccessingSecurityScopedResource];
++    int original=0;
++    if(!DS2SaveForSlot(input,0,&original)){
++        [self error:DS2Text(@"无法识别此文件。请选择单个有效的游戏存档。",@"Choose one valid Dead Space 2 save file.")];
++        return;
++    }
++    UIAlertController *choice=[UIAlertController alertControllerWithTitle:DS2Text(@"选择存档槽位",@"Choose a Slot")
++        message:DS2Text(@"已有存档的槽位需要另确认。",@"Replacing a save requires a separate confirmation.")
++        preferredStyle:UIAlertControllerStyleAlert];
++    for(int i=1;i<=DS2SaveSlots;i++) {
++        NSURL *target=[self file:i];
++        BOOL used=target&&[NSFileManager.defaultManager fileExistsAtPath:target.path];
++        NSString *title=[NSString stringWithFormat:i==original?DS2Text(@"%02d · 原槽位%@ ",@"%02d · Original slot%@"):DS2Text(@"%02d%@",@"%02d%@"),i,
++            used?DS2Text(@" · 已有存档",@" · In use"):@""];
++        [choice addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action){
++            [self choose:i input:input];
++        }]];
++    }
++    [choice addAction:[UIAlertAction actionWithTitle:DS2Text(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
++    [self presentViewController:choice animated:YES completion:nil];
++}
++-(void)choose:(int)slot input:(NSData *)input {
++    self.directory=saveDirectory(self.root,@[@"Documents",@"EA Games",@"Dead Space 2"],YES);
++    NSURL *target=[self file:slot];
++    NSData *data=DS2SaveForSlot(input,slot,NULL);
++    if(!target||!data){[self error:DS2Text(@"无法准备存档槽位。",@"Could not prepare this slot.")];return;}
++    NSFileManager *fm=NSFileManager.defaultManager;
++    if(![fm attributesOfItemAtPath:target.path error:nil]) {
++        NSURL *temp=[self.directory URLByAppendingPathComponent:NSUUID.UUID.UUIDString];
++        BOOL staged=[data writeToURL:temp options:NSDataWritingAtomic error:nil];
++        BOOL installed=staged&&link(temp.fileSystemRepresentation,target.fileSystemRepresentation)==0;
++        if(staged)[fm removeItemAtURL:temp error:nil];
++        if(!installed)[self error:DS2Text(@"无法导入到空槽。",@"Could not import into this empty slot.")];
++        [self.tableView reloadData];return;
++    }
++    NSData *old=readSave(target);
++    if(!old){[self error:DS2Text(@"该槽位存在无法备份的文件。请选择空槽。",@"This slot cannot be backed up. Choose an empty slot.")];return;}
++    UIAlertController *confirm=[UIAlertController alertControllerWithTitle:DS2Text(@"替换存档？",@"Replace Save?")
++        message:DS2Text(@"旧存档将先备份到此应用的 DS2 Save Backups 文件夹。",@"The current save will be backed up to this app's DS2 Save Backups folder.")
++        preferredStyle:UIAlertControllerStyleAlert];
++    [confirm addAction:[UIAlertAction actionWithTitle:DS2Text(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
++    [confirm addAction:[UIAlertAction actionWithTitle:DS2Text(@"替换",@"Replace") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action){
++        NSURL *backup=saveDirectory(self.root,@[@"DS2 Save Backups"],YES);
++        NSURL *file=[backup URLByAppendingPathComponent:slotFile(slot)];
++        if(![old isEqualToData:readSave(target)]||!file||
++          ![old writeToURL:file options:NSDataWritingAtomic error:nil]||
++          ![data writeToURL:target options:NSDataWritingAtomic error:nil])
++            [self error:DS2Text(@"存档已变化或写入失败。",@"The save changed or could not be written.")];
++        [self.tableView reloadData];
++    }]];
++    [self presentViewController:confirm animated:YES completion:nil];
++}
++@end
++
++void DS2OpenSaveManager(UIViewController *owner,NSURL *root) {
++    DS2SaveList *screen=[[DS2SaveList alloc] initWithStyle:UITableViewStyleInsetGrouped];
++    screen.root=root;
++    UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:screen];
++    nav.modalPresentationStyle=UIModalPresentationFullScreen;
++    nav.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
++    [owner presentViewController:nav animated:YES completion:nil];
++}
+--- a/ios/DS2TouchProfile.h
++++ b/ios/DS2TouchProfile.h
+@@ -4,4 +4,5 @@
+ NSDictionary *DS2ReadTouchProfile(BOOL dv);
+ NSDictionary *DS2ReadTouchSensitivity(void);
+ void DS2OpenTouchEditor(UIViewController *owner, BOOL dv);
++void DS2OpenTouchSensitivity(UIViewController *owner, BOOL aim);
+ NSString *DS2TouchActionName(NSInteger value);
+--- a/ios/DS2TouchProfile.m
++++ b/ios/DS2TouchProfile.m
+@@ -269,3 +269,22 @@
+     UINavigationController *nav=[[UINavigationController alloc] initWithRootViewController:editor];
+     nav.modalPresentationStyle=UIModalPresentationFullScreen;[owner presentViewController:nav animated:YES completion:nil];
+ }
++
++void DS2OpenTouchSensitivity(UIViewController *owner, BOOL aim) {
++    NSString *key=aim?@"aim":@"normal";
++    NSArray<NSNumber *> *values=aim?@[@40,@50,@65,@75,@85,@100,@115,@125,@150,@175,@200,@250,@300,@350,@400,@500,@750,@1000,@1250,@1500,@1750,@2000,@2250,@2500]:
++                                  @[@50,@75,@100,@125,@150,@175,@200,@250,@300,@400,@500,@750,@1000,@1250,@1500];
++    NSString *title=aim?T(@"瞄准灵敏度",@"Aim Sensitivity"):T(@"普通／无重力视角灵敏度",@"Look / Zero-G Sensitivity");
++    NSNumber *current=DS2ReadTouchSensitivity()[key];
++    UIAlertController *menu=[UIAlertController alertControllerWithTitle:title message:nil preferredStyle:UIAlertControllerStyleAlert];
++    for(NSNumber *value in values) {
++        NSString *label=[NSString stringWithFormat:@"%@%@%%",[current isEqual:value]?@"✓ ":@"",value];
++        [menu addAction:[UIAlertAction actionWithTitle:label style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
++            NSMutableDictionary *settings=[DS2ReadTouchSensitivity() mutableCopy];
++            settings[key]=value;
++            [NSUserDefaults.standardUserDefaults setObject:settings forKey:sensitivityKey];
++        }]];
++    }
++    [menu addAction:[UIAlertAction actionWithTitle:T(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
++    [owner presentViewController:menu animated:YES completion:nil];
++}
+--- a/ios/host/d3d9_gl.c
++++ b/ios/host/d3d9_gl.c
+@@ -6,8 +6,20 @@
+ #include <math.h>
+ #include <sys/stat.h>
+ #include <errno.h>
++#include <dlfcn.h>
+
+ static int ios_ready;
++typedef void (*ios_color_mask_indexed)(GLuint,GLboolean,GLboolean,GLboolean,GLboolean);
++static ios_color_mask_indexed ios_mask_indexed;
++static unsigned ios_mask_warnings;
++static int ios_has_extension(const char *list,const char *extension)
++{
++    if (!list) return 0;
++    size_t size=strlen(extension);
++    for (const char *p=list;(p=strstr(p,extension));p+=size)
++        if ((p==list || p[-1]==' ') && (!p[size] || p[size]==' ')) return 1;
++    return 0;
++}
+ static int window_mode;
+ static int egl_swap_interval = 1;
+ extern int ds2_anisotropy;
+@@ -75,6 +87,11 @@
+     glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &value); d3d_gl_limits.max_3d_texture = (uint32_t)value;
+     glGetIntegerv(GL_MAX_DRAW_BUFFERS, &value); d3d_gl_limits.max_draw_buffers = (uint32_t)value;
+     const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
++    if (ios_has_extension(extensions,"GL_EXT_draw_buffers_indexed"))
++        ios_mask_indexed=(ios_color_mask_indexed)dlsym(RTLD_DEFAULT,"glColorMaskiEXT");
++    if (!ios_mask_indexed && ios_has_extension(extensions,"GL_OES_draw_buffers_indexed"))
++        ios_mask_indexed=(ios_color_mask_indexed)dlsym(RTLD_DEFAULT,"glColorMaskiOES");
++    void_log("[ios-render] indexed color masks=%d",ios_mask_indexed!=NULL);
+     d3d_gl_limits.astc_ldr = extensions && strstr(extensions, "GL_KHR_texture_compression_astc_ldr") != NULL;
+     sampler_aniso_limit = 0;
+     if (extensions && (strstr(extensions, "GL_EXT_texture_filter_anisotropic") ||
+@@ -513,8 +530,15 @@
+         /* Colour write masks */
+         static const int mask_state[4] = { 168, 190, 191, 192 };
+         for (int i = 0; i < 4; ++i) {
+-            uint32_t m = rs[mask_state[i]];
+-            if (!i) glColorMask((m & 1) != 0, (m & 2) != 0, (m & 4) != 0, (m & 8) != 0);
++            uint32_t m = rs[mask_state[i]] & 15;
++            if (ios_mask_indexed && i < d3d_gl_limits.max_draw_buffers)
++                ios_mask_indexed((GLuint)i,(m & 1)!=0,(m & 2)!=0,(m & 4)!=0,(m & 8)!=0);
++            else if (!i)
++                glColorMask((m & 1)!=0,(m & 2)!=0,(m & 4)!=0,(m & 8)!=0);
++            else if (!ios_mask_indexed && d->rt[i] && m!=(rs[mask_state[0]]&15) && ios_mask_warnings<8) {
++                ++ios_mask_warnings;
++                void_log("[ios-render] target %d requests mask 0x%x while target 0 uses 0x%x",i,m,rs[mask_state[0]]&15);
++            }
+         }
+         /* Scissor */
+         if (rs[174]) {
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -43,9 +43,9 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.2.29</string>
++	<string>0.2.30</string>
+ 	<key>CFBundleVersion</key>
+-	<string>11</string>
++	<string>12</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -6,6 +6,8 @@
+
+ extern void DS2ArchiveDiagnostics(NSURL *data);
+ extern NSURL *DS2CreateDiagnostics(NSURL *data, NSError **error);
++extern BOOL DS2EnsureSaveDirectory(NSURL *root);
++extern void DS2OpenSaveManager(UIViewController *owner, NSURL *root);
+ #include "lc_folder.h"
+ #include <stdio.h>
+ #include <stdarg.h>
+@@ -161,7 +163,7 @@
+     CAGradientLayer *_gradient;
+     UILabel *_title,*_summary,*_path,*_sub,*_hint,*_tag,*_logo,*_loading;
+     UISwitch *_extra;
+-    UIButton *_play,*_pick,*_local,*_settings,*_marker,*_about,*_help,*_language;
++    UIButton *_play,*_pick,*_local,*_settings,*_marker,*_about,*_help,*_language,*_saves;
+     NSURL *_data,*_selected,*_game;
+     BOOL _testRun;
+     BOOL _scope,_playing,_active,_checking,_ended,_launched,_oldIdle;
+@@ -201,7 +203,7 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I8 LC   ·   0.2.29":@"iOS    /    I8     ·     0.2.29",12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I9 LC   ·   0.2.30":@"iOS    /    I9     ·     0.2.30",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DEAD\nSPACE 2",45,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+@@ -221,12 +223,13 @@
+     _settings=[self button:DS2Text(@"游戏设置",@"Game Settings") action:@selector(options:) strong:NO];
+     _marker=[self button:@"Marker Patch" action:@selector(options:) strong:NO];
+     _about=[self button:DS2Text(@"关于",@"About") action:@selector(options:) strong:NO];
+-    _help=[self button:DS2Text(@"帮助",@"Help") action:@selector(help) strong:NO];
++    _help=[self button:DS2Text(@"帮助与日志",@"Help & Logs") action:@selector(help) strong:NO];
++    _saves=[self button:DS2Text(@"存档管理",@"Saves") action:@selector(saves) strong:NO];
+     _language=[self button:DS2Text(@"语言",@"Language") action:@selector(language:) strong:NO];
+     _settings.tag=0;_marker.tag=1;_about.tag=2;
+     _hint.text=DS2Summary();_hint.numberOfLines=2;
+     _hint.adjustsFontSizeToFitWidth=YES;_hint.minimumScaleFactor=.75;
+-    for(UIView *v in @[_tag,_logo,_hint,_title,_summary,_path,_sub,_extra,_pick,_local,_play,_settings,_marker,_about,_help,_language])[_panel addSubview:v];
++    for(UIView *v in @[_tag,_logo,_hint,_title,_summary,_path,_sub,_extra,_pick,_local,_play,_settings,_marker,_about,_help,_language,_saves])[_panel addSubview:v];
+     UIDevice.currentDevice.batteryMonitoringEnabled=YES;
+     _data=[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+     [NSFileManager.defaultManager createDirectoryAtURL:_data withIntermediateDirectories:YES attributes:nil error:nil];
+@@ -234,7 +237,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DS2 I8 launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DS2 I9 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+@@ -269,7 +272,9 @@
+     CGFloat left=x-18,btn=MIN(46,floor(h*.145)),row=h-btn*2-8;
+     _logo.frame=CGRectMake(0,28,left,MAX(45,row-84));
+     _hint.frame=CGRectMake(0,row-54,left,49);
+-    _settings.frame=CGRectMake(0,row,left,btn);
++    CGFloat settingsWidth=floor(left*.55);
++    _settings.frame=CGRectMake(0,row,settingsWidth-4,btn);
++    _saves.frame=CGRectMake(settingsWidth+4,row,left-settingsWidth-4,btn);
+     _marker.frame=CGRectMake(0,h-btn,floor(left*.64)-4,btn);
+     _about.frame=CGRectMake(floor(left*.64)+4,h-btn,left-floor(left*.64)-4,btn);
+     CGFloat headerButtonWidth=MIN(88,floor(cw*.25));
+@@ -298,7 +303,8 @@
+     [_local setTitle:DS2Text(@"用本机目录",@"Use local folder") forState:UIControlStateNormal];
+     [_settings setTitle:DS2Text(@"游戏设置",@"Game Settings") forState:UIControlStateNormal];
+     [_about setTitle:DS2Text(@"关于",@"About") forState:UIControlStateNormal];
+-    [_help setTitle:DS2Text(@"帮助",@"Help") forState:UIControlStateNormal];
++    [_help setTitle:DS2Text(@"帮助与日志",@"Help & Logs") forState:UIControlStateNormal];
++    [_saves setTitle:DS2Text(@"存档管理",@"Saves") forState:UIControlStateNormal];
+     [_language setTitle:DS2Text(@"语言",@"Language") forState:UIControlStateNormal];
+     if(_ended){
+         _title.text=DS2Text(@"游戏已结束",@"Game Ended");
+@@ -352,6 +358,10 @@
+         [NSFileManager.defaultManager removeItemAtURL:out error:nil];
+     };
+     [page presentViewController:share animated:YES completion:nil];
++}
++-(void)saves{
++    if(_launched || _playing || self.presentedViewController)return;
++    DS2OpenSaveManager(self,_data);
+ }
+ -(void)help{
+     UIViewController *page=[UIViewController new];
+@@ -467,7 +477,18 @@
+     return nil;
+ }
+ -(void)power:(NSNotification *)note{
+-    if(_playing&&[self powerIssue])[self didFinish:75];
++    // Thermal notifications arrive on the posting thread. UIKit teardown belongs to the main queue.
++    if(!NSThread.isMainThread){
++        dispatch_async(dispatch_get_main_queue(),^{[self power:note];});
++        return;
++    }
++    if(!_playing)return;
++    NSString *issue=[self powerIssue];
++    if(issue){
++        ios_trace("[power] stop thermal=%ld battery=%.2f",
++            (long)NSProcessInfo.processInfo.thermalState,UIDevice.currentDevice.batteryLevel);
++        [self didFinish:75];
++    }
+ }
+ -(void)start{ if(!_checking)[self inspect:YES]; }
+ -(void)controllerMenu:(UILongPressGestureRecognizer *)g{
+@@ -505,11 +526,16 @@
+        ![_data.path getFileSystemRepresentation:rootPath maxLength:sizeof rootPath]){
+         _summary.text=DS2Text(@"文件夹路径过长，请换一个目录",@"This folder path is too long. Choose a different folder.");return;
+     }
++    if(!DS2EnsureSaveDirectory(_data)){
++        _summary.text=DS2Text(@"无法准备存档目录",@"Could not prepare the save folder.");
++        return;
++    }
+     if(!DS2Prepare(&_packs)){_summary.text=DS2Text(@"启动器设置读取失败",@"Could not read launcher settings.");return;}
+     CGFloat scale=self.view.window.screen.scale?:UIScreen.mainScreen.scale;
+     int w=(int)lround(self.view.bounds.size.width*scale),h=(int)lround(self.view.bounds.size.height*scale);
+     if(w<h||!r34_start(w,h)){_summary.text=DS2Text(@"请横屏后重新启动",@"Rotate to landscape and try again.");return;}
+     DS2ArchiveDiagnostics(_data);
++    _saves.enabled=NO;
+     _launched=_playing=YES;_panel.hidden=YES;_gradient.hidden=YES;
+     _oldIdle=UIApplication.sharedApplication.idleTimerDisabled;
+     UIApplication.sharedApplication.idleTimerDisabled=YES;
+@@ -579,6 +605,10 @@
+     }else if(!_checking&&!_ended&&!_testRun)[self inspect:NO];
+ }
+ -(void)didFinish:(int)code{
++    if(!NSThread.isMainThread){
++        dispatch_async(dispatch_get_main_queue(),^{[self didFinish:code];});
++        return;
++    }
+     if(_ended)return;
+     _ended=YES;_playing=NO;[_hardware end];_hardware=nil;[_pad reset];
+     if(_controllerMenu)[self dismissViewControllerAnimated:NO completion:nil];
