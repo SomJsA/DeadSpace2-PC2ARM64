@@ -1,9 +1,9 @@
 {
   "format": 1,
   "android": {
-    "version": "0.2.62",
-    "tag": "R62",
-    "asset": "SomJs-DS2-Android-arm64-0.2.62.apk"
+    "version": "0.2.61",
+    "tag": "R61",
+    "asset": "SomJs-DS2-Android-arm64-0.2.61.apk"
   },
   "ios": {
     "version": "0.2.35",
