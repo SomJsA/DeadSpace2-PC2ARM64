@@ -6,9 +6,9 @@
     "asset": "SomJs-DS2-Android-arm64-0.2.60.apk"
   },
   "ios": {
-    "version": "0.2.32",
-    "tag": "dev-064",
-    "asset": "SomJs-DS2-arm64-iOS-0.2.32-I11-LC.ipa"
+    "version": "0.2.33",
+    "tag": "dev-065",
+    "asset": "SomJs-DS2-arm64-iOS-0.2.33-I12-LC.ipa"
   },
   "profiles": [
     {
