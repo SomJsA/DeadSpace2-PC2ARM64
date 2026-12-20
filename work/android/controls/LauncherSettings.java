@@ -31,7 +31,6 @@ final class LauncherSettings {
     private static final int MATCH=-1,WRAP=-2;
     private final Activity app;
     private static final String PROJECT_URL="https://github.com/SomJsA/DeadSpace2-PC2ARM64";
-    private static final String UPDATE_URL=PROJECT_URL+"/releases/latest";
     private final SharedPreferences store;
     private final JSONObject spec;
     private final ArrayList<Field> items=new ArrayList<>();
@@ -336,11 +335,11 @@ final class LauncherSettings {
                 title(UiLang.t("项目与开发者","Project and developer"));
                 paragraph(UiLang.t("开发者之一：SomJs\n项目地址："+PROJECT_URL,"Developer: SomJs\nProject: "+PROJECT_URL));
                 line(body,button(UiLang.t("打开项目地址","Open project"),()->openUrl(PROJECT_URL),false),8);
-                line(body,button(UiLang.t("检查更新","Check for updates"),()->openUrl(UPDATE_URL),false),8);
+                line(body,button(UiLang.t("检查更新","Check for updates"),()->LauncherGitHub.check(app,versionName()),false),8);
                 line(body,button("查看许可文本",()->{page=4;build();},false),17);
             }else{
                 if(page==0){
-                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，无重力沿用视角灵敏度，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look, aim and zero-G sensitivity are separate and shared by both touch schemes."));
+                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，无重力沿用视角灵敏度，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look and aim sensitivity are separate and shared by both touch schemes. Zero-G uses look sensitivity."));
                     title(UiLang.section("操控"));
                     field(LauncherSettings.this.findField("mode"));
                     int mode=value("mode");

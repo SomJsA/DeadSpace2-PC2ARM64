@@ -91,6 +91,9 @@ def path_policy(path):
             "Ambiguous Git path")
     if path in (".gitignore", "README.md"):
         return
+    if path in {"community-controls/README.md", "community-controls/index.json"} or re.fullmatch(
+            r"community-controls/profiles/[a-z0-9][a-z0-9-]{0,62}\.json", path):
+        return
     parts = tuple(x.lower() for x in p.parts)
     require(parts[0] in SAFE_ROOTS and not BLOCKED.intersection(parts)
             and not any(i.startswith(".env") or i == ".." for i in parts)

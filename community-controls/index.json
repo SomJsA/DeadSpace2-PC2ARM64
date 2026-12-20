@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "android": {
+    "version": "0.2.60",
+    "tag": "R60",
+    "asset": "SomJs-DS2-Android-arm64-0.2.60.apk"
+  },
+  "ios": {
+    "version": "0.2.31",
+    "tag": "dev-063",
+    "asset": "SomJs-DS2-arm64-iOS-0.2.31-I10-LC.ipa"
+  },
+  "profiles": [
+    {
+      "name": "SomJs 小巧思 · 70% HUD",
+      "profile": "somjs",
+      "file": "somjs-light-hud.json"
+    },
+    {
+      "name": "DV Compact · 70% HUD",
+      "profile": "dv",
+      "file": "dv-light-hud.json"
+    }
+  ]
+}

@@ -109,7 +109,7 @@ public final class SomEditor extends Activity {
                 a.text(c,(edge+q.w)/2,q.h*.52f,.23f*u,"轻点退瞄",0x99bdebef);
             }
             for(int k=0;k<COUNT;k++)if(show(k)){
-                float x=q.x[k],y=q.y[k],zu=q.unit(k);a.opacity=q.alpha[k];
+                float x=q.x[k],y=q.y[k],zu=q.unit(k);a.opacity=q.alpha[k]==0?100:q.alpha[k];
                 if(k==CHARGE){a.anchor(c,x,y,zu);a.text(c,x,y+.53f*u,.23f*u,"静滞",SomArt.SKY);}
                 else if(q.inPanel(k))a.tag(c,x,y,zu,1.37f,q.name(k),grab==k);
                 else a.ring(c,x,y,zu,q.name(k),grab==k);
@@ -192,7 +192,7 @@ public final class SomEditor extends Activity {
                 "触觉反馈    "+flag(q.haptic),
                 "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
                 "长按交互    "+ACTIONS[q.map[5]],
-                "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值"
+                "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值",UiLang.t("社区按键方案…","Community controls…")
             };
             list(q.title()+"  ·  偏好",menu,at->{
                 switch(at){
@@ -215,6 +215,9 @@ public final class SomEditor extends Activity {
                     case 13:document(false);return;
                     case 14:document(true);return;
                     case 15:setDraft(SomProfiles.factory(getContext(),dv));panel=0;break;
+                    case 16:LauncherGitHub.community(SomEditor.this,dv,value->{
+                        setDraft(value);toast(UiLang.t("已导入预览，点保存后生效","Preview loaded. Tap Save to apply."));
+                    },()->document(false));return;
                 }
                 q.place();invalidate();if(at<11)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });

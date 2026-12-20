@@ -11,7 +11,7 @@ final class SomLayout {
     static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500,
             600,750,900,1100,1300,1500,1750,2000,2250,2500};
     static final int[] SIZES={75,85,100,115,122,125,150};
-    static final int[] ALPHAS={25,40,55,70,85,100};
+    static final int[] ALPHAS={0,25,40,55,70,85,100};
     static final int[] HOLDS={100,140,180,215,260,320};
     static final String[] ITEMS={"","切割机","追踪步枪","引爆枪","标枪","脉冲步枪","线形枪","撕裂者","火焰喷射器","聚力枪","接触光束","铆钉枪","装备","装备"};
     static final int[] DPAD={1,4,8,2};

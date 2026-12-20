@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "profile": "dv",
+  "aimSpeed": 100,
+  "holdMs": 215,
+  "actions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    11
+  ],
+  "edge": true,
+  "navAlways": true,
+  "pauseAlways": true,
+  "rigLocator": false,
+  "buttons": {
+    "rig": {
+      "alpha": 70
+    },
+    "strike": {
+      "alpha": 70
+    },
+    "use": {
+      "alpha": 70
+    },
+    "tk": {
+      "alpha": 70
+    },
+    "alt": {
+      "alpha": 70
+    },
+    "exitAim": {
+      "alpha": 70
+    },
+    "gauge": {
+      "alpha": 70
+    },
+    "ammo": {
+      "alpha": 70
+    },
+    "heal": {
+      "alpha": 70
+    },
+    "bag": {
+      "alpha": 70
+    },
+    "nav": {
+      "alpha": 70
+    },
+    "pause": {
+      "alpha": 70
+    },
+    "fire": {
+      "alpha": 70
+    },
+    "stasis": {
+      "alpha": 70
+    },
+    "reload": {
+      "alpha": 70
+    }
+  }
+}
