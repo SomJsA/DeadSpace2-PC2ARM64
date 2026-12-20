@@ -11,9 +11,10 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--link)
 <main>
 <p class="muted">Dead Space 2 PC2ARM64 · SomJs</p>
 <h1>Set up game data on iPhone or iPad</h1>
-<p>For testers who have already installed the IPA in LiveContainer. The shared <code>ds2DOCUM</code> folder contains the English game data and the Severed expansion.</p>
+<p>For testers who have already installed the IPA in LiveContainer. The latest app appears as <strong>DS2 iOS</strong>. The shared <code>ds2DOCUM</code> folder contains the English game data and the Severed expansion.</p>
 <section>
 <h2>Copy the game folder</h2>
+<p>If an older DS2 build already uses <code>LiveContainer/DS2/game</code>, keep that folder and skip copying it again.</p>
 <ol>
 <li>Download <code>ds2DOCUM/game</code> and keep its contents together. It is about 13 GB. If you downloaded a ZIP, extract it first and allow space for both the ZIP and the extracted copy.</li>
 <li>In Files, open <strong>Browse → On My iPhone → LiveContainer</strong>. Create a folder named <code>DS2</code> if needed. Copy the <code>game</code> subfolder into <code>DS2</code>. On iPad, look under <strong>On My iPad</strong>.</li>
@@ -31,7 +32,7 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--link)
 </section>
 <section>
 <h2>Language and setup help</h2>
-<p>The I6 launcher has Chinese menus. The English game data in <code>ds2DOCUM/game</code> works with that build. In the SomJs I7 launcher, use <strong>Language</strong> at the top to choose <strong>English</strong> or <strong>System Default</strong>. The <strong>Help</strong> button opens the setup instructions. The language choice controls the launcher and its touch labels. The game reads language assets from the game folder.</p>
+<p>The I6 launcher has Chinese menus. The English game data in <code>ds2DOCUM/game</code> works with that build. In the DS2 iOS I7 launcher, use <strong>Language</strong> at the top to choose <strong>English</strong> or <strong>System Default</strong>. The <strong>Help</strong> button opens the setup instructions. The language choice controls the launcher and its touch labels. The game reads language assets from the game folder.</p>
 <p>If the cloud copy stalls, download and extract it on a computer first, then move it onto the device. <a href="https://support.apple.com/en-us/120402">Apple Devices file sharing on Windows</a> · <a href="https://support.apple.com/en-us/119585">Finder file sharing on Mac</a>.</p>
 </section>
 <section>
@@ -44,5 +45,9 @@ code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--link)
 <li><strong>Fly in zero gravity.</strong> Use <strong>Take off / Land</strong> in the RIG panel where the game permits it. In flight, use <strong>Recenter</strong> to straighten the view or <strong>Land</strong> to approach a surface.</li>
 <li><strong>Return from a controller to touch.</strong> Hold two fingers on screen until the controller menu appears, then choose <strong>Use Touch Controls</strong>.</li>
 </ul>
+</section>
+<section>
+<h2>Moving from an older build</h2>
+<p>This IPA uses <code>com.somjs.ds2.ios.lc</code>. LiveContainer installs it as a separate app from the earlier <code>io.github.ds2port.ios.lc</code> build. Keep the older entry if you need its saves or settings. The new app can reuse the shared <code>LiveContainer/DS2/game</code> folder, and it starts with its own save and settings container.</p>
 </section>
 </main></html>

@@ -1,0 +1,64 @@
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -65,8 +65,8 @@
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.2.28-I7'+suffix+'.ipa')
+-symbols=out/('SomJs-DS2-iOS-I7'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.2.28-I7'+suffix+'-b10.ipa')
++symbols=out/('SomJs-DS2-iOS-I7'+suffix+'-b10-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+--- a/ios/DS2Preferences.m
++++ b/ios/DS2Preferences.m
+@@ -70,7 +70,7 @@
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 · SomJs   /   0.2.28 · I7"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.28 · I7"];
+     }
+     if(self.page==2){
+         [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -5,7 +5,7 @@
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>en</string>
+ 	<key>CFBundleDisplayName</key>
+-	<string>DS2 · SomJs</string>
++	<string>DS2 iOS</string>
+ 	<key>CFBundleExecutable</key>
+ 	<string>DS2Game</string>
+ 	<key>CFBundleIcons</key>
+@@ -30,7 +30,7 @@
+ 		</dict>
+ 	</dict>
+ 	<key>CFBundleIdentifier</key>
+-	<string>io.github.ds2port.ios.lc</string>
++	<string>com.somjs.ds2.ios.lc</string>
+ 	<key>CFBundleInfoDictionaryVersion</key>
+ 	<string>6.0</string>
+ 	<key>CFBundleLocalizations</key>
+@@ -45,7 +45,7 @@
+ 	<key>CFBundleShortVersionString</key>
+ 	<string>0.2.28</string>
+ 	<key>CFBundleVersion</key>
+-	<string>9</string>
++	<string>10</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -44,7 +44,7 @@
+         NSURL *app=NSBundle.mainBundle.bundleURL;
+         NSURL *apps=app.URLByDeletingLastPathComponent;
+         NSURL *hostDocs=apps.URLByDeletingLastPathComponent;
+-        if(![app.lastPathComponent isEqual:@"io.github.ds2port.ios.lc.app"]||
++        if(![app.lastPathComponent isEqual:@"com.somjs.ds2.ios.lc.app"]||
+            ![apps.lastPathComponent isEqual:@"Applications"]||
+            ![hostDocs.lastPathComponent isEqual:@"Documents"])return nil;
+         if(![child(hostDocs,@"DS2").path getFileSystemRepresentation:dir maxLength:sizeof dir])return nil;
