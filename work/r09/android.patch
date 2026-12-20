@@ -1,0 +1,939 @@
+--- a/GameActivity.java
++++ b/GameActivity.java
+@@ -80,7 +80,7 @@
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+-        UiLang.configure(this);
++        UiLang.configureGame(this,getIntent());
+         guard = new GamePower(this);
+         guard.start();
+         try {saveLease=new SaveManager.Lease(getFilesDir());}
+--- a/LauncherGitHub.java
++++ b/LauncherGitHub.java
+@@ -18,9 +18,9 @@
+ final class LauncherGitHub {
+     static final String PROJECT="https://github.com/SomJsA/DeadSpace2-PC2ARM64";
+     private static final String RAW="https://raw.githubusercontent.com/SomJsA/DeadSpace2-PC2ARM64/main/";
+-    private static final Pattern VERSION=Pattern.compile("0\\.2\\.([0-9]{1,4})");
++    private static final Pattern VERSION=Pattern.compile("([0-9]{1,4})\\.([0-9]{1,4})(?:\\.([0-9]{1,4}))?");
+     private static final Pattern FILE=Pattern.compile("[a-z0-9][a-z0-9-]{0,62}\\.json");
+-    private static final Pattern TAG=Pattern.compile("R[0-9]{1,4}");
++    private static final Pattern TAG=Pattern.compile("R[0-9]{1,4}(?:\\.[0-9]{1,4})?");
+ 
+     private LauncherGitHub(){}
+ 
+@@ -37,7 +37,7 @@
+             if(release==null){
+                 offer(app,t("查看 Android 更新","Check Android releases"),
+                     t("如仓库需要登录，请先在浏览器登录 GitHub。下载完整 APK，再由系统安装。","Sign in to GitHub in your browser if needed. Download the full APK and open it with the Android installer."),
+-                    PROJECT+"/releases?exclude_prereleases=1","GitHub");
++                    PROJECT+"/releases","GitHub");
+             }else if(release.length==0){
+                 message(app,t("已是最新版本","You have the latest version"));
+             }else{
+@@ -88,10 +88,12 @@
+         if(index.getInt("format")!=1)throw new IOException("unknown index");
+         return index;
+     }
+-    private static int revision(String version)throws IOException{
++    private static long revision(String version)throws IOException{
+         Matcher m=VERSION.matcher(version);
+         if(!m.matches())throw new IOException("invalid version");
+-        return Integer.parseInt(m.group(1));
++        long major=Integer.parseInt(m.group(1)),minor=Integer.parseInt(m.group(2));
++        int patch=m.group(3)==null?0:Integer.parseInt(m.group(3));
++        return (major*10000+minor)*10000+patch;
+     }
+     private static String read(String path)throws Exception{
+         HttpsURLConnection connection=(HttpsURLConnection)new URL(RAW+path).openConnection();
+--- a/LauncherSettings.java
++++ b/LauncherSettings.java
+@@ -299,7 +299,7 @@
+             title(UiLang.t("RIG 与换枪","RIG and weapons"));
+             guideDiagram(dv,2,UiLang.t("收起状态从 RIG 向内拖动打开扇形换枪。轻点 RIG 展开层，点装备卡切换武器。启用「RIG 原地长按指路」后，按住不动并松手即可指路，拖动仍换枪。DV 默认开启，SomJs 默认关闭。也可展开后点指路。", "Drag inward from collapsed RIG for the fan weapon selector. Tap RIG to open the layer and tap an equipment card to switch weapons. Hold RIG still and release for Locator when enabled. DV enables it by default. SomJs leaves it off. You can also open RIG and tap Locator."));
+             title(UiLang.t("无重力状态","Zero-G state"));
+-            guideDiagram(dv,1,UiLang.t("飞行时交互为十字布局，上出拳、左换弹、右静滞、下踩踏，长按中心起飞或降落。可关闭底部两个独立键，也可把上下滑改为回正和着地。", "In flight, the interaction cross maps up to melee, left to reload, right to stasis and down to stomp. Hold and release the center to take off or land. The bottom buttons can be turned off independently. An option restores Recenter and Land to vertical swipes."));
++            guideDiagram(dv,1,UiLang.t("在「编辑按键 → 偏好 → 无重力交互手势」设定飞行四向。「跟随地面」复用地面手势，「独立设置」可分别编辑，也可选回正和着地。新方案默认跟随，已保存的旧方案保留原飞行四向。长按交互松手默认起飞或降落。", "Open Edit controls → Preferences → Zero-G Interact gestures. Follow ground uses the same four swipes in flight. Independent lets you assign each flight direction, including Recenter and Land. New profiles follow ground. Saved older profiles keep their flight controls. Hold Interact and release to take off or land by default."));
+             title(UiLang.t("交互、商店和工作台","Interaction, shops and workbenches"));
+             guideDiagram(dv,2,UiLang.t("靠近门、商店、工作台或掉落物，看到青色角标后直接点角标。商店单点查看，快速双击同一商品打开购买确认。工作台点装备，再点节点查看或升级。", "Approach a door, shop, workbench or pickup and tap the cyan marker. Tap once to inspect an item. Double-tap the same item quickly to open the purchase confirmation. At a workbench, tap equipment and then a node to inspect or upgrade."));
+             title(UiLang.t("手势和开关","Gestures and switches"));
+--- a/MainActivity.java
++++ b/MainActivity.java
+@@ -171,7 +171,7 @@
+         titleRow.setOrientation(LinearLayout.HORIZONTAL);
+         titleRow.setGravity(Gravity.CENTER_VERTICAL);
+         TextView title = new TextView(this);
+-        title.setText(UiLang.t("死亡空间 2   /   Android   ·   0.2.64", "Dead Space 2   /   Android   ·   0.2.64"));
++        title.setText(UiLang.t("死亡空间 2   /   Android   ·   0.85 · R0.9", "Dead Space 2   /   Android   ·   0.85 · R0.9"));
+         title.setTextColor(Color.WHITE);
+         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+         title.setTypeface(Typeface.DEFAULT_BOLD);
+@@ -207,6 +207,7 @@
+                 return;
+             }
+             startActivity(new Intent(this, GameActivity.class)
++                    .putExtra(UiLang.EXTRA_ENGLISH,UiLang.english())
+                     .putExtra(GameFiles.ORIGINAL, originalOnly.isChecked())
+                     .putExtra(GameFiles.EXTRAS, useAddons.isChecked()));
+         });
+--- a/SomArt.java
++++ b/SomArt.java
+@@ -10,6 +10,7 @@
+     int tint(int color){return (color&0xffffff)|(((color>>>24)*opacity/100)<<24);}
+     final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+     final RectF box=new RectF();
++    private final RectF ringBounds=new RectF();
+     final Path path=new Path();
+     static final int SKY=0xff93edf0, HOT=0xffffce82, BG=0xdd071922;
+     SomArt(){p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));}
+@@ -17,13 +18,58 @@
+         p.setStyle(Paint.Style.FILL);p.setColor(tint(color));p.setTextSize(size);
+         c.drawText(s,x,y-(p.ascent()+p.descent())/2,p);
+     }
++    void fittedText(Canvas c,float x,float y,float size,float width,String s,int color){
++        if(opacity==0||width<=0||s.isEmpty())return;
++        p.setTextSize(size);
++        float measured=p.measureText(s);
++        if(measured>width)size*=width/measured;
++        text(c,x,y,size,s,color);
++    }
+     void rect(Canvas c,float x,float y,float w,float h,float radius,int bg,int fg){
+         box.set(x-w/2,y-h/2,x+w/2,y+h/2);p.setColor(tint(bg));p.setStyle(Paint.Style.FILL);c.drawRoundRect(box,radius,radius,p);
+         if(fg!=0){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.018f));p.setColor(tint(fg));c.drawRoundRect(box,radius,radius,p);}
+     }
++    void face(Canvas c,float x,float y,float w,float h,boolean round,boolean lit,boolean disabled){
++        if(opacity==0||w<=0||h<=0)return;
++        float left=x-w/2,right=x+w/2,top=y-h/2,bottom=y+h/2;
++        float cut=Math.min(w,h)*.15f;
++        path.reset();
++        if(round){
++            ringBounds.set(left,top,right,bottom);
++            path.addOval(ringBounds,Path.Direction.CW);
++        }else{
++            path.moveTo(left+cut,top);path.lineTo(right,top);path.lineTo(right,bottom-cut);
++            path.lineTo(right-cut,bottom);path.lineTo(left,bottom);path.lineTo(left,top+cut);path.close();
++        }
++        p.setStyle(Paint.Style.FILL);
++        p.setColor(tint(disabled?0x95081c25:lit?0xf096eef0:0xb8081c25));
++        c.drawPath(path,p);
++        p.setStyle(Paint.Style.STROKE);p.setStrokeJoin(Paint.Join.ROUND);
++        p.setStrokeWidth(Math.max(1,h*.017f));
++        p.setColor(tint(disabled?0x54699199:lit?0xdde8ffff:0xa26cbfc7));
++        c.drawPath(path,p);
++        if(disabled)return;
++        p.setStrokeWidth(Math.max(1,h*.024f));
++        p.setStrokeCap(Paint.Cap.ROUND);
++        p.setColor(tint(lit?0xffe3ffff:0xbd96eef0));
++        float inset=h*.069f;
++        if(round){
++            ringBounds.inset(inset,inset);
++            c.drawArc(ringBounds,221f,69f,false,p);
++            if(lit)c.drawArc(ringBounds,41f,69f,false,p);
++        }else{
++            float lipX=left+cut+inset,lipY=top+inset;
++            c.drawLine(lipX,lipY,Math.min(right-inset,lipX+.32f*w),lipY,p);
++            if(lit)c.drawLine(right-cut-inset-.25f*w,bottom-inset,right-cut-inset,bottom-inset,p);
++        }
++        p.setStrokeCap(Paint.Cap.BUTT);
++    }
++    void key(Canvas c,float x,float y,float w,float h,float size,String s,boolean round,boolean lit,boolean disabled){
++        face(c,x,y,w,h,round,lit,disabled);
++        fittedText(c,x,y,size,w*(round?.79f:.84f),s,disabled?0xffb4c9cd:lit?0xff0c262e:0xffe8fcff);
++    }
+     void tag(Canvas c,float x,float y,float u,float span,String s,boolean lit){
+-        rect(c,x,y,span*u,.94f*u,.22f*u,lit?SKY:BG,lit?0xbbe9ffff:0x925fcbda);
+-        text(c,x,y,Math.min(.344f,(span-.10f)/Math.max(1,s.length()))*u,s,lit?0xff09212e:0xffc9f6fa);
++        key(c,x,y,span*u,.94f*u,.33f*u,s,false,lit,false);
+     }
+     // One continuous thumb pad. Its centre and unused arms have no action.
+     void cross(Canvas c,float x,float y,float u,int mask,int hot){
+@@ -42,13 +88,14 @@
+         path.lineTo(-1.50f,-.32f);path.quadTo(-1.50f,-.49f,-1.33f,-.49f);
+         path.lineTo(-.61f,-.49f);path.quadTo(-.49f,-.49f,-.49f,-.61f);
+         path.lineTo(-.49f,-1.33f);path.quadTo(-.49f,-1.50f,-.32f,-1.50f);path.close();
+-        p.setStyle(Paint.Style.FILL);p.setColor(tint(0xd6081c26));c.drawPath(path,p);
+-        p.setStyle(Paint.Style.STROKE);p.setColor(tint(0xb375dbe3));p.setStrokeWidth(.021f);c.drawPath(path,p);
++        p.setStyle(Paint.Style.FILL);p.setColor(tint(0xb8081c25));c.drawPath(path,p);
++        p.setStyle(Paint.Style.STROKE);p.setColor(tint(0xa26cbfc7));p.setStrokeWidth(.021f);c.drawPath(path,p);
++        p.setColor(tint(0xbd96eef0));c.drawLine(-.26f,-1.42f,.26f,-1.42f,p);
+         p.setColor(tint(0x7778d6dc));c.drawCircle(0,0,.184f,p);
+         for(int i=0;i<4;i++){
+             if((mask&(1<<i))==0)continue;
+             c.save();c.rotate(i==0?-90:i==1?0:i==2?180:90);
+-            if(i==hot)rect(c,0,-1.01f,.89f,.89f,.14f,SKY,0);
++            if(i==hot)face(c,0,-1.01f,.86f,.86f,false,true,false);
+             path.reset();path.moveTo(-.186f,-.94f);path.lineTo(0,-1.122f);path.lineTo(.186f,-.94f);
+             p.setStyle(Paint.Style.STROKE);p.setColor(tint(i==hot?0xff09222c:0xffcaf8ff));
+             p.setStrokeWidth(.071f);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+@@ -57,8 +104,7 @@
+         p.setStrokeCap(Paint.Cap.BUTT);c.restore();
+     }
+     void ring(Canvas c,float x,float y,float u,String s,boolean lit){
+-        rect(c,x,y,1.04f*u,1.04f*u,.52f*u,lit?SKY:0x94071a24,lit?SKY:0xa599dee6);
+-        text(c,x,y,(s.length()>2?.254f:.315f)*u,s,lit?0xff0e2630:0xffe6fafc);
++        key(c,x,y,1.04f*u,1.04f*u,.32f*u,s,true,lit,false);
+     }
+     void hint(Canvas c,float x,float y,float h,boolean pressed){
+         // Stay clear of the in-world text. Brackets are not a second button.
+--- a/SomEditor.java
++++ b/SomEditor.java
+@@ -16,13 +16,14 @@
+     Board board;
+     boolean dv;
+     static final int IMPORT=51,EXPORT=52;
++    private static String t(String zh,String en){return UiLang.t(zh,en);}
+     void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
+     void document(boolean save){
+         Intent i=new Intent(save?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT)
+                 .addCategory(Intent.CATEGORY_OPENABLE).setType(save?"application/json":"*/*");
+         if(save)i.putExtra(Intent.EXTRA_TITLE,"DS2-"+board.q.id()+".json");
+         try{startActivityForResult(i,save?EXPORT:IMPORT);}
+-        catch(android.content.ActivityNotFoundException e){toast("没有可用的文件选择器");}
++        catch(android.content.ActivityNotFoundException e){toast(t("没有可用的文件选择器","No file picker is available"));}
+     }
+     @Override protected void onSaveInstanceState(Bundle b){
+         super.onSaveInstanceState(b);
+@@ -32,11 +33,11 @@
+         super.onActivityResult(req,result,data);
+         if(result!=RESULT_OK||data==null||data.getData()==null)return;
+         final android.net.Uri uri=data.getData();
+-        if(!"content".equals(uri.getScheme())){toast("请选择系统文件管理器中的文件");return;}
++        if(!"content".equals(uri.getScheme())){toast(t("请选择系统文件管理器中的文件","Choose a file in the system picker"));return;}
+         // Read at most 32 KiB. No access to any sibling or other user document.
+         if(req!=IMPORT&&req!=EXPORT)return;
+         final String snapshot;
+-        try{snapshot=SomProfiles.encode(board.q);}catch(Exception e){toast("配置无效");return;}
++        try{snapshot=SomProfiles.encode(board.q);}catch(Exception e){toast(t("配置无效","Invalid profile"));return;}
+         board.setEnabled(false);
+         new Thread(()->{
+             SomLayout decoded=null;
+@@ -53,14 +54,16 @@
+             runOnUiThread(()->{
+                 if(isFinishing()||isDestroyed())return;
+                 board.setEnabled(true);
+-                if(!success)toast(req==EXPORT?"导出失败":"请选择同一方案的有效 JSON 文件");
+-                else if(value!=null){board.setDraft(value);toast("已导入预览，点保存后生效");}
+-                else toast("已导出当前方案");
++                if(!success)toast(req==EXPORT?t("导出失败","Could not export the profile"):
++                        t("请选择同一方案的有效 JSON 文件","Choose a valid JSON file for this control scheme"));
++                else if(value!=null){board.setDraft(value);toast(t("已导入预览，点保存后生效","Preview loaded. Tap Save to apply."));}
++                else toast(t("已导出当前方案","Profile exported"));
+             });
+         },"DS2-layout").start();
+     }
+     @Override protected void onCreate(Bundle b){
+         super.onCreate(b);
++        UiLang.configure(this);
+         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,WindowManager.LayoutParams.FLAG_FULLSCREEN);
+         dv=getIntent().getIntExtra("mode",SomProfiles.SOM)==SomProfiles.DV;
+         immersive();board=new Board();
+@@ -76,8 +79,9 @@
+         int grab=-1,id=-1,panel=0,control=-1;
+         float startX,startY; boolean moved,swapTools;
+         float dx,dy,ox,oy;
+-        final String[] tools={"常用","展开","按键","偏好","取消","保存"};
+-        Board(){super(SomEditor.this);setContentDescription(q.title()+" · 拖动定位，轻点编辑");}
++        final String[] tools={t("常用","Play"),t("展开","RIG"),t("按键","Keys"),
++                t("偏好","Options"),t("取消","Cancel"),t("保存","Save")};
++        Board(){super(SomEditor.this);setContentDescription(q.title()+t(" · 拖动定位，轻点编辑"," · Drag to move, tap to edit"));}
+         @Override public WindowInsets onApplyWindowInsets(WindowInsets i){post(()->{SomArt.fit(this,q);invalidate();});return i;}
+         @Override protected void onSizeChanged(int w,int h,int a,int b){SomArt.fit(this,q);}
+         boolean show(int k){return q.visible(k,panel==1);}
+@@ -94,23 +98,24 @@
+             for(float x=q.w/2;x<q.w;x+=u){c.drawLine(x,0,x,q.h,p);c.drawLine(q.w-x,0,q.w-x,q.h,p);}
+             for(float y=q.h/2;y<q.h;y+=u){c.drawLine(0,y,q.w,y,p);c.drawLine(0,q.h-y,q.w,q.h-y,p);}
+             a.rect(c,(q.l+q.r)/2,(q.t+q.b)/2,q.r-q.l,q.b-q.t,.27f*u,0x00000000,0x4665a8ba);
+-            a.text(c,q.w/2,q.t+.49f*u,.39f*u,q.title()+(panel==0?"  ·  常用":"  ·  RIG"),SomArt.SKY);
+-            String hint=panel==0?"拖动定位  ·  轻点调大小  ·  点标题移动工具栏":"换枪区跟随 RIG  ·  点标题移动工具栏";
+-            if(grab>=0)hint=q.name(grab)+(q.overlaps(grab)>=0?"  ·  位置冲突":"  ·  松手放置");
+-            a.text(c,q.w/2,q.t+.99f*u,.265f*u,hint,0xffadcad3);
++            a.fittedText(c,q.w/2,q.t+.49f*u,.39f*u,q.r-q.l,q.title()+"  ·  "+tools[panel],SomArt.SKY);
++            String hint=panel==0?t("拖动定位  ·  轻点调大小  ·  点标题移动工具栏","Drag to move · Tap to resize · Tap title to move toolbar"):
++                    t("换枪区跟随 RIG  ·  点标题移动工具栏","Weapon slots follow RIG · Tap title to move toolbar");
++            if(grab>=0)hint=q.name(grab)+(q.overlaps(grab)>=0?t("  ·  位置冲突","  ·  Overlap"):t("  ·  松手放置","  ·  Release to place"));
++            a.fittedText(c,q.w/2,q.t+.99f*u,.265f*u,q.r-q.l,hint,0xffadcad3);
+             if(panel==1)for(int n=0;n<3;n++){
+                 float x=q.cardX(n);
+                 float y=q.cardY(n);
+-                a.tag(c,x,y,u,1.94f,"槽位 "+(n+1),false);
++                a.tag(c,x,y,u,1.94f,t("槽位 ","Slot ")+(n+1),false);
+             }
+             if(q.edge&&panel==0){
+                 float edge=q.w*5f/6f;
+                 a.rect(c,(edge+q.w)/2,q.h/2,q.w-edge,q.h,0,0x0e6dd4d9,0x345aa397);
+-                a.text(c,(edge+q.w)/2,q.h*.52f,.23f*u,"轻点退瞄",0x99bdebef);
++                a.fittedText(c,(edge+q.w)/2,q.h*.52f,.23f*u,q.w-edge,t("轻点退瞄","Tap to lower aim"),0x99bdebef);
+             }
+             for(int k=0;k<COUNT;k++)if(show(k)){
+                 float x=q.x[k],y=q.y[k],zu=q.unit(k);a.opacity=q.alpha[k]==0?100:q.alpha[k];
+-                if(k==CHARGE){a.anchor(c,x,y,zu);a.text(c,x,y+.53f*u,.23f*u,"静滞",SomArt.SKY);}
++                if(k==CHARGE){a.anchor(c,x,y,zu);a.text(c,x,y+.53f*u,.23f*u,t("静滞","Stasis"),SomArt.SKY);}
+                 else if(q.inPanel(k))a.tag(c,x,y,zu,1.37f,q.name(k),grab==k);
+                 else a.ring(c,x,y,zu,q.name(k),grab==k);
+                 a.opacity=100;
+@@ -120,63 +125,99 @@
+         void setDraft(SomLayout value){q=value;SomArt.fit(this,q);invalidate();}
+         void list(String title,String[] labels,IntConsumer on){
+             new AlertDialog.Builder(SomEditor.this,android.R.style.Theme_Material_Dialog_Alert)
+-                    .setTitle(title).setItems(labels,(d,i)->on.accept(i)).setNegativeButton("返回",null).show();
++                    .setTitle(title).setItems(labels,(d,i)->on.accept(i)).setNegativeButton(t("返回","Back"),null).show();
+         }
+         void choose(String title,int[] values,String suffix,int now,IntConsumer on){
+             String[] label=new String[values.length];
+             for(int i=0;i<values.length;i++)label[i]=(values[i]==now?"✓  ":"")+values[i]+suffix;
+             list(title,label,i->{on.accept(values[i]);q.place();invalidate();});
+         }
+-        String flag(boolean ok){return ok?"开":"关";}
++        String flag(boolean ok){return ok?t("开","On"):t("关","Off");}
+         void keys(){
+             String[] label=new String[COUNT];
+-            for(int k=0;k<COUNT;k++)label[k]=q.name(k)+"   ·   "+(q.hidden[k]?"已隐藏":q.visible(k,false)?"常用":"展开");
+-            list("按键与显示",label,this::key);
++            for(int k=0;k<COUNT;k++)label[k]=q.name(k)+"   ·   "+(q.hidden[k]?t("已隐藏","Hidden"):q.visible(k,false)?tools[0]:tools[1]);
++            list(t("按键与显示","Buttons and visibility"),label,this::key);
+         }
+         void key(int k){
+             String[] labels={
+-                k==RIG?"RIG 保留触控":k==MAG?"瞄准弹药触控区    "+flag(!q.hidden[k]):q.hidden[k]?"显示按键":"隐藏按键",
+-                "按键大小    "+q.size[k]+"%","感应范围（宽和高）    "+q.area[k]+"%","不透明度    "+q.alpha[k]+"%",
+-                "恢复默认位置"
++                k==RIG?t("RIG 保留触控","RIG stays tappable"):k==MAG?t("瞄准弹药触控区    ","Ammo tap target    ")+flag(!q.hidden[k]):
++                    q.hidden[k]?t("显示按键","Show button"):t("隐藏按键","Hide button"),
++                t("按键大小    ","Button size    ")+q.size[k]+"%",t("感应范围（宽和高）    ","Touch area    ")+q.area[k]+"%",
++                t("不透明度    ","Opacity    ")+q.alpha[k]+"%",t("恢复默认位置","Restore default position")
+             };
+             if(k==USE||k==TK||k==STRIKE||k==MAG){
+                 labels=java.util.Arrays.copyOf(labels,6);
+-                labels[5]=k==USE?"交互键手势  ·  轻点、四向、长按  ›":
+-                    k==TK?"持物时轻点右屏  ·  "+(q.project?"投射":"收取")+"  ›":
+-                    k==MAG?"待机换弹    "+reloadLabel(q.standbyMode)+"  ›":"顶部留白  ·  "+(q.compactTop?"紧凑":"标准")+"  ›";
++                labels[5]=k==USE?t("交互键手势  ·  轻点、四向、长按  ›","Interact gestures  ·  Tap, swipe, hold  ›"):
++                    k==TK?t("持物时轻点右屏  ·  ","Right-screen tap while holding  ·  ")+heldLabel()+"  ›":
++                    k==MAG?t("待机换弹    ","Standby reload    ")+reloadLabel(q.standbyMode)+"  ›":
++                    t("顶部留白  ·  ","Top margin  ·  ")+marginLabel(q.compactTop)+"  ›";
+             }
+             list(q.name(k),labels,i->{
+                 if(i==5){if(k==USE)mapping();else if(k==TK)heldChoice();else if(k==MAG)reloadMode();else topChoice();return;}
+                 if(i==0&&k!=RIG){
+-                    if(k==AIM&&!q.edge&&!q.hidden[k]){toast("先在偏好开启右侧轻点退瞄");return;}
++                    if(k==AIM&&!q.edge&&!q.hidden[k]){toast(t("先在偏好开启右侧轻点退瞄","Enable right-edge aim release first"));return;}
+                     q.hidden[k]=!q.hidden[k];
+                     if(!q.hidden[k]){panel=q.visible(k,false)?0:1;q.place();
+-                        if(q.overlaps(k)>=0)toast("按键重叠，请拖动调整");}
+-                }else if(i==1)choose("按键大小",SIZES,"%",q.size[k],v->q.size[k]=v);
+-                else if(i==2)choose("感应范围",SIZES,"%",q.area[k],v->q.area[k]=v);
+-                else if(i==3)choose("不透明度",ALPHAS,"%",q.alpha[k],v->q.alpha[k]=v);
++                        if(q.overlaps(k)>=0)toast(t("按键重叠，请拖动调整","Drag overlapping buttons apart"));}
++                }else if(i==1)choose(t("按键大小","Button size"),SIZES,"%",q.size[k],v->q.size[k]=v);
++                else if(i==2)choose(t("感应范围","Touch area"),SIZES,"%",q.area[k],v->q.area[k]=v);
++                else if(i==3)choose(t("不透明度","Opacity"),ALPHAS,"%",q.alpha[k],v->q.alpha[k]=v);
+                 else if(i==4){q.nx[k]=q.ny[k]=-1;q.place();}
+                 invalidate();
+             });
+         }
++        String marginLabel(boolean compact){return compact?t("紧凑","Compact"):t("标准","Standard");}
++        String heldLabel(){return q.project?t("投射","Throw"):t("收取","Collect");}
+         void topChoice(){
+-            list("左上近战键 · 顶部留白",new String[]{(q.compactTop?"✓  ":"")+"紧凑",(!q.compactTop?"✓  ":"")+"标准"},i->{
++            list(t("左上近战键 · 顶部留白","Melee button top margin"),new String[]{
++                (q.compactTop?"✓  ":"")+marginLabel(true),(!q.compactTop?"✓  ":"")+marginLabel(false)},i->{
+                 q.compactTop=i==0;q.place();invalidate();
+             });
+         }
+         void heldChoice(){
+-            list("持物时轻点右侧空白处",new String[]{(!q.project?"✓  ":"")+"尝试收取",(q.project?"✓  ":"")+"投射物体"},i->{
++            list(t("持物时轻点右侧空白处","Tap empty space on the right while holding"),new String[]{
++                (!q.project?"✓  ":"")+t("尝试收取","Try to collect"),(q.project?"✓  ":"")+t("投射物体","Throw object")},i->{
+                 q.project=i==1;invalidate();
+             });
+         }
+         void longHoldChoice(){
+-            list("长按交互动作",ACTIONS,i->{q.map[5]=i;q.swipes=true;invalidate();});
++            list(UiLang.t("长按交互动作","Hold Interact"),actionNames(false),i->{q.map[5]=i;q.swipes=true;invalidate();});
++        }
++        String[] actionNames(boolean flight){
++            String[] names=new String[flight?ACTIONS.length:GROUND_ACTION_COUNT];
++            for(int i=0;i<names.length;i++)names[i]=actionName(i);
++            return names;
++        }
++        String[] swipeNames(){
++            return new String[]{UiLang.t("上滑","Swipe up"),UiLang.t("下滑","Swipe down"),
++                UiLang.t("左滑","Swipe left"),UiLang.t("右滑","Swipe right")};
+         }
+         void mapping(){
+-            String[] directions={"轻点","上滑","下滑","左滑","右滑","长按松开"};
++            String[] swipe=swipeNames();
++            String[] directions={UiLang.t("轻点","Tap"),swipe[0],swipe[1],swipe[2],swipe[3],UiLang.t("长按松开","Hold and release")};
++            String[] actions=actionNames(false);
+             String[] current=directions.clone();
+-            for(int i=0;i<current.length;i++)current[i]+="   ·   "+ACTIONS[q.map[i]];
+-            list("交互键手势",current,i->list(directions[i],ACTIONS,k->{q.map[i]=k;q.swipes=true;invalidate();}));
++            for(int i=0;i<current.length;i++)current[i]+="   ·   "+actions[q.map[i]];
++            list(UiLang.t("地面交互键手势","Ground Interact gestures"),current,
++                i->list(directions[i],actions,k->{q.map[i]=k;q.swipes=true;invalidate();}));
++        }
++        String flightMode(boolean follow){
++            return follow?UiLang.t("跟随地面","Follow ground"):UiLang.t("独立设置","Independent");
++        }
++        void flightOptions(){
++            String title=UiLang.t("无重力交互手势","Zero-G Interact gestures");
++            String[] directions=swipeNames(),actions=actionNames(true);
++            String[] rows=new String[q.followGround?1:5];
++            rows[0]=UiLang.t("飞行键位","Flight layout")+"   ·   "+flightMode(q.followGround);
++            for(int i=1;i<rows.length;i++)rows[i]=directions[i-1]+"   ·   "+actions[q.flightMap[i-1]];
++            list(title,rows,i->{
++                if(i==0){
++                    list(UiLang.t("飞行键位","Flight layout"),new String[]{flightMode(true),flightMode(false)},
++                        mode->{q.followGround=mode==0;invalidate();flightOptions();});
++                }else{
++                    list(directions[i-1],actions,action->{q.flightMap[i-1]=action;invalidate();flightOptions();});
++                }
++            });
+         }
+         String reloadLabel(int mode){
+             return mode==RELOAD_HIDE?UiLang.t("隐藏（仍可点）","Invisible (still tappable)"):
+@@ -189,25 +230,27 @@
+         }
+         void options(){
+             String[] menu={
+-                dv?"持物时轻点右屏    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
+-                "顶部留白    "+(q.compactTop?"紧凑":"标准"),
+-                "右侧 1/6 轻点退瞄    "+flag(q.edge),
+-                "疾跑时自动退瞄    "+flag(q.autoDisarm),
+-                "交互后自动退瞄    "+flag(q.interactionDisarm),
+-                "念力收取后自动退瞄    "+flag(q.kinesisDisarm),
+-                "RIG 原地长按指路    "+flag(q.rigLocator),
+-                "独立指路键    "+flag(q.navAlways),
+-                "常驻暂停键    "+flag(q.pauseAlways),
+-                "触觉反馈    "+flag(q.haptic),
+-                "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
+-                "长按交互    "+ACTIONS[q.map[5]],
+-                "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值",UiLang.t("社区按键方案…","Community controls…"),
+-                UiLang.t("待机换弹","Standby reload")+"    "+reloadLabel(q.standbyMode),
+-                UiLang.t("独立回正键","Separate recenter button")+"    "+flag(q.recenterButton),
+-                UiLang.t("独立起飞／降落键","Separate take-off / land button")+"    "+flag(q.gravityButton),
+-                UiLang.t("飞行上下滑回正／着地","Flight vertical swipes recenter / land")+"    "+flag(q.flightVertical)
++                dv?t("持物时轻点右屏    ","Right-screen tap while holding    ")+heldLabel():
++                    t("右屏持续开火    ","Hold-to-fire delay    ")+q.holdMs+t(" 毫秒"," ms"),
++                t("顶部留白    ","Top margin    ")+marginLabel(q.compactTop),
++                t("右侧 1/6 轻点退瞄    ","Tap right edge to lower aim    ")+flag(q.edge),
++                t("疾跑时自动退瞄    ","Lower aim on sprint    ")+flag(q.autoDisarm),
++                t("交互后自动退瞄    ","Lower aim after interaction    ")+flag(q.interactionDisarm),
++                t("念力收取后自动退瞄    ","Lower aim after kinesis pickup    ")+flag(q.kinesisDisarm),
++                t("RIG 原地长按指路    ","Stationary RIG hold for Locator    ")+flag(q.rigLocator),
++                t("独立指路键    ","Separate Locator button    ")+flag(q.navAlways),
++                t("常驻暂停键    ","Always show Pause    ")+flag(q.pauseAlways),
++                t("触觉反馈    ","Haptics    ")+flag(q.haptic),
++                t("交互键    ","Interact    ")+(q.swipes?t("轻点与滑动","Tap and swipe"):t("按住交互","Hold to interact")),
++                t("长按交互    ","Hold Interact    ")+actionName(q.map[5]),
++                t("交互键手势  ›","Interact gestures  ›"),t("导入此方案的 JSON…","Import profile JSON…"),
++                t("导出当前配置…","Export profile…"),t("还原此方案的默认值","Restore defaults"),t("社区按键方案…","Community controls…"),
++                t("待机换弹","Standby reload")+"    "+reloadLabel(q.standbyMode),
++                t("独立回正键","Separate recenter button")+"    "+flag(q.recenterButton),
++                t("独立起飞／降落键","Separate take-off / land button")+"    "+flag(q.gravityButton),
++                t("无重力交互手势","Zero-G Interact gestures")+"    "+flightMode(q.followGround)+"  ›"
+             };
+-            list(q.title()+"  ·  偏好",menu,at->{
++            list(q.title()+"  ·  "+tools[3],menu,at->{
+                 switch(at){
+                     case 0:heldChoice();return;
+                     case 1:topChoice();return;
+@@ -217,7 +260,8 @@
+                     case 5:q.kinesisDisarm=!q.kinesisDisarm;break;
+                     case 6:
+                         q.rigLocator=!q.rigLocator;invalidate();
+-                        toast((q.rigLocator?"原地长按松手指路，拖动换枪":"长按 RIG 指路已关闭")+"，保存后生效");
++                        toast(q.rigLocator?t("原地长按松手指路，拖动换枪。保存后生效。","Hold RIG for Locator, drag to swap. Tap Save to apply."):
++                                t("长按 RIG 指路已关闭。保存后生效。","RIG hold for Locator is off. Tap Save to apply."));
+                         return;
+                     case 7:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
+                     case 8:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
+@@ -234,9 +278,9 @@
+                     case 17:reloadMode();return;
+                     case 18:q.recenterButton=!q.recenterButton;break;
+                     case 19:q.gravityButton=!q.gravityButton;break;
+-                    case 20:q.flightVertical=!q.flightVertical;break;
+-                }
+-                q.place();invalidate();if(at<11)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
++                    case 20:flightOptions();return;
++                }
++                q.place();invalidate();if(at<11)toast(t("已修改，点保存后生效","Tap Save to apply the change."));
+             });
+         }
+         void action(int k){
+@@ -246,9 +290,9 @@
+             else if(k==4)finish();
+             else if(k==5){
+                 for(int j=0;j<COUNT;j++)if(q.overlaps(j)>=0){
+-                    panel=q.visible(j,false)?0:1;toast(q.name(j)+"位置重叠，请调整");return;}
+-                if(SomProfiles.save(getContext(),q)){toast(q.title()+" 配置已保存");finish();}
+-                else toast("未能保存配置");
++                    panel=q.visible(j,false)?0:1;toast(q.name(j)+t("位置重叠，请调整"," overlaps another button"));return;}
++                if(SomProfiles.save(getContext(),q)){toast(t("配置已保存","Profile saved"));finish();}
++                else toast(t("未能保存配置","Could not save the profile"));
+             }
+         }
+         void undo(){if(grab>=0){q.nx[grab]=ox;q.ny[grab]=oy;q.place();}}
+@@ -272,7 +316,7 @@
+             }else if((type==MotionEvent.ACTION_UP||type==MotionEvent.ACTION_POINTER_UP)&&e.getPointerId(idx)==id){
+                 if(grab>=0&&!moved)key(grab);
+                 else if(grab>=0&&q.overlaps(grab)>=0){
+-                    undo();Toast.makeText(getContext(),"按键重叠，已回到原位",Toast.LENGTH_SHORT).show();
++                    undo();toast(t("按键重叠，已回到原位","Overlap. Button moved back."));
+                 }else if(grab>=0&&tool(q.x[grab],q.y[grab])>=0)swapTools=!swapTools;
+                 else if(control==6&&Math.hypot(e.getX(idx)-startX,e.getY(idx)-startY)<.24f*q.u)swapTools=!swapTools;
+                 else if(control>=0&&control==tool(e.getX(idx),e.getY(idx)))action(control);
+--- a/SomLayout.java
++++ b/SomLayout.java
+@@ -4,8 +4,12 @@
+ final class SomLayout {
+     static final int RIG=0, STRIKE=1, USE=2, TK=3, ALT=4, AIM=5, CHARGE=6, MAG=7, SUIT=8, BAG=9,NAV=10,PAUSE=11, FIRE=12, STASIS=13, RELOAD=14;
+     static final String[] NAMES={"RIG","近战","交互","念力","副功能","收起瞄准","静滞","弹药","补血","背包","指路","暂停","开火","静滞键","换弹键"};
++    private static final String[] NAMES_EN={"RIG","Melee","Interact","Kinesis","Alt fire","Lower aim","Suit stasis","Ammo","Heal","Inventory","Locator","Pause","Fire","Stasis","Reload"};
+     static final String[] IDS={"rig","strike","use","tk","alt","exitAim","gauge","ammo","heal","bag","nav","pause","fire","stasis","reload"};
+-    static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳","起飞/落地"};
++    static final String[] ACTIONS={"取消","交互","背包","踩踏","补血","静滞","换弹","念力","指路","暂停","出拳","起飞/落地","回正","着地"};
++    static final String[] ACTIONS_EN={"Cancel","Interact","Inventory","Stomp","Heal","Stasis","Reload","Kinesis","Locator","Pause","Melee","Take off / Land","Recenter","Land"};
++    static final int GROUND_ACTION_COUNT=12;
++    private static final int[] FLIGHT_DEFAULTS={10,3,6,5};
+     // Aim values use a steeper camera curve in SomPad. 200% is about 3x the
+     // previous aimed speed at normal=100, while 250% and 300% go higher.
+     static final int[] SPEEDS={40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500,
+@@ -15,6 +19,7 @@
+     static final int RELOAD_SHOW=0,RELOAD_HIDE=1,RELOAD_OFF=2;
+     static final int[] HOLDS={100,140,180,215,260,320};
+     static final String[] ITEMS={"","切割机","追踪步枪","引爆枪","标枪","脉冲步枪","线形枪","撕裂者","火焰喷射器","聚力枪","接触光束","铆钉枪","装备","装备"};
++    private static final String[] ITEMS_EN={"","Plasma Cutter","Seeker Rifle","Detonator","Javelin Gun","Pulse Rifle","Line Gun","Ripper","Flamethrower","Force Gun","Contact Beam","Rivet Gun","Gear","Gear"};
+     static final int[] DPAD={1,4,8,2};
+     static final int COUNT=NAMES.length;
+     final float[] x=new float[COUNT],y=new float[COUNT];
+@@ -25,15 +30,18 @@
+     // tap, up, down, left, right, hold. Long-press interaction defaults to
+     // the original L3 gravity transition and is available in both profiles.
+     final int[] map={1,2,3,4,5,11};
++    final int[] flightMap=FLIGHT_DEFAULTS.clone();
+     final boolean dv;
+     boolean rigLocator,compactTop,edge,project,navAlways,pauseAlways,haptic,swipes,autoDisarm;
+-    boolean interactionDisarm,kinesisDisarm,gravityButton,recenterButton,flightVertical;
++    boolean interactionDisarm,kinesisDisarm,gravityButton,recenterButton,followGround;
+     int aimSpeed,holdMs,standbyMode;
+     SomLayout(){this(false);}
+     SomLayout(boolean dv){this.dv=dv;defaults();}
+     String id(){return dv?"dv":"somjs";}
+-    String title(){return dv?"DV机的小巧思":"SomJs小巧思";}
+-    String name(int k){return k==STRIKE&&dv?"拳 / 开火":NAMES[k];}
++    String title(){return dv?UiLang.t("DV机的小巧思","DV Compact"):UiLang.t("SomJs小巧思","SomJs Compact");}
++    String name(int k){return k==STRIKE&&dv?UiLang.t("拳 / 开火","Melee / Fire"):UiLang.t(NAMES[k],NAMES_EN[k]);}
++    static String itemName(int id){return UiLang.t(ITEMS[id],ITEMS_EN[id]);}
++    static String actionName(int id){return UiLang.t(ACTIONS[id],ACTIONS_EN[id]);}
+     void defaults(){
+         for(int k=0;k<COUNT;k++){
+             nx[k]=-1;ny[k]=-1;size[k]=area[k]=alpha[k]=100;
+@@ -43,18 +51,14 @@
+         area[MAG]=122;
+         edge=navAlways=pauseAlways=dv;
+         project=!dv;rigLocator=dv;compactTop=haptic=swipes=autoDisarm=true;
+-        gravityButton=recenterButton=true;flightVertical=false;standbyMode=RELOAD_SHOW;
++        gravityButton=recenterButton=followGround=true;standbyMode=RELOAD_SHOW;
+         interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
+         for(int i=0;i<map.length;i++)map[i]=i==5?11:i+1;
++        System.arraycopy(FLIGHT_DEFAULTS,0,flightMap,0,flightMap.length);
+         if(w>0)place();
+     }
+     int interactionAction(boolean floating,int gesture){
+-        if(floating)switch(gesture){
+-            case 1:return flightVertical?12:10;
+-            case 2:return flightVertical?13:3;
+-            case 3:return 6;
+-            case 4:return 5;
+-        }
++        if(floating&&!followGround&&gesture>=1&&gesture<=flightMap.length)return flightMap[gesture-1];
+         return map[gesture];
+     }
+     boolean inPanel(int k){return k>=BAG&&k<=PAUSE;}
+--- a/SomPad.java
++++ b/SomPad.java
+@@ -16,6 +16,7 @@
+     private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000;
+     private static final int SHOW_MENU=1;
+     private static final String[] ROUTE={"目标","储存点","工作台","商店"};
++    private static final String[] ROUTE_EN={"Objective","Save station","Workbench","Shop"};
+     private static final int[] COLORS={SKY,0xff86f4ae,0xffe2acff,HOT};
+     private final SomPanel panel=new SomPanel();
+     private final int[] check=new int[220];
+@@ -286,7 +287,7 @@
+                     java.util.Arrays.fill(pulses,0,4,0L);
+                     Log.i("SomJs","point ack="+result+" goal="+id+" elapsedMs="+direct.elapsed(t));
+                     if(result==2){panel.applied(t);pulse(A,94);showFeedback(fx,fy,txt("购买","Buy"));buzz(false);}
+-                    if(result<0)showFeedback(fx,fy,"未选中");
++                    if(result<0)showFeedback(fx,fy,txt("未选中","No item selected"));
+                 }
+             }
+             if(screen>=2&&!keepingGameplay&&station.moving()&&fingers.size()==0&&hasWindowFocus()){
+@@ -367,15 +368,14 @@
+         int dir=held!=null?held.slot:flashEnd>now()?flashKind:-1;
+         float x=q.x[STRIKE],y=q.y[STRIKE];
+         boolean active=held!=null||dir>=0;
+-        art.rect(c,x,y,1.06f*u,1.13f*u,.33f*u,active?0xd9092333:0x80071a24,active?SKY:0x9965babd);
+-        if(dir>0)art.rect(c,x,y+(dir==1?-.249f:.249f)*u,.98f*u,.51f*u,.20f*u,SKY,0);
+-        art.text(c,x,y-.235f*u,.266f*u,q.dv?txt("点 拳","Melee"):txt("↑ 拳","↑ Melee"),dir==1?0xff082332:0xe2defaff);
+-        art.text(c,x,y+.235f*u,.266f*u,txt("↓ 踩","↓ Stomp"),dir==2?0xff082332:0xe2defaff);
++        art.face(c,x,y,1.06f*u,1.13f*u,false,false,false);
++        if(dir>0)art.face(c,x,y+(dir==1?-.249f:.249f)*u,.90f*u,.39f*u,false,true,false);
++        art.fittedText(c,x,y-.235f*u,.266f*u,.84f*u,q.dv?txt("点 拳","Melee"):txt("↑ 拳","↑ Melee"),dir==1?0xff0c262e:0xe2defaff);
++        art.fittedText(c,x,y+.235f*u,.266f*u,.84f*u,txt("↓ 踩","↓ Stomp"),dir==2?0xff0c262e:0xe2defaff);
+         if(active){
+             float bx=x+(x<q.w*.5f?1.40f:-1.40f)*u;
+             String msg=dir==0?txt("已取消","Canceled"):dir<0?txt("上下滑","Swipe up/down"):dir==1?txt("出拳","Melee"):txt("踩踏","Stomp");
+-            art.rect(c,bx,y,1.51f*u,.66f*u,.23f*u,0xea08212b,dir>0?SKY:HOT);
+-            art.text(c,bx,y,.31f*u,msg,dir>0?SKY:HOT);
++            art.key(c,bx,y,1.51f*u,.66f*u,.31f*u,msg,false,dir>0,false);
+         }
+     }
+     private void paneSwipe(Contact f){
+@@ -414,7 +414,7 @@
+         if(f.sector==SomStation.CHOOSER){
+             direct.reset(game);station.tap(snapshot,f.x,f.y,q.w,q.h,now());
+         }else if(!direct.select(game,snapshot,id,f.sector==SomStation.SHOP?snapshot[34]:0,f.x,f.y,q.u,now(),true)){
+-            showFeedback(f.x,f.y,"请再点一次");return;
++            showFeedback(f.x,f.y,txt("请再点一次","Tap again"));return;
+         }
+         if(f.sector!=SomStation.CHOOSER)startSelection(snapshot);
+         showFeedback(f.x,f.y,"");buzz(true);
+@@ -426,15 +426,7 @@
+     }
+     private String txt(String zh,String en){return UiLang.t(zh,en);}
+     private String actionLabel(int action){
+-        switch(action){
+-            case 1:return txt("交互","Interact"); case 2:return txt("背包","Inventory");
+-            case 3:return txt("踩踏","Stomp"); case 4:return txt("补血","Heal");
+-            case 5:return txt("静滞","Stasis"); case 6:return txt("换弹","Reload");
+-            case 7:return txt("念力","Kinesis"); case 8:return txt("指路","Locator");
+-            case 9:return txt("暂停","Pause"); case 10:return txt("出拳","Melee");
+-            case 11:return txt("起飞/降落","Take off/Land"); case 12:return txt("回正","Recenter");
+-            case 13:return txt("着地","Land"); default:return txt("取消","Cancel");
+-        }
++        return actionName(action>=0&&action<ACTIONS.length?action:0);
+     }
+     private void button(Canvas c,int k,String label){
+         if(q.hidden[k]&&k!=MAG)return;
+@@ -442,7 +434,7 @@
+     }
+     private void tag(Canvas c,int k){
+         if(q.hidden[k])return;
+-        art.opacity=q.alpha[k];art.tag(c,q.x[k],q.y[k],q.unit(k),1.37f,NAMES[k],owner(k)!=null);art.opacity=100;
++        art.opacity=q.alpha[k];art.tag(c,q.x[k],q.y[k],q.unit(k),1.37f,q.name(k),owner(k)!=null);art.opacity=100;
+     }
+     private void utility(Canvas c){
+         Contact f=owner(USE);
+@@ -463,8 +455,8 @@
+     private void card(Canvas c,int slot,float x,float y,boolean lit){
+         float u=q.u;int id=q.item(s,slot);
+         if(id==0)return;
+-        art.rect(c,x,y,1.94f*u,.94f*u,.16f*u,lit?SKY:BG,lit?0xffecffff:0x9373d6db);
+-        art.text(c,x,y-.182f*u,.258f*u,ITEMS[id],lit?0xff0b2733:0xffc0e9ed);
++        art.face(c,x,y,1.94f*u,.94f*u,false,lit,false);
++        art.fittedText(c,x,y-.153f*u,.263f*u,1.64f*u,itemName(id),lit?0xff0c262e:0xffd5f4f6);
+         art.text(c,x,y+.175f*u,.334f*u,Integer.toString(s[9+2*slot]),lit?0xff08242b:HOT);
+     }
+     private void fan(Canvas c,Contact f){
+@@ -474,8 +466,8 @@
+             boolean hot=i==f.sector;
+             if(k==RIG)card(c,i,cx,cy,hot);
+             else{
+-                art.rect(c,cx,cy,1.63f*u,.93f*u,.17f*u,hot?COLORS[i]:BG,COLORS[i]);
+-                art.text(c,cx,cy,.31f*u,ROUTE[i],hot?0xff081726:COLORS[i]);
++                art.face(c,cx,cy,1.63f*u,.93f*u,false,hot,false);
++                art.fittedText(c,cx,cy,.31f*u,1.39f*u,txt(ROUTE[i],ROUTE_EN[i]),hot?0xff0c262e:COLORS[i]);
+             }
+         }
+         art.ring(c,q.x[k],q.y[k],u,txt("取消","Cancel"),false);
+@@ -537,7 +529,7 @@
+         float u=q.u;
+         if(legacy()){
+             super.onDraw(c);
+-            if(manual)art.tag(c,q.w/2,q.b-.64f*u,u,2.1f,"小巧思",false);
++            if(manual)art.tag(c,q.w/2,q.b-.64f*u,u,2.1f,txt("小巧思","Compact"),false);
+             return;
+         }
+         if(screen!=0){
+@@ -545,10 +537,9 @@
+             Contact dir=owner(CROSS);
+             art.cross(c,crossX(),crossY(),crossUnit(),directions(),dir!=null?dir.slot:flashKey);
+             for(int i=4;i<panel.row.length;i++)if(panel.row[i]!=null){
+-                if(panel.disabled(i)){
+-                    art.rect(c,px(i),py(i),u*span(i),u*.86f,u*.20f,0xa4091921,0);
+-                    art.text(c,px(i),py(i),u*.31f,panel.row[i],0xffbbcad0);
+-                }else art.tag(c,px(i),py(i),u,span(i),panel.row[i],panel.selected(i)||(k!=null&&k.slot==i)||i==flashKey);
++                boolean disabled=panel.disabled(i);
++                boolean lit=!disabled&&(panel.selected(i)||(k!=null&&k.slot==i)||i==flashKey);
++                art.key(c,px(i),py(i),u*span(i),.90f*u,.32f*u,panel.label(i),false,lit,disabled);
+             }
+             Contact f=owner(GRID);
+             if(f!=null&&f.drag&&Math.abs(f.x-f.sx)>.88f*u&&Math.abs(f.x-f.sx)>Math.abs(f.y-f.sy)*1.2f&&
+@@ -573,9 +564,8 @@
+             button(c,RIG,rig!=null&&rig.held&&q.rigLocator?txt("指路","Locator"):txt("收起","Collapse"));return;
+         }
+         if(rig==null){
+-            float z=q.unit(RIG);art.opacity=q.alpha[RIG];
+-            art.rect(c,q.x[RIG],q.y[RIG],1.04f*z,1.04f*z,.52f*z,0x73092230,0x8885e7ec);
+-            art.text(c,q.x[RIG],q.y[RIG],.297f*z,"RIG",0xb8c6fbff);art.opacity=100;
++            art.opacity=q.alpha[RIG]*78/100;
++            art.ring(c,q.x[RIG],q.y[RIG],q.unit(RIG),"RIG",false);art.opacity=100;
+         }else button(c,RIG,rig.held?(q.rigLocator?txt("指路","Locator"):"RIG"):"RIG");
+         if(route>=0){
+             art.tag(c,q.w*.5f,q.t+.7f*u,u,2.64f,txt("结束指路  ×","End locator  ×"),false);
+@@ -772,7 +762,7 @@
+         f.x=x;f.y=y;
+     }
+     private void heal(){
+-        if(canHeal(s)){key('Q',108);showFeedback(q.x[SUIT],q.y[SUIT],"补血");}
++        if(canHeal(s)){key('Q',108);showFeedback(q.x[SUIT],q.y[SUIT],txt("补血","Heal"));}
+     }
+     private void reload(){
+         if(running&&active&&screen==0&&s[16]!=0&&s[3]==0){
+--- a/SomPanel.java
++++ b/SomPanel.java
+@@ -89,6 +89,42 @@
+         return screen==1?s[30]:SomStation.id(s,SomStation.page(s));
+     }
+     boolean disabled(int i){return i==5&&(row==SPENT||row==LOCKED||row==POOR);}
++    String label(int i){
++        String value=row[i];
++        if(value==null||!UiLang.english())return value;
++        switch(value){
++            case "确认":return "Confirm";
++            case "取消":return "Cancel";
++            case "退出":return "Exit";
++            case "关闭":return "Close";
++            case "返回":return "Back";
++            case "商店":return "Shop";
++            case "物品栏":return "Inventory";
++            case "保险箱":return "Safe";
++            case "上页":return "Prev";
++            case "下页":return "Next";
++            case "选择":case "选定":return "Select";
++            case "操作":return "Action";
++            case "武器":return "Weapon";
++            case "使用":return "Use";
++            case "扔下":return "Drop";
++            case "查看":return "Inspect";
++            case "上一件":return "Prev item";
++            case "下一件":return "Next item";
++            case "选节点":return "Select node";
++            case "已占用":return "Installed";
++            case "未接通":return "Unlinked";
++            case "缺节点":return "Need node";
++            case "升级 −1":return "Upgrade −1";
++            case "知道了":return "OK";
++            case "进入":return "Enter";
++            case "购买":return "Buy";
++            case "取出":return "Take";
++            case "出售":return "Sell";
++            case "移动":return "Move";
++            default:return value;
++        }
++    }
+     boolean named(){return tab>=0&&tab<3&&row!=GENERIC;}
+     boolean selected(int i){return named()&&i==6+tab;}
+     boolean grid(int[] s){return screen==1?state==3&&s[31]>0:SomStation.page(s)!=0;}
+--- a/SomProfiles.java
++++ b/SomProfiles.java
+@@ -67,12 +67,28 @@
+         q.kinesisDisarm=bool(o,"kinesisDisarm",true);
+         q.gravityButton=bool(o,"gravityButton",true);
+         q.recenterButton=bool(o,"recenterButton",true);
+-        q.flightVertical=bool(o,"flightVertical",false);
+         JSONArray a=o.getJSONArray("actions");
+         if(a.length()!=q.map.length)throw new IOException("mapping");
+         for(int i=0;i<q.map.length;i++){
+-            int n=a.getInt(i);if(n<0||n>=ACTIONS.length)throw new IOException("action");
++            int n=a.getInt(i);if(n<0||n>=GROUND_ACTION_COUNT)throw new IOException("action");
+             q.map[i]=n;
++        }
++        if(o.has("flightMode")||o.has("flightActions")){
++            String mode=o.getString("flightMode");
++            if(!mode.equals("follow")&&!mode.equals("independent"))throw new IOException("flight mode");
++            q.followGround=mode.equals("follow");
++            JSONArray flight=o.getJSONArray("flightActions");
++            if(flight.length()!=q.flightMap.length)throw new IOException("flight mapping");
++            for(int i=0;i<q.flightMap.length;i++){
++                Object value=flight.get(i);
++                if(!(value instanceof Number))throw new IOException("flight action");
++                double n=((Number)value).doubleValue();
++                if(n<0||n>=ACTIONS.length||n!=Math.floor(n))throw new IOException("flight action");
++                q.flightMap[i]=(int)n;
++            }
++        }else{
++            q.followGround=false;
++            if(bool(o,"flightVertical",false)){q.flightMap[0]=12;q.flightMap[1]=13;}
+         }
+         JSONObject keys=o.getJSONObject("buttons");
+         for(int k=0;k<COUNT;k++){
+@@ -99,8 +115,11 @@
+          .put("pauseAlways",q.pauseAlways).put("haptic",q.haptic).put("swipes",q.swipes)
+          .put("autoDisarm",q.autoDisarm).put("interactionDisarm",q.interactionDisarm)
+          .put("kinesisDisarm",q.kinesisDisarm).put("standbyReload",q.standbyMode)
+-         .put("gravityButton",q.gravityButton).put("recenterButton",q.recenterButton).put("flightVertical",q.flightVertical);
++         .put("gravityButton",q.gravityButton).put("recenterButton",q.recenterButton)
++         .put("flightVertical",!q.followGround&&q.flightMap[0]==12&&q.flightMap[1]==13)
++         .put("flightMode",q.followGround?"follow":"independent");
+         JSONArray a=new JSONArray();for(int n:q.map)a.put(n);o.put("actions",a);
++        JSONArray flight=new JSONArray();for(int n:q.flightMap)flight.put(n);o.put("flightActions",flight);
+         for(int k=0;k<COUNT;k++){
+             JSONObject b=new JSONObject();
+             if(q.custom(k))b.put("x",q.nx[k]).put("y",q.ny[k]);
+--- a/TouchPad.java
++++ b/TouchPad.java
+@@ -1,7 +1,6 @@
+ package io.github.ds2port;
+ 
+ import android.graphics.Canvas;
+-import android.graphics.Color;
+ import android.graphics.Paint;
+ import android.graphics.RectF;
+ import android.graphics.Typeface;
+@@ -19,6 +18,7 @@
+     private static final int LT = 0x10000, RT = 0x20000;
+     private final GameActivity game;
+     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final SomArt keyArt = new SomArt();
+     private final ArrayList<Key> keys = new ArrayList<>();
+     private final SparseArray<Finger> fingers = new SparseArray<>();
+     private final SparseArray<Runnable> release = new SparseArray<>();
+@@ -65,7 +65,7 @@
+     TouchPad(GameActivity a) {
+         super(a);
+         game = a;
+-        setContentDescription("虚拟按键");
++        setContentDescription(UiLang.t("虚拟按键","Touch controls"));
+         pen.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+         pen.setTextAlign(Paint.Align.CENTER);
+     }
+@@ -78,10 +78,11 @@
+     private void key(float x, float y, float w, String label, int code) {
+         keys.add(new Key(x*unit, y*unit, w*unit, 0.97f*unit, label, code));
+     }
++    private static String t(String zh,String en){return UiLang.t(zh,en);}
+     private void layoutKeys() {
+         keys.clear();
+         float right = getWidth()/unit, bottom = getHeight()/unit;
+-        key(right-1.16f, .76f, 1.56f, collapsed ? "按键" : "隐藏", HIDE);
++        key(right-1.16f, .76f, 1.56f, collapsed ? t("按键","Show") : t("隐藏","Hide"), HIDE);
+         if (collapsed) return;
+         if (controller && openingMinimal) {
+             float x=2.26f, y=bottom-2.12f;
+@@ -94,14 +95,14 @@
+             // The opening/menu layer is still a real gamepad surface.  Do not
+             // send Enter/Escape here: the guest treats menu confirmation and
+             // cancellation as XInput A/B, just like the regular overlay.
+-            key(right-1.35f,y,1.65f,"确认",0x1000);
+-            key(right-3.35f,y,1.65f,"取消",0x2000);
++            key(right-1.35f,y,1.65f,t("确认 A","Confirm A"),0x1000);
++            key(right-3.35f,y,1.65f,t("取消 B","Cancel B"),0x2000);
+             return;
+         }
+         if (controller) {
+-            if(flexible)key(1.46f,.76f,2.1f,smart ? "智能  ›" : "双杆  ›",PAD);
+-            key(right/2-1.04f,.76f,1.82f,"Back",0x20);
+-            key(right/2+1.04f,.76f,1.82f,"Start",0x10);
++            if(flexible)key(1.46f,.76f,2.1f,smart ? t("智能 ›","Smart ›") : t("双杆 ›","Dual stick ›"),PAD);
++            key(right/2-1.04f,.76f,1.82f,t("返回","Back"),0x20);
++            key(right/2+1.04f,.76f,1.82f,t("开始","Start"),0x10);
+             key(1.2f,2.02f,1.62f,"LT",LT);
+             key(3.0f,2.02f,1.62f,"LB",0x100);
+             key(right-1.2f,2.02f,1.62f,"RT",RT);
+@@ -133,41 +134,37 @@
+             axisY=y*unit;
+             return;
+         }
+-        key(1.46f,.76f,2.1f,moveMode ? "切换菜单" : "切换移动",LAYOUT);
+-        key(3.64f,.76f,1.76f,"键盘  ›",PAD);
++        key(1.46f,.76f,2.1f,moveMode ? t("切换菜单","Menu keys") : t("切换移动","Move keys"),LAYOUT);
++        key(3.64f,.76f,1.76f,t("键盘 ›","Keyboard ›"),PAD);
+         float x = 2.26f, y = bottom-2.12f;
+         key(x,y-1.06f,1,moveMode ? "W" : "▲", moveMode ? 'W' : 38);
+         key(x-1.06f,y,1,moveMode ? "A" : "◀", moveMode ? 'A' : 37);
+         key(x,y+1.06f,1,moveMode ? "S" : "▼", moveMode ? 'S' : 40);
+         key(x+1.06f,y,1,moveMode ? "D" : "▶", moveMode ? 'D' : 39);
+-        key(right-1.35f,y,1.65f,moveMode ? "E" : "确认",moveMode ? 'E' : 13);
+-        key(right-2.45f,y+1.12f,1.84f,"空格",32);
+-        key(right-3.35f,y,1.65f,moveMode ? "左键" : "返回",moveMode ? 1 : 27);
++        key(right-1.35f,y,1.65f,moveMode ? "E" : t("确认","Confirm"),moveMode ? 'E' : 13);
++        key(right-2.45f,y+1.12f,1.84f,t("空格","Space"),32);
++        key(right-3.35f,y,1.65f,moveMode ? t("左键","Left click") : t("返回","Back"),moveMode ? 1 : 27);
+         if (moveMode) {
+-            key(right-1.84f,y-1.15f,1.8f,"右键",2);
++            key(right-1.84f,y-1.15f,1.8f,t("右键","Right click"),2);
+             key(4.65f,y+1.06f,1.65f,"Shift",16);
+-            key(right-3.35f,.76f,1.65f,"返回",27);
++            key(right-3.35f,.76f,1.65f,t("返回","Back"),27);
+         }
+     }
+     @Override protected void onDraw(Canvas c) {
+-        if (controller && !collapsed && !smart) {
++        boolean menu=controller&&openingMinimal&&!collapsed;
++        if (controller && !collapsed && !smart && !menu) {
+             drawAxis(c,leftX,lx,ly,held(LEFT));
+             drawAxis(c,rightX,rx,ry,held(RIGHT));
+         }
++        if(menu){
++            int hot=held(4)?0:held(1)?1:held(2)?2:held(8)?3:-1;
++            keyArt.cross(c,2.26f*unit,getHeight()-2.12f*unit,1.06f*unit,15,hot);
++        }
+         for (Key k: keys) {
++            if(menu&&k.code>0&&k.code<=8)continue;
+             boolean pressed = held(k.code) || (controller && k.code==MoveStick.LB && movement.sprint);
+-            float radius = .32f*unit;
+-            pen.setStyle(Paint.Style.FILL);
+-            pen.setColor(pressed ? 0xb02e9da3 : controller ? 0x38071920 : 0x78071920);
+-            c.drawRoundRect(k.rect, radius, radius, pen);
+-            pen.setStyle(Paint.Style.STROKE);
+-            pen.setStrokeWidth(Math.max(1f,unit*.016f));
+-            pen.setColor(pressed ? Color.WHITE : controller ? 0x766fc7ca : 0x946fc7ca);
+-            c.drawRoundRect(k.rect, radius, radius, pen);
+-            pen.setStyle(Paint.Style.FILL);
+-            pen.setTextSize(unit*(k.name.length()>=4 ? .29f : .36f));
+-            pen.setColor(pressed || !controller || k.code==HIDE ? 0xe6e4fbfd : 0xbce4fbfd);
+-            c.drawText(k.name,k.rect.centerX(),k.rect.centerY()-(pen.ascent()+pen.descent())*.5f,pen);
++            keyArt.key(c,k.rect.centerX(),k.rect.centerY(),k.rect.width(),k.rect.height(),.34f*unit,
++                    k.name,false,pressed,false);
+         }
+     }
+     private void drawAxis(Canvas c, float x, int ax, int ay, boolean active) {
+@@ -192,7 +189,7 @@
+         if (left) {
+             pen.setTextSize(unit*(active?.29f:.24f));
+             pen.setColor(active ? 0xff062027 : 0xd5e4fbfd);
+-            String label=sprint ? "疾跑" : (ax!=0 || ay!=0) ? "慢走" : "推远跑";
++            String label=sprint ? t("疾跑","Sprint") : (ax!=0 || ay!=0) ? t("慢走","Walk") : t("推远跑","Run");
+             c.drawText(label,cx,cy-(pen.ascent()+pen.descent())*.5f,pen);
+         }
+     }
+--- a/UiLang.java
++++ b/UiLang.java
+@@ -3,10 +3,11 @@
+ import android.content.Context;
+ import java.util.Locale;
+ 
+-/** System-locale launcher copy. Chinese remains Chinese, other locales use English. */
++/** Language shared by the launcher and the app's touch overlay. */
+ final class UiLang {
+     private UiLang() {}
+     private static final String PREF_LANGUAGE = "launcher.language.override";
++    static final String EXTRA_ENGLISH = "io.github.ds2port.ui.english";
+     private static volatile int override = -1;
+ 
+     static void configure(Context context) {
+@@ -19,6 +20,10 @@
+         context.getSharedPreferences("ds2port", Context.MODE_PRIVATE)
+                 .edit().putInt(PREF_LANGUAGE, next).apply();
+         override = next;
++    }
++    static void configureGame(Context context, android.content.Intent intent) {
++        if(intent.hasExtra(EXTRA_ENGLISH))override=intent.getBooleanExtra(EXTRA_ENGLISH,true)?1:0;
++        else configure(context);
+     }
+     static String languageButton() { return english() ? "中文" : "English"; }
+     static boolean english() {

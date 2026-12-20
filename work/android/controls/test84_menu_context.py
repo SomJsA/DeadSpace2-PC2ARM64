@@ -194,11 +194,11 @@ int main(void)
 '''
 
 
-def java_probe(temporary):
+def java_probe(temporary, source_directory=ROOT/"work/build/d84/t1/src", fixture_java=JAVA):
     source = ANDROID / "test81_dv_feedback.py"
     runner = "__file__ = " + repr(str(source)) + "\n" + source.read_text(encoding="utf-8")
     fixture = temporary / "MenuLayoutTest.java"
-    fixture.write_text(JAVA, encoding="utf-8")
+    fixture.write_text(fixture_java, encoding="utf-8")
     runner = runner.replace("void setOpeningMinimal(boolean enabled){}",
                             "boolean openingMinimal; void setOpeningMinimal(boolean enabled){openingMinimal=enabled;}")
     runner = runner.replace('    touch = dest / "TouchTest.java"',
@@ -206,7 +206,7 @@ def java_probe(temporary):
                             '    touch = dest / "TouchTest.java"')
     runner = runner.replace('HERE/"tests/DVFeedbackTest.java"', repr(str(fixture)))
     runner = runner.replace('io.github.ds2port.DVFeedbackTest', 'io.github.ds2port.MenuLayoutTest')
-    subprocess.run([sys.executable,"-B","-c",runner,str(ROOT/"work/build/d84/t1/src"),str(temporary)],
+    subprocess.run([sys.executable,"-B","-c",runner,str(source_directory),str(temporary)],
                    cwd=ANDROID,env=dict(os.environ,PYTHONIOENCODING="utf-8"),check=True)
 
 

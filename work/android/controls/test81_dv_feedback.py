@@ -30,12 +30,17 @@ with tempfile.TemporaryDirectory(dir=EVIDENCE) as tmp:
         paths.append(p)
 
     harness = (HERE / "tests/TouchTest.java").read_text(encoding="utf-8")
-    harness = harness.replace("class TouchPad {","class UiLang { static String t(String zh,String en){return en;} }\nclass TouchPad {")
+    harness = harness.replace("class TouchPad {",
+        "class UiLang { static boolean useEnglish=true; static boolean english(){return useEnglish;} "
+        "static String t(String zh,String en){return english()?en:zh;} }\nclass TouchPad {")
     harness = harness.replace("    void onDraw(Canvas c){}", "    void requestUnbufferedDispatch(MotionEvent e){} void setOpeningMinimal(boolean enabled){}\n    void onDraw(Canvas c){}")
     harness = harness.replace("    void rect(Object...a){}void ring(Object...a){}static int tags;void tag(Object...a){tags++;}",
         "    static final java.util.ArrayList<String> labels=new java.util.ArrayList<>();\n"
         "    static void record(Object[] a){for(Object v:a)if(v instanceof String)labels.add((String)v);}\n"
-        "    void rect(Object...a){}void ring(Object...a){record(a);}static int tags;void tag(Object...a){tags++;record(a);}")
+        "    void rect(Object...a){}void ring(Object...a){if(opacity!=0)record(a);}static int tags;"
+        "void tag(Object...a){if(opacity!=0){tags++;record(a);}}\n"
+        "    void face(Object...a){} void fittedText(Object...a){if(opacity!=0)record(a);}"
+        "void key(Object...a){if(opacity!=0)record(a);}")
     harness = harness.replace("int buttons,lt,rt,lx,ly;", "int buttons,lt,rt,lx,ly,rx,ry,requests;")
     harness = harness.replace("buttons=b;lt=l;rt=r;lx=x;ly=y;","buttons=b;lt=l;rt=r;lx=x;ly=y;rx=u;ry=v;")
     harness = harness.replace("boolean nativeFocus(int[] data,int id,int off){return true;}",

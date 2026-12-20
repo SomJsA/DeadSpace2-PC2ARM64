@@ -1,0 +1,486 @@
+--- a/DS2CompactPad.m
++++ b/DS2CompactPad.m
+@@ -27,6 +27,55 @@
+     unsigned command;
+     CGRect hit;
+ } TouchTarget;
++
++static void DS2DrawKeyText(NSString *value,CGRect rect,CGFloat size,UIColor *color){
++    NSDictionary *style=@{NSFontAttributeName:[UIFont systemFontOfSize:size weight:UIFontWeightSemibold],
++                          NSForegroundColorAttributeName:color};
++    CGSize span=[value sizeWithAttributes:style];
++    if(span.width<=0||span.height<=0)return;
++    CGFloat scale=MIN(1,MIN(rect.size.width/span.width,rect.size.height/span.height));
++    CGContextRef context=UIGraphicsGetCurrentContext();
++    CGContextSaveGState(context);
++    CGContextTranslateCTM(context,CGRectGetMidX(rect),CGRectGetMidY(rect));
++    CGContextScaleCTM(context,scale,scale);
++    [value drawAtPoint:CGPointMake(-span.width*.5,-span.height*.5) withAttributes:style];
++    CGContextRestoreGState(context);
++}
++void DS2DrawControlFace(CGRect rect,NSString *text,CGFloat fontSize,BOOL round,BOOL active,BOOL selected){
++    // The shape is inset inside the original target, including for round controls.
++    CGFloat width=rect.size.width,height=rect.size.height;
++    CGFloat d=MIN(width,height),line=MAX(.6,d*.025);
++    CGRect face=round?CGRectMake(CGRectGetMidX(rect)-d*.5,CGRectGetMidY(rect)-d*.5,d,d):rect;
++    face=CGRectInset(face,line*.5,line*.5);
++    CGFloat left=CGRectGetMinX(face),right=CGRectGetMaxX(face),top=CGRectGetMinY(face),bottom=CGRectGetMaxY(face);
++    UIBezierPath *rim=[UIBezierPath bezierPath],*glint=[UIBezierPath bezierPath];
++    if(round){
++        CGPoint center=CGPointMake(CGRectGetMidX(face),CGRectGetMidY(face));
++        rim=[UIBezierPath bezierPathWithOvalInRect:face];
++        [glint addArcWithCenter:center radius:d*.405 startAngle:1.08*M_PI endAngle:1.54*M_PI clockwise:YES];
++    }else{
++        CGFloat cut=.15*d;
++        [rim moveToPoint:CGPointMake(left+cut,top)];
++        [rim addLineToPoint:CGPointMake(right,top)];
++        [rim addLineToPoint:CGPointMake(right,bottom-cut)];
++        [rim addLineToPoint:CGPointMake(right-cut,bottom)];
++        [rim addLineToPoint:CGPointMake(left,bottom)];
++        [rim addLineToPoint:CGPointMake(left,top+cut)];
++        [rim closePath];
++        [glint moveToPoint:CGPointMake(left+cut,top+.072*d)];
++        [glint addLineToPoint:CGPointMake(left+width*(selected?.82:.42),top+.072*d)];
++    }
++    UIColor *ink=[UIColor colorWithRed:.047 green:.149 blue:.18 alpha:1];
++    [(active?[UIColor colorWithRed:.588 green:.933 blue:.941 alpha:.94]:
++              [UIColor colorWithRed:.031 green:.11 blue:.145 alpha:.72]) setFill];
++    [rim fill];
++    [[UIColor colorWithRed:.55 green:.90 blue:.94 alpha:active?1:.65] setStroke];
++    rim.lineWidth=line;rim.lineJoinStyle=kCGLineJoinRound;[rim stroke];
++    [(active?[ink colorWithAlphaComponent:.58]:[UIColor colorWithRed:.79 green:1 blue:1 alpha:.88]) setStroke];
++    glint.lineWidth=line*(selected?1.8:1.1);[glint stroke];
++    DS2DrawKeyText(text,CGRectInset(face,d*(round?.075:.09),d*.14),fontSize,
++                   active?ink:[UIColor colorWithRed:.91 green:.988 blue:1 alpha:1]);
++}
+ 
+ @interface DS2GestureContact : NSObject
+ @property(nonatomic) TouchControl control;
+@@ -201,17 +250,6 @@
+     [self publishCompact:now];
+     [self setNeedsDisplay];
+ }
+--(void)text:(NSString *)value in:(CGRect)rect size:(CGFloat)size color:(UIColor *)color{
+-    NSDictionary *style=@{NSFontAttributeName:[UIFont systemFontOfSize:size weight:UIFontWeightSemibold],
+-                          NSForegroundColorAttributeName:color};
+-    CGSize span=[value sizeWithAttributes:style];
+-    if(span.width>rect.size.width-4 && span.width>0){
+-        style=@{NSFontAttributeName:[UIFont systemFontOfSize:MAX(8,size*(rect.size.width-4)/span.width)],
+-                NSForegroundColorAttributeName:color};
+-        span=[value sizeWithAttributes:style];
+-    }
+-    [value drawAtPoint:CGPointMake(CGRectGetMidX(rect)-span.width*.5,CGRectGetMidY(rect)-span.height*.5) withAttributes:style];
+-}
+ -(NSDictionary *)buttonStyle:(TouchControl)control {
+     NSString *key=nil;
+     switch(control){
+@@ -254,25 +292,22 @@
+     if(opacity<=0||(standby&&[_profile[@"standbyReload"] integerValue]==DS2StandbyInvisible))return;
+     CGContextRef context=UIGraphicsGetCurrentContext();
+     CGContextSaveGState(context);CGContextSetAlpha(context,opacity);
+-    BOOL held=NO;
+-    for(DS2GestureContact *f in _contacts.objectEnumerator)if(f.control==control){held=YES;break;}
+-    UIBezierPath *outline=[UIBezierPath bezierPathWithRoundedRect:rect cornerRadius:MIN(width,height)*.26];
+-    [(held?[UIColor colorWithRed:.15 green:.55 blue:.55 alpha:.82]:[UIColor colorWithRed:.02 green:.11 blue:.15 alpha:.62]) setFill];
+-    [outline fill];
+-    [[UIColor colorWithRed:.55 green:.88 blue:.88 alpha:.8] setStroke];outline.lineWidth=1;[outline stroke];
+-    [self text:text in:rect size:_unit*.27 color:UIColor.whiteColor];
++    BOOL selected=[text hasPrefix:@"› "];
++    if(selected)text=[text substringFromIndex:2];
++    BOOL active=selected;
++    if(control!=TouchNone)
++        for(DS2GestureContact *f in _contacts.objectEnumerator)if(f.control==control){active=YES;break;}
++    if(opacity<1)CGContextBeginTransparencyLayerWithRect(context,rect,NULL);
++    DS2DrawControlFace(rect,text,_unit*.27*size,control==TouchRig||control==TouchUse,active,selected);
++    if(opacity<1)CGContextEndTransparencyLayer(context);
+     CGContextRestoreGState(context);
+ }
+ -(void)button:(TouchControl)control text:(NSString *)text x:(CGFloat)x y:(CGFloat)y w:(CGFloat)w{
+     [self button:control command:0 text:text x:x y:y w:w h:.85];
+ }
+ -(int)interactionAction:(int)index{
+-    if(_floating)switch(index){
+-        case 1:return [_profile[@"flightVertical"] boolValue]?12:10;
+-        case 2:return [_profile[@"flightVertical"] boolValue]?13:3;
+-        case 3:return 6;
+-        case 4:return 5;
+-    }
++    if(_floating&&[_profile[@"flightMode"] isEqual:@"independent"]&&index>=1&&index<=4)
++        return [_profile[@"flightActions"][index-1] intValue];
+     return [_profile[@"actions"][index] intValue];
+ }
+ -(void)paintGravityButtons{
+@@ -371,7 +406,9 @@
+         [self paintGravityButtons];
+         return;
+     }
+-    [self button:TouchUse text:label(@"交互",@"Interact") x:.90 y:_dv?.35:.86 w:1.12];
++    BOOL mapped=_floating||[_profile[@"swipes"] boolValue];
++    [self button:TouchUse text:mapped?DS2TouchActionName([self interactionAction:0]):label(@"交互",@"Interact")
++             x:.90 y:_dv?.35:.86 w:1.12];
+     if(!_floating||(_aim&&_dv))[self button:TouchStrike text:_dv&&_aim?label(@"开火",@"Fire"):
+                      _dv?label(@"拳 / 踩",@"Melee") :label(@"↑ 拳 ↓ 踩",@"↑ Melee ↓ Stomp") x:.085 y:.16 w:1.5];
+     if([_profile[@"navAlways"] boolValue])[self button:TouchLocator text:label(@"指路",@"Locator") x:.30 y:.12 w:1.42];
+--- a/DS2GitHub.m
++++ b/DS2GitHub.m
+@@ -50,6 +50,12 @@
+     NSDictionary *doc=object(value,NSDictionary.class);
+     return [doc[@"format"] isEqual:@1]?doc:nil;
+ }
++static long long revision(NSString *version){
++    NSArray<NSString *> *parts=[version componentsSeparatedByString:@"."];
++    long long value=0;
++    for(NSUInteger i=0;i<3;i++)value=value*10000+(i<parts.count?parts[i].intValue:0);
++    return value;
++}
+ 
+ void DS2CheckGitHubUpdate(UIViewController *owner){
+     fetch(owner,Index,^(id value){
+@@ -57,11 +63,18 @@
+         NSString *version=release[@"version"], *tag=release[@"tag"], *asset=release[@"asset"];
+         NSString *current=NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"];
+         NSString *fallback=text(@"在浏览器登录 GitHub（如需）。下载完整 IPA，再在 LiveContainer 中导入并选择现有 DS2 iOS。",@"Sign in to GitHub in your browser if needed. Download the full IPA, then import it in LiveContainer and select the existing DS2 iOS.");
+-        if(!matches(tag,@"dev-[0-9]{1,5}")||!matches(version,@"0\\.2\\.[0-9]{1,4}")||
+-            !matches(asset,[NSString stringWithFormat:@"SomJs-DS2-arm64-iOS-%@-I[0-9]{1,4}-LC\\.ipa",
+-                              [version stringByReplacingOccurrencesOfString:@"." withString:@"\\."]])){
+-            respond(owner,text(@"查看 iOS 更新",@"Check iOS releases"),fallback,@"GitHub",^{openGitHub(@"/releases?q=iOS");});
+-        }else if([version compare:current options:NSNumericSearch]!=NSOrderedDescending){
++        NSString *versionPattern=@"[0-9]{1,4}\\.[0-9]{1,4}(\\.[0-9]{1,4})?";
++        BOOL accepted=NO;
++        if(matches(version,versionPattern)){
++            if(matches(tag,@"R[0-9]{1,4}(\\.[0-9]{1,4})?"))
++                accepted=[asset isEqual:[NSString stringWithFormat:@"SomJs-DS2-arm64-iOS-%@-%@-LC.ipa",version,tag]];
++            else if(matches(tag,@"dev-[0-9]{1,5}"))
++                accepted=matches(asset,[NSString stringWithFormat:@"SomJs-DS2-arm64-iOS-%@-I[0-9]{1,4}-LC\\.ipa",
++                            [version stringByReplacingOccurrencesOfString:@"." withString:@"\\."]]);
++        }
++        if(!accepted||!matches(current,versionPattern)){
++            respond(owner,text(@"查看 iOS 更新",@"Check iOS releases"),fallback,@"GitHub",^{openGitHub(@"/releases");});
++        }else if(revision(version)<=revision(current)){
+             respond(owner,text(@"已是最新版本",@"You have the latest version"),nil,nil,nil);
+         }else{
+             respond(owner,[@"DS2 iOS " stringByAppendingString:version],fallback,
+--- a/DS2Preferences.m
++++ b/DS2Preferences.m
+@@ -71,7 +71,7 @@
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.40 · I19"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.85 · R0.9"];
+     }
+     if(self.page==2){
+         [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
+@@ -210,4 +210,4 @@
+     nav.modalPresentationStyle=UIModalPresentationFullScreen;
+     nav.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
+     [owner presentViewController:nav animated:YES completion:nil];
+-}
+\ No newline at end of file
++}
+--- a/DS2TouchProfile.m
++++ b/DS2TouchProfile.m
+@@ -14,7 +14,7 @@
+     return @[@"rig",@"strike",@"use",@"tk",@"alt",@"exitAim",@"gauge",@"ammo",@"heal",@"bag",@"nav",@"pause",@"fire",@"stasis",@"reload"];
+ }
+ static NSArray<NSString *> *switches(void){
+-    return @[@"rigLocator",@"navAlways",@"pauseAlways",@"edge",@"haptic",@"swipes",@"autoDisarm",@"interactionDisarm",@"kinesisDisarm",@"recenterButton",@"gravityButton",@"flightVertical"];
++    return @[@"rigLocator",@"navAlways",@"pauseAlways",@"edge",@"haptic",@"swipes",@"autoDisarm",@"interactionDisarm",@"kinesisDisarm",@"recenterButton",@"gravityButton"];
+ }
+ static BOOL numeric(id value){return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)!=CFBooleanGetTypeID();}
+ static BOOL integer(id value,int min,int max){
+@@ -28,6 +28,7 @@
+              @"compactTop":@YES,@"rigLocator":(dv?@YES:@NO),@"navAlways":(dv?@YES:@NO),@"pauseAlways":(dv?@YES:@NO),@"edge":(dv?@YES:@NO),@"haptic":@YES,
+              @"swipes":@YES,@"autoDisarm":@YES,@"interactionDisarm":@YES,@"kinesisDisarm":@YES,
+              @"standbyReload":@0,@"recenterButton":@YES,@"gravityButton":@YES,@"flightVertical":@NO,
++             @"flightMode":@"follow",@"flightActions":@[@10,@3,@6,@5],
+              dv?@"project":@"somThrow":(dv?@NO:@YES),@"actions":@[@1,@2,@3,@4,@5,@11],
+              @"buttons":@{@"ammo":@{@"area":@122},@"tk":@{@"hidden":(dv?@YES:@NO)},@"exitAim":@{@"hidden":(dv?@YES:@NO)},
+                            @"fire":@{@"hidden":@YES},@"stasis":@{@"hidden":@YES},@"reload":@{@"hidden":@YES}}};
+@@ -42,6 +43,20 @@
+     for(id item in actions)if(!integer(item,0,11))return nil;
+     NSMutableDictionary *result=[base mutableCopy];
+     result[@"actions"]=actions;
++    id mode=input[@"flightMode"],flight=input[@"flightActions"];
++    if(mode||flight){
++        if(![mode isEqual:@"follow"]&&![mode isEqual:@"independent"])return nil;
++        if(![flight isKindOfClass:NSArray.class]||[flight count]!=4)return nil;
++        for(id item in flight)if(!integer(item,0,13))return nil;
++    }else{
++        id old=input[@"flightVertical"];
++        if(old&&(![old isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)old)!=CFBooleanGetTypeID()))return nil;
++        mode=@"independent";
++        flight=[old boolValue]?@[@12,@13,@6,@5]:base[@"flightActions"];
++    }
++    result[@"flightMode"]=mode;
++    result[@"flightActions"]=flight;
++    result[@"flightVertical"]=([mode isEqual:@"independent"]&&[flight[0] isEqual:@12]&&[flight[1] isEqual:@13])?@YES:@NO;
+     for(NSString *key in [switches() arrayByAddingObjectsFromArray:@[@"compactTop",dv?@"project":@"somThrow"]]){
+         id value=input[key];
+         if(value){
+@@ -101,6 +116,12 @@
+     return @[T(@"显示",@"Visible"),T(@"隐藏（仍可点）",@"Invisible (still tappable)"),
+              T(@"关闭",@"Disabled")][mode>=0&&mode<=2?mode:0];
+ }
++static NSString *flightModeName(BOOL follow){
++    return follow?T(@"跟随地面",@"Follow ground"):T(@"独立设置",@"Independent");
++}
++static NSArray<NSString *> *directionNames(void){
++    return @[T(@"上滑",@"Swipe up"),T(@"下滑",@"Swipe down"),T(@"左滑",@"Swipe left"),T(@"右滑",@"Swipe right")];
++}
+ static NSArray<NSString *> *buttonNames(void){
+     return @[@"RIG",T(@"近战／开火",@"Melee / Fire"),T(@"交互",@"Interact"),T(@"念力",@"Kinesis"),T(@"副模式",@"Alt fire"),
+         T(@"退瞄",@"Lower aim"),T(@"背部静滞",@"Stasis on suit"),T(@"弹药",@"Ammo"),T(@"补血",@"Heal"),T(@"背包",@"Inventory"),
+@@ -139,7 +160,8 @@
+ }
+ -(NSInteger)numberOfSectionsInTableView:(UITableView *)table{return 5;}
+ -(NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section{
+-    return section==0?2:section==1?6:section==2?switches().count+3:section==3?buttonIDs().count:4;
++    return section==0?2:section==1?([_profile[@"flightMode"] isEqual:@"follow"]?7:11):
++        section==2?switches().count+3:section==3?buttonIDs().count:4;
+ }
+ -(NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section{
+     return @[T(@"灵敏度（两套共用）",@"Sensitivity (shared)"),T(@"交互键",@"Interaction gestures"),
+@@ -152,16 +174,24 @@
+         cell.textLabel.text=i?T(@"瞄准",@"Aim"):T(@"普通／无重力",@"Look / zero gravity");
+         cell.detailTextLabel.text=[NSString stringWithFormat:@"%@%%",_sensitivity[i?@"aim":@"normal"]];
+     }else if(path.section==1){
+-        cell.textLabel.text=@[T(@"轻点",@"Tap"),T(@"上滑",@"Swipe up"),T(@"下滑",@"Swipe down"),
+-            T(@"左滑",@"Swipe left"),T(@"右滑",@"Swipe right"),T(@"长按松手",@"Hold, then release")][i];
+-        cell.detailTextLabel.text=DS2TouchActionName([_profile[@"actions"][i] integerValue]);
++        if(i<6){
++            cell.textLabel.text=i==0?T(@"轻点",@"Tap"):i==5?T(@"长按松手",@"Hold, then release"):directionNames()[i-1];
++            cell.detailTextLabel.text=DS2TouchActionName([_profile[@"actions"][i] integerValue]);
++        }else if(i==6){
++            cell.textLabel.text=T(@"无重力交互手势",@"Zero-G Interact gestures");
++            cell.detailTextLabel.text=flightModeName([_profile[@"flightMode"] isEqual:@"follow"]);
++            cell.accessoryType=UITableViewCellAccessoryDisclosureIndicator;
++        }else{
++            cell.textLabel.text=[NSString stringWithFormat:@"%@ · %@",T(@"飞行",@"In flight"),directionNames()[i-7]];
++            cell.detailTextLabel.text=DS2TouchActionName([_profile[@"flightActions"][i-7] integerValue]);
++        }
++        cell.textLabel.numberOfLines=0;
+     }else if(path.section==2){
+         cell.textLabel.text=@[T(@"RIG 原地长按指路",@"Stationary RIG hold for Locator"),T(@"独立指路键",@"Show Locator"),
+             T(@"独立暂停键",@"Show Pause"),T(@"右缘退瞄",@"Tap right edge to lower aim"),T(@"触感反馈",@"Haptics"),
+             T(@"交互键滑动",@"Interaction swipes"),T(@"疾跑后退瞄",@"Lower aim on sprint"),
+             T(@"交互后退瞄",@"Lower aim on interact"),T(@"念力收取后退瞄",@"Lower aim after pickup"),
+             T(@"独立回正键",@"Separate Recenter button"),T(@"独立起飞／降落键",@"Separate Take off / Land button"),
+-            T(@"飞行上下滑回正／着地",@"Flight vertical swipes recenter / land"),
+             T(@"持物轻点投射",@"Tap to throw a held object"),T(@"连发延时",@"Hold-to-fire delay"),
+             T(@"待机换弹",@"Standby reload")][i];
+         cell.textLabel.numberOfLines=0;
+@@ -199,10 +229,21 @@
+     }]];
+     [self presentViewController:a animated:YES completion:nil];
+ }
+--(void)chooseAction:(NSIndexPath *)path{
++-(void)chooseFlightMode{
++    UIAlertController *a=[UIAlertController alertControllerWithTitle:T(@"无重力交互手势",@"Zero-G Interact gestures")
++        message:nil preferredStyle:UIAlertControllerStyleAlert];
++    for(NSString *mode in @[@"follow",@"independent"]){
++        [a addAction:[UIAlertAction actionWithTitle:flightModeName([mode isEqual:@"follow"]) style:UIAlertActionStyleDefault
++            handler:^(UIAlertAction *action){self.profile[@"flightMode"]=mode;[self.tableView reloadData];}]];
++    }
++    [a addAction:[UIAlertAction actionWithTitle:T(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
++    [self presentViewController:a animated:YES completion:nil];
++}
++-(void)chooseAction:(NSInteger)row flight:(BOOL)flight{
++    NSString *key=flight?@"flightActions":@"actions";
+     UIAlertController *a=[UIAlertController alertControllerWithTitle:T(@"选择动作",@"Choose action") message:nil preferredStyle:UIAlertControllerStyleAlert];
+-    for(NSInteger i=0;i<12;i++)[a addAction:[UIAlertAction actionWithTitle:DS2TouchActionName(i) style:UIAlertActionStyleDefault
+-         handler:^(UIAlertAction *action){NSMutableArray *m=[self.profile[@"actions"] mutableCopy];m[path.row]=@(i);self.profile[@"actions"]=m;[self.tableView reloadData];}]];
++    for(NSInteger i=0;i<(flight?14:12);i++)[a addAction:[UIAlertAction actionWithTitle:DS2TouchActionName(i) style:UIAlertActionStyleDefault
++         handler:^(UIAlertAction *action){NSMutableArray *m=[self.profile[key] mutableCopy];m[row]=@(i);self.profile[key]=m;[self.tableView reloadData];}]];
+     [a addAction:[UIAlertAction actionWithTitle:T(@"取消",@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+     [self presentViewController:a animated:YES completion:nil];
+ }
+@@ -230,7 +271,8 @@
+ }
+ -(void)exportProfile{
+     NSError *error=nil;
+-    NSData *data=[NSJSONSerialization dataWithJSONObject:_profile options:NSJSONWritingPrettyPrinted|NSJSONWritingSortedKeys error:&error];
++    NSDictionary *profile=normalise(_profile,_dv);
++    NSData *data=profile?[NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingPrettyPrinted|NSJSONWritingSortedKeys error:&error]:nil;
+     if(!data){[self alert:T(@"无法导出",@"Export failed")];return;}
+     NSURL *temp=[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES];
+     NSURL *url=[temp URLByAppendingPathComponent:[NSString stringWithFormat:@"DS2-%@-%@.json",_profile[@"profile"],NSUUID.UUID.UUIDString]];
+@@ -265,7 +307,10 @@
+            placeholders:@[i?@"40–2500":@"50–1500"] completion:^BOOL(NSArray *v){
+             if(!integer(v[0],i?40:50,i?2500:1500))return NO;self.sensitivity[key]=v[0];return YES;
+         }];
+-    }else if(path.section==1)[self chooseAction:path];
++    }else if(path.section==1){
++        if(i==6)[self chooseFlightMode];
++        else [self chooseAction:i<6?i:i-7 flight:i>6];
++    }
+     else if(path.section==2){
+         if(i==switches().count+2){
+             UIAlertController *options=[UIAlertController alertControllerWithTitle:T(@"待机换弹",@"Standby reload")
+--- a/Info.plist
++++ b/Info.plist
+@@ -43,9 +43,9 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.2.40</string>
++	<string>0.85</string>
+ 	<key>CFBundleVersion</key>
+-	<string>22</string>
++	<string>23</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/build_ipa.py
++++ b/build_ipa.py
+@@ -65,8 +65,8 @@
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.2.40-I19'+suffix+'.ipa')
+-symbols=out/('SomJs-DS2-iOS-I19'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.85-R0.9'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-R0.9'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+--- a/ds2-help.en.txt
++++ b/ds2-help.en.txt
+@@ -6,15 +6,17 @@
+ 
+ TOUCH CONTROLS
+ 
+-Open Game Settings to choose SomJs Compact or DV Compact. Drag on the left to move. Drag on the right to look and tap empty space on the right to aim. Use the on-screen Fire button in DV Compact while aiming. Tap the ammo display to reload. Standby reload defaults to Visible. Its other modes are Invisible (still tappable) and Disabled.
++Game Settings offers SomJs Compact (the default), DV Compact, Twin Sticks, and Controller Only. Drag on the left to move. Drag on the right to look and tap empty space on the right to aim. Use the on-screen Fire button in DV Compact while aiming. Tap the ammo display to reload. Standby reload defaults to Visible. Its other modes are Invisible (still tappable) and Disabled.
+ 
+ Tap RIG for quick actions. Drag from RIG to switch weapons, even after holding. With stationary RIG hold enabled, hold without moving and release for Locator. DV enables this by default and SomJs leaves it off.
+ 
+-In flight, the Interact cross maps up to Melee, left to Reload, right to Stasis and down to Stomp. Hold and release its center to take off or land. Turn the bottom buttons off separately, or restore Recenter and Land to vertical swipes in preferences.
++In either Compact Settings page, open Interaction gestures → Zero-G Interact gestures. Follow ground uses the same four swipes in flight. Independent lets you edit each flight direction separately, including Recenter and Land. New profiles follow ground. Saved older profiles keep their existing four flight actions. Hold and release Interact to take off or land by default.
+ 
+ In a facility or inventory screen, tap an item or node to select it. Use the D-pad to change focus and the labelled buttons to confirm or go back. In the shop, quickly double-tap the same item to open the game's purchase confirmation after the correct item gets focus.
+ 
+-Each Compact Settings screen includes sensitivity, gestures, button placement and profile import/export. To get touch controls back after a controller takes over, hold two fingers on the screen for about a second and choose Use Touch Controls.
++Controller Only hides the touch buttons. Pair a supported extended game controller in iOS first. To get touch controls back after a controller takes over, hold two fingers on the screen for about a second and choose Use Touch Controls.
++
++Use Profiles in either Compact Settings page to export or import its JSON. Import into the matching control scheme, review the preview, and tap Save.
+ 
+ LANGUAGE
+ 
+--- a/ds2-help.zh.txt
++++ b/ds2-help.zh.txt
+@@ -6,15 +6,17 @@
+ 
+ 触屏操作
+ 
+-在「游戏设置」选择 SomJs 小巧思或 DV 机小巧思。左侧拖动移动，右侧拖动转动视角，轻点右侧空白举枪。DV 举枪时使用界面的开火键。点弹药数字可换弹。待机换弹有显示、隐藏但仍可点、关闭三档，默认显示。
++「游戏设置」提供 SomJs 小巧思（出厂默认）、DV 机小巧思、双摇杆和纯手柄。左侧拖动移动，右侧拖动转动视角，轻点右侧空白举枪。DV 举枪时使用界面的开火键。点弹药数字可换弹。待机换弹有显示、隐藏但仍可点、关闭三档，默认显示。
+ 
+ 轻点 RIG 展开快捷操作，拖动可扇形换枪。开启「RIG 原地长按指路」后，按住不动再松手指路，按住后拖动仍是换枪。DV 默认开启，SomJs 默认关闭。
+ 
+-无重力交互为十字布局，上出拳、左换弹、右静滞、下踩踏，长按中心再松手起飞／降落。底部回正和起降键可分别关闭，也可以恢复上滑回正、下滑着地。
++在对应小巧思的「交互键 → 无重力交互手势」选择「跟随地面」或「独立设置」。跟随时，飞行复用地面的四向手势；独立时，可分别编辑飞行方向，也可选回正或着地。新方案默认跟随地面，已保存的旧方案沿用原飞行四向。长按交互松手的出厂动作是起飞／降落。
+ 
+ 在设施或背包内可点选商品、物品和升级节点。十字键可以移动高亮，按界面显示的操作键确认或返回。商店快速双击同一商品，焦点到位后会打开原生购买确认。
+ 
+-两个小巧思的设置页均可调灵敏度、交互手势和按钮位置，并导入或导出配置。实体手柄接管后，可双指长按约一秒，在菜单中选择「本局改用触屏」。
++纯手柄模式隐藏虚拟按键。请先在 iOS 配对受支持的扩展手柄。实体手柄接管后，可双指长按约一秒，在菜单中选择「本局改用触屏」。
++
++在对应小巧思的「配置文件」导出或导入 JSON。选择同一种方案导入，核对预览，再点「保存」。
+ 
+ 启动器语言
+ 
+--- a/ios_main.m
++++ b/ios_main.m
+@@ -252,7 +252,7 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I19 LC   ·   0.2.40":@"iOS    /    I19     ·     0.2.40",12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   R0.9 LC   ·   0.85":@"iOS   /   R0.9   ·   0.85",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DEAD\nSPACE 2",45,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+@@ -286,7 +286,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DS2 I19 launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DS2 R0.9 0.85 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+--- a/ios_screen.m
++++ b/ios_screen.m
+@@ -1,4 +1,5 @@
+ #import "ios_ui.h"
++#import "DS2UILanguage.h"
+ #import <OpenGLES/EAGL.h>
+ #import <OpenGLES/ES3/gl.h>
+ #import "ios_motion.h"
+@@ -155,13 +156,16 @@
+ @end
+ @implementation DS2Contact
+ @end
+-static BOOL DS2EnglishTouchLabels(void) {
+-    NSString *language = NSLocale.preferredLanguages.firstObject.lowercaseString;
+-    return language.length > 0 && ![language hasPrefix:@"zh"];
+-}
+-static NSString *DS2TouchText(NSString *zh, NSString *en) {
+-    return DS2EnglishTouchLabels() ? en : zh;
+-}
++extern void DS2DrawControlFace(CGRect rect,NSString *text,CGFloat fontSize,BOOL round,BOOL active,BOOL selected);
++
++@interface DS2ControllerKey : UILabel
++@end
++@implementation DS2ControllerKey
++-(void)drawTextInRect:(CGRect)rect {
++    BOOL round=self.bounds.size.width<=1.3*self.bounds.size.height;
++    DS2DrawControlFace(self.bounds,self.text,self.font.pointSize,round,self.highlighted,NO);
++}
++@end
+ 
+ @implementation DS2Pad {
+     NSMapTable<UITouch*,DS2Contact*> *_touches;
+@@ -183,13 +187,11 @@
+     }return self;
+ }
+ -(void)key:(NSString*)title code:(NSInteger)code x:(CGFloat)x y:(CGFloat)y w:(CGFloat)w{
+-    UILabel *k=[UILabel new];
++    UILabel *k=[DS2ControllerKey new];
+     k.tag=code;k.text=title;k.textAlignment=NSTextAlignmentCenter;
+     k.font=[UIFont systemFontOfSize:MIN(20,_unit*.35) weight:UIFontWeightSemibold];
+-    k.adjustsFontSizeToFitWidth=YES;
+-    k.textColor=[UIColor colorWithWhite:1 alpha:.88];
+-    k.layer.cornerRadius=_unit*(w>1.2?.28:.47);k.clipsToBounds=YES;
+-    k.layer.borderWidth=.75;k.layer.borderColor=[UIColor colorWithWhite:1 alpha:.4].CGColor;
++    k.opaque=NO;
++    k.backgroundColor=UIColor.clearColor;
+     k.frame=CGRectMake(self.safeAreaInsets.left+(x-w*.5)*_unit,self.safeAreaInsets.top+(y-.47)*_unit,w*_unit,.94*_unit);
+     [_keys addObject:k];[self addSubview:k];
+ }
+@@ -211,9 +213,9 @@
+     _unit=MIN(64,MIN(rect.size.height/8.2,rect.size.width/15.0));
+     if(_unit<1)return;
+     CGFloat w=rect.size.width/_unit,h=rect.size.height/_unit;
+-    [self key:_hiddenKeys?DS2TouchText(@"按键",@"Buttons"):DS2TouchText(@"隐藏",@"Hide") code:HIDE x:w-1 y:.75 w:1.5];
++    [self key:_hiddenKeys?DS2Text(@"按键",@"Buttons"):DS2Text(@"隐藏",@"Hide") code:HIDE x:w-1 y:.75 w:1.5];
+     if(!_hiddenKeys){
+-        [self key:DS2TouchText(@"声音",@"Audio") code:SOUND x:w-2.75 y:.75 w:1.5];
++        [self key:DS2Text(@"声音",@"Audio") code:SOUND x:w-2.75 y:.75 w:1.5];
+         [self key:@"Back" code:32 x:w/2-1 y:.75 w:1.75];
+         [self key:@"Start" code:16 x:w/2+1 y:.75 w:1.75];
+         for(int i=0;i<4;i++) [self key:@[@"◀",@"▲",@"▼",@"▶"][i] code:(int[]){4,1,2,8}[i] x:.85+1.14*i y:.75 w:1];
+@@ -245,8 +247,10 @@
+     _move=ds2_stick(dx,dy,_move.sprint);
+     if(_move.sprint)mask|=0x100;
+     void_input_touchpad_set(1,mask&65535,(mask&LT)?255:0,(mask&RT)?255:0,_move.x,_move.y,(int)lroundf(fmaxf(-1,fminf(1,rx))*32767.f),(int)lroundf(fmaxf(-1,fminf(1,ry))*32767.f));
+-    for(UILabel *k in _keys) k.backgroundColor=(k.tag>0&&(k.tag&mask))?
+-        [UIColor colorWithRed:.08 green:.57 blue:.68 alpha:.78]:[UIColor colorWithWhite:.07 alpha:.33];
++    for(UILabel *k in _keys){
++        BOOL lit=k.tag>0&&(k.tag&mask);
++        if(k.highlighted!=lit){k.highlighted=lit;[k setNeedsDisplay];}
++    }
+ }
+ -(void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent *)event{
+     // Handle a visibility change before accepting any contacts in this batch.
