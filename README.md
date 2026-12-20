@@ -4,6 +4,12 @@
 
 [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [私有同步](docs/private-sync.md)
 
+## 上游与致谢
+
+移植采用 Plastiquewind 的通用重编译工具和 Win32／Direct3D 9 兼容层。这些工具和兼容层承接了 phys-winner 的移植工作。项目还使用 pcrecomp、MojoShader，参考并移植了 Wemino 的部分 Marker Patch 功能。对应项目、用途和许可见[上游与第三方致谢](docs/upstream.md)。
+
+代码实现、故障排查和回归测试中使用了 AI 辅助。见 [AI 参与说明](docs/ai-assistance.md)。
+
 ## 版本约定
 
 - 首发测试版使用固定发行名 **R0.9**。双端启动器和安装包的应用版本均为 **0.85**。
