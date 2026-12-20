@@ -1,0 +1,31 @@
+{
+  "version": "0.2.34",
+  "build": 16,
+  "tag": "dev-066",
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "uuid": "105985EC-678F-3EC0-9847-5CB8280E9732",
+  "aotObjects": 806,
+  "hostObjects": 70,
+  "touchValidation": "iPhoneOS compile; simulator skipped at user request",
+  "renderValidation": "exact C routing and telemetry checks; zero-mask semantics exercised before I13 in EAGL3 fixture",
+  "physicalGameplayTested": false,
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.34-I13-LC.ipa": {
+      "bytes": 33755186,
+      "sha256": "5a8d21cb7c8a0268a887b066618edec46e801dc59ab51807c428c55c9e2eb4ec"
+    },
+    "SomJs-DS2-iOS-I13-LC-symbols.zip": {
+      "bytes": 36836458,
+      "sha256": "ef4e62d551f7e9f29296745523f9470e764ca4ee3a316ef6f810851e60fa121e"
+    },
+    "DS2-iOS-I13-English-Guide.html": {
+      "bytes": 9542,
+      "sha256": "ec594b36aa294c80719d46d4d34a36971c9794e836bc26e4109638c75999783f"
+    },
+    "SomJs-DS2-iOS-I13-Tester.zip": {
+      "bytes": 33760148,
+      "sha256": "66d5c5672e5e5301984d60494c96ec1652bcad23c2cc1eedef82aa7411c65d82"
+    }
+  }
+}
