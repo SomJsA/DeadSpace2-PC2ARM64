@@ -1,0 +1,22 @@
+{
+  "version": "0.2.36",
+  "build": 18,
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "minimumIOS": "15.0",
+  "uuid": "4304D259-E72F-3401-94AA-AF85118DBCA1",
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.36-I15-LC.ipa": {
+      "bytes": 33760748,
+      "sha256": "28ebb669782bed5014eb597e3b3422959ad117ffd302157037b70365ab084fd9"
+    },
+    "SomJs-DS2-iOS-I15-LC-symbols.zip": {
+      "bytes": 36842995,
+      "sha256": "0cb1f09fbbef3805f457d1372b96fd1096281b97df53c7032de9cbe9ce8c81e8"
+    }
+  },
+  "tag": "dev-068",
+  "stage": "Light-flare and application PCM diagnostics",
+  "releaseAssetsPublished": false,
+  "physicalLCGameplayTested": false
+}

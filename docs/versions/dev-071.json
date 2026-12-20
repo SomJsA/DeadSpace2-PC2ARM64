@@ -1,0 +1,22 @@
+{
+  "version": "0.2.39",
+  "build": 21,
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "minimumIOS": "15.0",
+  "uuid": "67DA9BED-A507-3F27-BC4C-74D2E099B466",
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.39-I18-LC.ipa": {
+      "bytes": 33759391,
+      "sha256": "7ee17238be3d5dc488004403311d1d45f9294edb9592839126ee5883ebb1bfae"
+    },
+    "SomJs-DS2-iOS-I18-LC-symbols.zip": {
+      "bytes": 36839305,
+      "sha256": "698069807225ce54ab9ac37076dfbcdc49faa7b59f5f347d3dd2c325bb0558ca"
+    }
+  },
+  "tag": "dev-071",
+  "stage": "AudioQueue buffering follows the hardware I/O period",
+  "releaseAssetsPublished": false,
+  "physicalLCGameplayTested": false
+}

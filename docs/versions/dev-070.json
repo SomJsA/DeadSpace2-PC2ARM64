@@ -1,0 +1,22 @@
+{
+  "version": "0.2.38",
+  "build": 20,
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "minimumIOS": "15.0",
+  "uuid": "398CF2B3-E965-3A53-9B1C-900CAAC050E8",
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.38-I17-LC.ipa": {
+      "bytes": 33759331,
+      "sha256": "8ac7004c84ede46a77bf99f8a48d1edac6b81cf375e127a72ac0323abc3796d4"
+    },
+    "SomJs-DS2-iOS-I17-LC-symbols.zip": {
+      "bytes": 36839916,
+      "sha256": "39ff68830af2ca7158ee175c26a802c363a2158378799633443235a2d5b41f75"
+    }
+  },
+  "tag": "dev-070",
+  "stage": "Shared native menu detection with no sample-loss timeout",
+  "releaseAssetsPublished": false,
+  "physicalLCGameplayTested": false
+}

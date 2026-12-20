@@ -1,0 +1,29 @@
+{
+  "version": "0.2.37",
+  "build": 19,
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "minimumIOS": "15.0",
+  "uuid": "BFE61BAF-9FDA-365F-8D31-5D77CC1F7C7B",
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.37-I16-LC.ipa": {
+      "bytes": 33758678,
+      "sha256": "e91a33e668e1bc584a6485d03ddf5098b5e01a2e101c092eaab4cfb9699e386a"
+    },
+    "SomJs-DS2-iOS-I16-LC-symbols.zip": {
+      "bytes": 36838819,
+      "sha256": "b051e0e883cb9a732d0d97ed578f39726dd140fc680b7c52948aba9fc95f2505"
+    }
+  },
+  "tag": "dev-069",
+  "stage": "Interim touch policy with a 1.2 second sample-loss hold",
+  "releaseAssetsPublished": false,
+  "physicalLCGameplayTested": false,
+  "intermediateAndroid": {
+    "version": "0.2.63",
+    "code": 65,
+    "file": "DS2Game-arm64-0.2.63.apk",
+    "bytes": 43185221,
+    "sha256": "27261a0e87bc7755f4c3a86fc7d5193bd16be02cc7244e742eedb7e27c0fff0b"
+  }
+}
