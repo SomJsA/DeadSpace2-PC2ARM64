@@ -12,6 +12,9 @@ import build77_touch_state as controls
 
 
 ROOT = controls.ROOT
+sys.path.insert(0, str(ROOT / "tools"))
+from patch_ds2_clflush import SITES, patch_generated, verify_fixed
+
 BASE = ROOT / "work/build/d78/t2"
 OUT = ROOT / "work/build/d79"
 APPL_ID = "com.somjs.ds2.android"
@@ -22,32 +25,10 @@ R58_SHA256 = "11cfa11b7b585c0feed376bfe0d155ffa36adc51395b843dd34db9991a4bb839"
 R58_NATIVE_SHA256 = "422ab54416a13110566baf2306d28542fda0ceb29b349caaf4b5c3455238ee4d"
 LIB_ENTRY = "lib/arm64-v8a/libds2.so"
 LLVM = Path("D:/AndroidSdkHLEIG/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin")
-SITES = {"00853E70": "2086d00", "00853E77": "2086f00"}
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def patch_generated(text):
-    include = '#include "functions.h"'
-    text = controls.patch(text, include, include + '\nextern void void_log(const char *format, ...);')
-    for address, operand in SITES.items():
-        trap = f'    void_lift_trap(0x{address}u, "clflush byte ptr [eax + 0x{operand}]");'
-        replacement = f'''    {{
-        /* The guest flush of coherent host memory needs no ARM operation. */
-        static uint64_t hits_{address};
-        uint64_t hit = __atomic_fetch_add(&hits_{address}, 1u, __ATOMIC_RELAXED);
-        if (hit < 4u) void_log("[clflush] no-op site={address}");
-    }}'''
-        text = controls.patch(text, trap, replacement)
-    return text
-
-
-def verify_fixed(data):
-    for address, operand in SITES.items():
-        assert f"clflush byte ptr [eax + 0x{operand}]".encode() not in data, address
-        assert data.count(f"[clflush] no-op site={address}".encode()) == 1, address
 
 
 def link(response, output):
