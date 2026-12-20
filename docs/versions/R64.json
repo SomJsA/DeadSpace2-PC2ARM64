@@ -1,0 +1,30 @@
+{
+  "tag": "R64",
+  "appId": "com.somjs.ds2.android",
+  "displayName": "DS2 Android",
+  "version": "0.2.64",
+  "code": 66,
+  "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+  "nativeSha256": "bb9a3349de382f318efe9bfefc14bd05990232d5b63fe40c8128d870670a251b",
+  "physicalEscapeTested": false,
+  "hostTouchChecksPerProfile": 31,
+  "missingOrRestrictedSampleSeconds": 16,
+  "files": {
+    "SomJs-DS2-Android-arm64-0.2.64.apk": {
+      "bytes": 43189317,
+      "sha256": "e8229055129828f11f19596cae55bcf41591905905a9ea915093c2032f8d7568"
+    },
+    "DS2-Android-R64-English-Guide.html": {
+      "bytes": 10939,
+      "sha256": "e76a9c92d0904905056a864fb0a814bb2959a5ef2ea85cc35850e640a21718e5"
+    },
+    "DS2-Android-R64-Controls.zh-Hans.html": {
+      "bytes": 7823,
+      "sha256": "b59a1932ec2a13bfccbba42fa740c68e769c291274b52fdb4516360fc5f21a2a"
+    },
+    "SomJs-DS2-Android-R64-Tester.zip": {
+      "bytes": 43198452,
+      "sha256": "77e656901c8ad50c8bf095775a6ddb32011a2c64d9541271d222dfd8815314d1"
+    }
+  }
+}

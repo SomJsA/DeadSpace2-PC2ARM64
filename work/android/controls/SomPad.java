@@ -13,7 +13,7 @@ import static io.github.ds2port.SomArt.*;
 final class SomPad extends TouchPad {
     private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,ZG=25,GRID=30,KEY=31,WORLD=32,CROSS=33,ZC=34;
     private static final int START=16,BACK=32,L3=64,LB=256,RB=512,A=4096,B=8192,X=16384,Y=32768,RT=65536;
-    private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000;
+    private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000, MENU_SETTLE_MS=1200;
     private static final String[] ROUTE={"目标","储存点","工作台","商店"};
     private static final int[] COLORS={SKY,0xff86f4ae,0xffe2acff,HOT};
     private final SomPanel panel=new SomPanel();
@@ -41,6 +41,8 @@ final class SomPad extends TouchPad {
     private final long[] pulses=new long[17],keys=new long[256];
     private final Runnable tick=this::poll;
     private boolean running,manual,expanded,aim,active,zeroMode;
+    private boolean keepingGameplay;
+    private long menuPendingSince=-1,pauseRequestedUntil;
     private float gain=1;
     private int aimPercent=100;
     private int zeroRx,zeroRy;
@@ -93,7 +95,10 @@ final class SomPad extends TouchPad {
         if(legacy())super.resume();else send();
         post(tick);
     }
-    @Override void reset(){running=false;removeCallbacks(tick);removeCallbacks(fadeEdge);neutral();}
+    @Override void reset(){
+        running=false;keepingGameplay=false;menuPendingSince=-1;pauseRequestedUntil=0;
+        removeCallbacks(tick);removeCallbacks(fadeEdge);neutral();
+    }
     @Override protected void onDetachedFromWindow(){reset();super.onDetachedFromWindow();}
     @Override public void onWindowFocusChanged(boolean focus){
         super.onWindowFocusChanged(focus);
@@ -127,7 +132,8 @@ final class SomPad extends TouchPad {
     }
     private void transition(boolean on,int panel,boolean full){
         neutral();active=on;screen=panel;manual=full;
-        Log.i("SomJs","actor="+active+" panel="+screen+" manual="+manual);
+        Log.i("SomJs","actor="+active+" panel="+screen+" manual="+manual+
+                " sample="+s[0]+"/"+Integer.toHexString(s[1])+"/"+s[4]+" slot="+s[16]);
         if(legacy())super.resume();else send();
     }
     private void pulse(int bit,int duration){
@@ -243,11 +249,17 @@ final class SomPad extends TouchPad {
         int prevAim=s[2],prevLink=s[3],prevSlot=s[16],prevEnergy=s[26],prevUse=s[7];
         int sum=s[9]+s[11]+s[13]+s[15];
         game.nativeSom(s);
-        boolean on=s[0]!=0&&(s[1]&0x40000000)==0;
-        int pane=on?(s[4]!=0?s[4]:(s[1]&0x200000)!=0?1:0):0;
+        boolean actor=s[0]!=0&&(s[1]&0x40000000)==0;
+        // A missing or restricted player sample is common between scripted states.
+        // Keep continuous controls through the gap. Pause and facility pages have their own paths.
+        if(actor||!active||screen!=0)menuPendingSince=-1;
+        else if(menuPendingSince<0)menuPendingSince=t;
+        keepingGameplay=menuPendingSince>=0&&t-menuPendingSince<MENU_SETTLE_MS&&t>=pauseRequestedUntil;
+        boolean on=actor||keepingGameplay;
+        int pane=actor?(s[4]!=0?s[4]:(s[1]&0x200000)!=0?1:0):0;
         setOpeningMinimal(!on&&!manual);
         if(on!=active||pane!=screen)transition(on,pane,manual);
-        setZeroMode(on&&pane==0&&s[5]!=0);
+        if(!keepingGameplay)setZeroMode(on&&pane==0&&s[5]!=0);
         if(!legacy()){
             if(screen!=0)panelChanged(t);
             if(prevAim!=s[2]||prevLink!=s[3]||prevSlot!=s[16]||prevEnergy!=s[26]||prevUse!=s[7]||sum!=s[9]+s[11]+s[13]+s[15])invalidate();
@@ -292,7 +304,7 @@ final class SomPad extends TouchPad {
                     pulse(dir,76);
                 }
             }
-            if(screen==0){
+            if(screen==0&&!keepingGameplay){
                 if(aim&&!expanded&&s[2]!=0&&t-aimStart>210)meter.track(game,q,this,t);
                 if(aim&&s[2]==0&&t-aimStart>1250&&pending==0)disarm();
                 if(nearToken!=s[21]){nearToken=s[21];invalidate();}
@@ -641,6 +653,7 @@ final class SomPad extends TouchPad {
         }
     }
     private Contact down(float x,float y){
+        if(keepingGameplay)return new Contact(x<q.w/2?WALK:LOOK,x,y);
         if(screen!=0){
             boolean busy=grid.moving()||station.moving()||direct.moving()||panel.busy();
             panel.stop();
@@ -772,6 +785,7 @@ final class SomPad extends TouchPad {
         Log.i("SomJs","zeroG action="+label+" axis="+x+","+y);
     }
     private void openPanel(int k){
+        if(k==PAUSE)pauseRequestedUntil=now()+MENU_SETTLE_MS;
         expanded=false;disarm();stick.clear();cancelPath();
         pulse(k==PAUSE?START:BACK,110);waitUI=now()+450;
     }
@@ -808,12 +822,13 @@ final class SomPad extends TouchPad {
     }
     private void finish(Contact f){
         int k=f.kind;long held=now()-f.down;
+        if(k==WALK){stick.clear();return;}
+        if(keepingGameplay)return;
         if(k==LOOK||k==ALT||f.firing)rightUntil=now()+110;
         if(f.firing){
             if(f.bit==RT&&aim&&held<68)pulse(RT,(int)(78-held));
             return;
         }
-        if(k==WALK){stick.clear();return;}
         if(k==WORLD){
             if(!f.drag&&held<360&&f.context==s[21]&&worldHit(f.x,f.y)){
                 pulse(A,106);buzz(false);
@@ -946,7 +961,7 @@ final class SomPad extends TouchPad {
         int id=e.getPointerId(idx);
         if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){
             if(action==MotionEvent.ACTION_DOWN)requestUnbufferedDispatch(e);
-            Contact f=down(e.getX(idx),e.getY(idx));f.expanded=expanded;
+            Contact f=down(e.getX(idx),e.getY(idx));f.expanded=expanded||keepingGameplay;
             if(screen!=0&&fingers.size()>0){direct.reset(game);f.kind=NONE;for(int i=0;i<fingers.size();i++)fingers.valueAt(i).kind=NONE;}
             if(owner(f.kind)!=null||owner(RIG)!=null||owner(NAV)!=null)f.kind=NONE;
             if(f.kind!=NONE&&f.kind!=OUT&&f.kind!=WALK)cancelPath();
