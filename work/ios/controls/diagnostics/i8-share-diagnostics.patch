@@ -1,0 +1,271 @@
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -65,8 +65,8 @@
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.2.28-I7'+suffix+'-b10.ipa')
+-symbols=out/('SomJs-DS2-iOS-I7'+suffix+'-b10-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.2.29-I8'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-I8'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+--- a/ios/ds2-help.en.txt
++++ b/ios/ds2-help.en.txt
+@@ -17,3 +17,7 @@
+ LANGUAGE
+
+ Language changes the launcher, this help and touch labels. In-game text and voices come from the game data.
++
++SHARE DIAGNOSTICS
++
++After a crash, reopen DS2 iOS and open Help → Share Logs before starting another game. This exports the app report through the iOS share sheet. To report a crash, also include its local time, the chapter or save, and the matching crash report from Settings → Privacy & Security → Analytics & Improvements → Analytics Data.
+--- a/ios/ds2-help.zh.txt
++++ b/ios/ds2-help.zh.txt
+@@ -17,3 +17,7 @@
+ 启动器语言
+
+ 「语言」会切换启动器、这份帮助和触控按钮。游戏内的文字与语音由数据包决定。
++
++导出诊断
++
++闪退后重新打开 DS2 iOS，在下一次启动游戏前进入「帮助 → 导出诊断」，通过 iOS 分享面板保存或发送报告。反馈时请注明本地时间、章节或存档位置。系统崩溃报告可从「设置 → 隐私与安全性 → 分析与改进 → 分析数据」选择同一时间的条目。
+--- /dev/null
++++ b/ios/DS2Diagnostics.m
+@@ -0,0 +1,100 @@
++#import <Foundation/Foundation.h>
++#import <UIKit/UIKit.h>
++#include <sys/utsname.h>
++
++static NSString *const archiveName=@"ds2-previous-diagnostics.txt";
++static const NSUInteger tailLimit=96*1024;
++
++static NSData *tail(NSURL *url, BOOL *cropped, NSDictionary **metadata) {
++    NSDictionary *info=[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil];
++    if (![info[NSFileType] isEqual:NSFileTypeRegular] || info.fileSize==0) return nil;
++    NSFileHandle *file=[NSFileHandle fileHandleForReadingFromURL:url error:nil];
++    if (!file) return nil;
++    unsigned long long size=info.fileSize;
++    *cropped=size>tailLimit;
++    *metadata=info;
++    BOOL found=[file seekToOffset:*cropped?size-tailLimit:0 error:nil];
++    NSData *data=found?[file readDataUpToLength:tailLimit error:nil]:nil;
++    [file closeAndReturnError:nil];
++    return data;
++}
++
++static NSString *filtered(NSData *data, BOOL cropped) {
++    static NSRegularExpression *privateText;
++    static dispatch_once_t once;
++    dispatch_once(&once,^{
++        NSString *pattern=@"://|\\[(network|winsock|net|guest-stdout|guest-stderr|env)\\]|winsock up"
++            @"|/private/|/var/|/users/|/data/|/storage/|/sdcard/|/documents/|[a-z]:[\\\\/]"
++            @"|authorization|password|bearer\\s|token\\s*[:=]|cookie\\s*[:=]|secret\\s*[:=]"
++            @"|serial\\s*[:=]|device[_-]?id|android[_-]?id|apple[_-]?id|host[_ -]?name|\\bssid\\b"
++            @"|(?:\\d{1,3}\\.){3}\\d{1,3}|(?:[a-f0-9]{2}[:-]){5}[a-f0-9]{2}"
++            @"|(?:[a-f0-9]{1,4}:){3,}|\\b[A-F0-9]{8}(?:-[A-F0-9]{4}){3}-[A-F0-9]{12}\\b"
++            @"|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}";
++        privateText=[NSRegularExpression regularExpressionWithPattern:pattern
++            options:NSRegularExpressionCaseInsensitive error:NULL];
++    });
++    if (!privateText) return @"";
++    NSString *raw=[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
++    if (!raw) raw=[[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
++    NSMutableString *text=[NSMutableString string];
++    [raw enumerateLinesUsingBlock:^(NSString *line, BOOL *stop){
++        if (cropped && [text length]==0) {
++            [text appendString:@"[diagnostics] Start omitted. Keeping the last part of the log.\n"];
++            return;
++        }
++        if (line.length>4096 ||
++            [privateText firstMatchInString:line options:0 range:NSMakeRange(0,line.length)]) return;
++        [text appendFormat:@"%@\n",line];
++    }];
++    return text;
++}
++
++static NSString *readReport(NSURL *data, BOOL guestOnly) {
++    NSMutableString *report=[NSMutableString string];
++    NSISO8601DateFormatter *formatter=[NSISO8601DateFormatter new];
++    if (!guestOnly) {
++        struct utsname device;
++        const char *model=uname(&device)==0 ? device.machine : "unknown";
++        NSDictionary *app=NSBundle.mainBundle.infoDictionary;
++        [report appendFormat:@"DS2 iOS diagnostics\nExported UTC: %@\nApp: %@ (%@)\niOS: %@\nModel: %s\n",
++            [formatter stringFromDate:NSDate.date],app[@"CFBundleShortVersionString"],app[@"CFBundleVersion"],
++            UIDevice.currentDevice.systemVersion,model];
++    }
++    for (NSString *name in @[@"host-log.txt",@"ds2.log",@"ds2-crash.txt"]) {
++        BOOL cropped=NO;
++        NSDictionary *metadata=nil;
++        NSData *bytes=tail([data URLByAppendingPathComponent:name],&cropped,&metadata);
++        if (!bytes.length) continue;
++        NSString *text=filtered(bytes,cropped);
++        if (!text.length) continue;
++        [report appendFormat:@"\n--- %@ (%@ UTC) ---\n%@",name,
++            [formatter stringFromDate:metadata.fileModificationDate ?: NSDate.date],text];
++    }
++    return report;
++}
++
++void DS2ArchiveDiagnostics(NSURL *data) {
++    NSDictionary *info=[NSFileManager.defaultManager
++        attributesOfItemAtPath:[data URLByAppendingPathComponent:@"ds2.log"].path error:nil];
++    if (![info[NSFileType] isEqual:NSFileTypeRegular] || info.fileSize==0) return;
++    NSString *previous=readReport(data,YES);
++    if (previous.length) {
++        NSURL *file=[data URLByAppendingPathComponent:archiveName];
++        [previous writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
++    }
++}
++
++NSURL *DS2CreateDiagnostics(NSURL *data, NSError **error) {
++    NSMutableString *report=[readReport(data,NO) mutableCopy];
++    BOOL cropped=NO;
++    NSDictionary *metadata=nil;
++    NSData *bytes=tail([data URLByAppendingPathComponent:archiveName],&cropped,&metadata);
++    if (bytes.length) {
++        // Stored reports stay subject to the current export filter.
++        [report appendString:@"\n--- Previous run snapshot ---\n"];
++        [report appendString:filtered(bytes,cropped)];
++    }
++    NSString *filename=[NSString stringWithFormat:@"DS2-iOS-diagnostics-%@.txt",NSUUID.UUID.UUIDString];
++    NSURL *out=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:filename]];
++    return [report writeToURL:out atomically:YES encoding:NSUTF8StringEncoding error:error] ? out : nil;
++}
+--- a/ios/DS2Preferences.m
++++ b/ios/DS2Preferences.m
+@@ -70,7 +70,7 @@
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.28 · I7"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DS2 iOS   /   0.2.29 · I8"];
+     }
+     if(self.page==2){
+         [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -43,9 +43,9 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.2.28</string>
++	<string>0.2.29</string>
+ 	<key>CFBundleVersion</key>
+-	<string>10</string>
++	<string>11</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/ios/ios_audio.m
++++ b/ios/ios_audio.m
+@@ -14,7 +14,7 @@
+ static NSMutableArray *observations;
+ static BOOL blocked,foreground;
+ static _Atomic int accepting;
+-static _Atomic uint64_t buffers,underruns,signals,dropped;
++static _Atomic uint64_t buffers,underruns,signals,dropped,shortAfterSignal,missingFramesAfterSignal;
+ static _Atomic int refillError;
+
+ void void_audio_output(const int16_t *frames,uint32_t count) {
+@@ -31,6 +31,10 @@
+     int signal=0;
+     for(uint32_t i=0;i<got*2;i++) signal|=pcm[i];
+     if(signal) atomic_fetch_add(&signals,1);
++    if(got<480 && atomic_load(&signals)>0) {
++        atomic_fetch_add(&shortAfterSignal,1);
++        atomic_fetch_add(&missingFramesAfterSignal,480-got);
++    }
+     buf->mAudioDataByteSize=480*4;
+     OSStatus e=AudioQueueEnqueueBuffer(q,buf,0,NULL);
+     if(e) atomic_store(&refillError,e);
+@@ -50,9 +54,10 @@
+ }
+ void ios_audio_metrics(void){
+     if(!observations) return;
+-    ios_trace("[DSaudio] consumed=%llu nonSilent=%llu short=%llu droppedFrames=%llu queued=%u error=%d",
++    ios_trace("[DSaudio] consumed=%llu nonSilent=%llu short=%llu shortAfterSignal=%llu missingAfterSignal=%llu droppedFrames=%llu queued=%u error=%d",
+         (unsigned long long)atomic_load(&buffers),(unsigned long long)atomic_load(&signals),
+-        (unsigned long long)atomic_load(&underruns),(unsigned long long)atomic_load(&dropped),
++        (unsigned long long)atomic_load(&underruns),(unsigned long long)atomic_load(&shortAfterSignal),
++        (unsigned long long)atomic_load(&missingFramesAfterSignal),(unsigned long long)atomic_load(&dropped),
+         pcm_count(&audio),atomic_load(&refillError));
+ }
+ static void close_sink(void){
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -3,6 +3,9 @@
+ #import "ios_data.h"
+ #import "DS2Preferences.h"
+ #import "DS2UILanguage.h"
++
++extern void DS2ArchiveDiagnostics(NSURL *data);
++extern NSURL *DS2CreateDiagnostics(NSURL *data, NSError **error);
+ #include "lc_folder.h"
+ #include <stdio.h>
+ #include <stdarg.h>
+@@ -198,7 +201,7 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I7 LC   ·   0.2.28":@"iOS    /    I7     ·     0.2.28",12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"iOS   /   I8 LC   ·   0.2.29":@"iOS    /    I8     ·     0.2.29",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DEAD\nSPACE 2",45,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+@@ -231,7 +234,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DS2 I7 launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DS2 I8 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+@@ -326,14 +329,35 @@
+ }
+ -(void)showExitSummary{
+     int code=_exitCode;
+-    _summary.text=code==75?DS2Text(@"电量过低或设备过热，已停止运行",@"Game stopped due to low battery or high temperature."):code?[NSString stringWithFormat:DS2Text(@"启动或运行中止（%d）\n请查看文稿中的 ds2.log",@"The game stopped (%d).\nSee ds2.log in Documents."),code]:DS2Text(@"本次运行结束",@"Session ended.");
++    _summary.text=code==75?DS2Text(@"电量过低或设备过热，已停止运行",@"Game stopped due to low battery or high temperature."):code?[NSString stringWithFormat:DS2Text(@"启动或运行中止（%d）\n请打开帮助并导出诊断",@"The game stopped (%d).\nOpen Help and tap Share Logs."),code]:DS2Text(@"本次运行结束",@"Session ended.");
+ }
+ -(void)dismissHelp{
+     [self dismissViewControllerAnimated:YES completion:nil];
++}
++-(void)shareDiagnostics:(UIBarButtonItem *)sender{
++    UIViewController *page=[(UINavigationController *)self.presentedViewController topViewController];
++    if(!page||page.presentedViewController)return;
++    NSURL *out=DS2CreateDiagnostics(_data,NULL);
++    if(!out){
++        UIAlertController *error=[UIAlertController alertControllerWithTitle:DS2Text(@"无法导出日志",@"Could not export diagnostics")
++            message:DS2Text(@"可从系统设置分享对应时间的崩溃报告。",@"The matching crash report can be shared from iOS Settings.")
++            preferredStyle:UIAlertControllerStyleAlert];
++        [error addAction:[UIAlertAction actionWithTitle:DS2Text(@"关闭",@"Close") style:UIAlertActionStyleCancel handler:nil]];
++        [page presentViewController:error animated:YES completion:nil];
++        return;
++    }
++    UIActivityViewController *share=[[UIActivityViewController alloc] initWithActivityItems:@[out] applicationActivities:nil];
++    share.popoverPresentationController.barButtonItem=sender;
++    share.completionWithItemsHandler=^(UIActivityType activity, BOOL completed, NSArray *items, NSError *error){
++        [NSFileManager.defaultManager removeItemAtURL:out error:nil];
++    };
++    [page presentViewController:share animated:YES completion:nil];
+ }
+ -(void)help{
+     UIViewController *page=[UIViewController new];
+     page.title=DS2Text(@"安装与操作",@"Setup and Controls");
++    page.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:DS2Text(@"导出诊断",@"Share Logs")
++        style:UIBarButtonItemStylePlain target:self action:@selector(shareDiagnostics:)];
+     page.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:DS2Text(@"完成",@"Done")
+         style:UIBarButtonItemStyleDone target:self action:@selector(dismissHelp)];
+     UITextView *guide=[UITextView new];guide.editable=NO;
+@@ -485,6 +509,7 @@
+     CGFloat scale=self.view.window.screen.scale?:UIScreen.mainScreen.scale;
+     int w=(int)lround(self.view.bounds.size.width*scale),h=(int)lround(self.view.bounds.size.height*scale);
+     if(w<h||!r34_start(w,h)){_summary.text=DS2Text(@"请横屏后重新启动",@"Rotate to landscape and try again.");return;}
++    DS2ArchiveDiagnostics(_data);
+     _launched=_playing=YES;_panel.hidden=YES;_gradient.hidden=YES;
+     _oldIdle=UIApplication.sharedApplication.idleTimerDisabled;
+     UIApplication.sharedApplication.idleTimerDisabled=YES;

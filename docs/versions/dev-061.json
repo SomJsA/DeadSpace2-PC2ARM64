@@ -1,0 +1,26 @@
+{
+  "version": "0.2.29",
+  "build": 11,
+  "bundleId": "com.somjs.ds2.ios.lc",
+  "displayName": "DS2 iOS",
+  "uuid": "1233FE84-FAE9-3FCE-8153-B8A7EEB03A7F",
+  "files": {
+    "SomJs-DS2-arm64-iOS-0.2.29-I8-LC.ipa": {
+      "sha256": "650d78dbd97912399cba14031663f86f2669fd36a1f6a3144beb8117a9885f44",
+      "bytes": 33739749
+    },
+    "DS2-iOS-I8-English-Guide.html": {
+      "sha256": "94773244f6583d769507a00a05110cc72487b7662273fde83efad587351c273f",
+      "bytes": 6956
+    },
+    "SomJs-DS2-iOS-I8-Diagnostics-Tester.zip": {
+      "sha256": "21b6bd96a380eff1a1f6e269c90fe59535386ba24e8a31e0b8a7a58a6f4e3c32",
+      "bytes": 33744169
+    }
+  },
+  "symbols": {
+    "name": "SomJs-DS2-iOS-I8-LC-symbols.zip",
+    "sha256": "e6170ec5ee14255597664b3cff45cd61e737d0490b629a7bcc1cd9dff54bd415",
+    "bytes": 36814916
+  }
+}
