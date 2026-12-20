@@ -46,3 +46,30 @@
 Use your own official PC game files. On Android choose the `game` folder in the launcher and wait for validation. On iOS copy the same folder into LiveContainer’s DS2 data directory and select it from the launcher.
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its own annotated ZIP export. Use a raw save when moving between Android and iOS. Export diagnostics after returning to the launcher and before starting another game.
+
+## English
+
+### Official game data and installation
+
+The app does not include Dead Space 2 game data. Copy the `game` folder from your own official PC copy. It should contain the `DS2DAT*.DAT` files and `movies`. On Android, choose that folder in the launcher or use **Import to device** and wait for validation. On iOS, place the folder in LiveContainer’s DS2 data directory or choose it from the launcher.
+
+The optional Severed DLC is installed with the [SomJs Severed Installer](https://github.com/SomJsA/DS2-Severed-Installer). You still need your own official base game copy. The installer does not replace the original game files.
+
+The port depends on function locations and data layouts from supported official game builds. Repacked, modified, or non-matching copies can fail during startup. Reports from those copies cannot be used as port regression reports. Include the app version, device, OS, chapter, save slot, and diagnostic report with a supported report.
+
+### Controls
+
+**SomJs Compact** is the default. The launcher also provides **DV Compact**, **Twin Sticks**, and **Controller Only**.
+
+- **SomJs Compact** uses the left side for movement and the right side for looking. Tap empty space on the right to aim. Tap to fire, hold to keep firing, tap the ammo number to reload, and tap RIG for inventory, Locator, Pause, and the weapon fan.
+- **DV Compact** uses the same movement and camera areas with its own aiming and fire layout. RIG and Interact support contextual long-press actions such as Locator and zero-G take-off or landing.
+- **Twin Sticks** uses an on-screen left stick for movement and a right stick for the camera.
+- **Controller Only** hides the touch overlay and uses a compatible physical controller.
+
+Shop, workbench, inventory, and save-station screens use the D-pad, Confirm, Cancel, and direct item or node selection. Touch labels follow the launcher language. A 0% button opacity keeps the hit area active while the editor keeps the button visible.
+
+Zero-G Interact gestures can **Follow ground** or use an **Independent** flight mapping. Follow ground reuses the four ground swipes. Independent lets you set the four flight directions separately. Hold and release Interact to take off or land by default.
+
+### Saves and diagnostics
+
+The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
