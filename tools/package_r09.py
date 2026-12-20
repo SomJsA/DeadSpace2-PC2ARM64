@@ -1,4 +1,4 @@
-"""Verify the signed mobile packages and assemble the fixed R0.9 test release."""
+"""Verify both mobile packages and assemble the fixed R0.9 public test release."""
 
 import json
 import plistlib
@@ -15,6 +15,7 @@ DIST = ROOT / "deliverables/R0.9"
 DOCS = ROOT / "docs/versions"
 ANDROID = "SomJs-DS2-Android-arm64-0.85.apk"
 IOS = "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa"
+RELEASE_TITLE = "R0.9 公开测试版"
 
 
 def android():
@@ -61,7 +62,7 @@ def ios():
 def guide(language):
     content = (DOCS / f'r0.9-guide.{language}.md').read_text(encoding='utf-8')
     body = markdown.markdown(content, extensions=['tables', 'fenced_code'])
-    title = 'DS2 R0.9 首发测试版' if language == 'zh-Hans' else 'DS2 R0.9 First Test Build'
+    title = RELEASE_TITLE if language == 'zh-Hans' else 'DS2 R0.9 Public Test Build'
     return f'''<!DOCTYPE html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>
@@ -97,7 +98,10 @@ def main():
     for name, data in files.items():
         (DIST / name).write_bytes(data)
     (DIST / 'SHA256SUMS.txt').write_bytes(checksums(files))
-    summary = {'tag': 'R0.9', 'version': '0.85', 'channel': 'first prerelease',
+    required = {ANDROID, IOS, 'DS2-R0.9-Guide.en.html', 'DS2-R0.9-Guide.zh-Hans.html',
+                'SomJs-DS2-Android-R0.9-Tester.zip', 'SomJs-DS2-iOS-R0.9-Tester.zip'}
+    assert required.issubset(files) and len(files) == 6
+    summary = {'tag': 'R0.9', 'title': RELEASE_TITLE, 'version': '0.85', 'channel': 'public test',
                'android': android_record, 'ios': ios_record, 'files': {name: entry(data) for name, data in files.items()}}
     (DOCS / 'R0.9.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(f'Checked {len(files)} artifacts in {DIST}')

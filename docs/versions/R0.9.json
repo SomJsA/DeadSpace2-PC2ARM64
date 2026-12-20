@@ -1,7 +1,8 @@
 {
   "tag": "R0.9",
+  "title": "R0.9 \u516c\u5f00\u6d4b\u8bd5\u7248",
   "version": "0.85",
-  "channel": "first prerelease",
+  "channel": "public test",
   "android": {
     "packageId": "com.somjs.ds2.android",
     "build": 67,
@@ -25,20 +26,20 @@
       "sha256": "6d796258da6e2e9d427bfe11b6b016b94584fd9a12be06ea819fd310c1ae8c7e"
     },
     "DS2-R0.9-Guide.en.html": {
-      "bytes": 6791,
-      "sha256": "9e6e669ba855927efddfe539aa688553b65a6da987bfece025329858f2175b74"
+      "bytes": 6793,
+      "sha256": "60d0713dc9c429feca377b7e73618f4d1f6da9d914fe9220852be80030319cfb"
     },
     "DS2-R0.9-Guide.zh-Hans.html": {
-      "bytes": 5277,
-      "sha256": "5d13bbbb3bc3a5ed00514c53694ab15da6e5075dfc1f77807fc1da8554430abc"
+      "bytes": 5273,
+      "sha256": "0688978c2c5faef91ab52e1934e12c0fba90829ec0ad9c73cf7fd34cd3388213"
     },
     "SomJs-DS2-Android-R0.9-Tester.zip": {
       "bytes": 43199816,
-      "sha256": "3db848cc6a0880fe459b8b5bdbc1956aa0ca7e4eb47b220ec81686a60de86f7e"
+      "sha256": "bc737eea9e5101b3071d9199d224b1ce3fa97150ccafc94ad97a273507275a90"
     },
     "SomJs-DS2-iOS-R0.9-Tester.zip": {
-      "bytes": 33770099,
-      "sha256": "c87eaf380701932c7684f5e5c81d665c2151a69cb8df6dc0cc33f1a550f512cc"
+      "bytes": 33770100,
+      "sha256": "ef9d3ba66a587fba1cd449de8bb591f63c7d5c106a71c45cc82410ff28175fe4"
     }
   }
 }
