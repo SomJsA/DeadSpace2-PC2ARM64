@@ -12,6 +12,7 @@ final class SomLayout {
             600,750,900,1100,1300,1500,1750,2000,2250,2500};
     static final int[] SIZES={75,85,100,115,122,125,150};
     static final int[] ALPHAS={0,25,40,55,70,85,100};
+    static final int RELOAD_SHOW=0,RELOAD_HIDE=1,RELOAD_OFF=2;
     static final int[] HOLDS={100,140,180,215,260,320};
     static final String[] ITEMS={"","切割机","追踪步枪","引爆枪","标枪","脉冲步枪","线形枪","撕裂者","火焰喷射器","聚力枪","接触光束","铆钉枪","装备","装备"};
     static final int[] DPAD={1,4,8,2};
@@ -26,8 +27,8 @@ final class SomLayout {
     final int[] map={1,2,3,4,5,11};
     final boolean dv;
     boolean rigLocator,compactTop,edge,project,navAlways,pauseAlways,haptic,swipes,autoDisarm;
-    boolean interactionDisarm,kinesisDisarm;
-    int aimSpeed,holdMs;
+    boolean interactionDisarm,kinesisDisarm,gravityButton,recenterButton,flightVertical;
+    int aimSpeed,holdMs,standbyMode;
     SomLayout(){this(false);}
     SomLayout(boolean dv){this.dv=dv;defaults();}
     String id(){return dv?"dv":"somjs";}
@@ -41,16 +42,27 @@ final class SomLayout {
         // 122% × 122% is approximately 149% of the original area.
         area[MAG]=122;
         edge=navAlways=pauseAlways=dv;
-        project=!dv;rigLocator=false;compactTop=haptic=swipes=autoDisarm=true;
+        project=!dv;rigLocator=dv;compactTop=haptic=swipes=autoDisarm=true;
+        gravityButton=recenterButton=true;flightVertical=false;standbyMode=RELOAD_SHOW;
         interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
         for(int i=0;i<map.length;i++)map[i]=i==5?11:i+1;
         if(w>0)place();
     }
+    int interactionAction(boolean floating,int gesture){
+        if(floating)switch(gesture){
+            case 1:return flightVertical?12:10;
+            case 2:return flightVertical?13:3;
+            case 3:return 6;
+            case 4:return 5;
+        }
+        return map[gesture];
+    }
     boolean inPanel(int k){return k>=BAG&&k<=PAUSE;}
     boolean always(int k){return k==NAV&&navAlways||k==PAUSE&&pauseAlways;}
     boolean visible(int k,boolean panel){
-        return !hidden[k]&&(k==RIG||always(k)||inPanel(k)==panel);
+        return visibleInGame(k)&&(k==RIG||always(k)||inPanel(k)==panel);
     }
+    boolean visibleInGame(int k){return !hidden[k]||k==MAG&&standbyMode!=RELOAD_OFF;}
     float unit(int k){return u*size[k]*.01f;}
     float hitUnit(int k){return unit(k)*area[k]*.01f;}
     boolean onEdge(float startX){return edge&&startX>=w*5f/6f;}
@@ -101,14 +113,14 @@ final class SomLayout {
     float cardY(int n){return y[RIG]+(n==2?hy(RIG)*1.08f*u:0);}
     float fullX(){return pauseAlways?r-1.35f*u:w/2;}
     int overlaps(int k){
-        if(hidden[k])return -1;
+        if(!visibleInGame(k))return -1;
         if(visible(k,true)){
             for(int j=BAG;j<=PAUSE;j++)if(!hidden[j])for(int n=0;n<3;n++)
                 if(Math.abs(cardX(n)-x[j])<.96f*u+.70f*unit(j)&&Math.abs(cardY(n)-y[j])<.46f*(u+unit(j)))return j;
             if(Math.abs(x[k]-fullX())<1.60f*u&&Math.abs(y[k]-(b-.64f*u))<1.03f*u)return k;
         }
         for(int i=0;i<COUNT;i++){
-            if(i==k||hidden[i]||!(visible(k,false)&&visible(i,false)||visible(k,true)&&visible(i,true)))continue;
+            if(i==k||!(visible(k,false)&&visible(i,false)||visible(k,true)&&visible(i,true)))continue;
             float hw=(inPanel(k)?.67f:.48f)*unit(k)+(inPanel(i)?.67f:.48f)*unit(i);
             if(Math.abs(x[k]-x[i])<hw&&Math.abs(y[k]-y[i])<.46f*(unit(k)+unit(i)))return i;
         }return -1;

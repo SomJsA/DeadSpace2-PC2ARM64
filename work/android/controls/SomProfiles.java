@@ -59,12 +59,15 @@ final class SomProfiles {
         // Old SomJs files always carried an unused project=false. Keep their tap-to-throw.
         q.project=bool(o,dv?"project":"somThrow",!dv);
         q.compactTop=bool(o,"compactTop",true);
-        q.rigLocator=bool(o,"rigLocator",true);
+        q.rigLocator=bool(o,"rigLocator",q.rigLocator);
         q.navAlways=bool(o,"navAlways",dv);q.pauseAlways=bool(o,"pauseAlways",dv);
         q.haptic=bool(o,"haptic",true);q.swipes=bool(o,"swipes",true);
         q.autoDisarm=bool(o,"autoDisarm",true);
         q.interactionDisarm=bool(o,"interactionDisarm",true);
         q.kinesisDisarm=bool(o,"kinesisDisarm",true);
+        q.gravityButton=bool(o,"gravityButton",true);
+        q.recenterButton=bool(o,"recenterButton",true);
+        q.flightVertical=bool(o,"flightVertical",false);
         JSONArray a=o.getJSONArray("actions");
         if(a.length()!=q.map.length)throw new IOException("mapping");
         for(int i=0;i<q.map.length;i++){
@@ -83,6 +86,9 @@ final class SomProfiles {
             q.area[k]=choice(b.optInt("area",q.area[k]),SIZES);
             q.hidden[k]=k!=RIG&&bool(b,"hidden",q.hidden[k]);
         }
+        // Existing profiles that disabled the entire ammo zone keep it off.
+        q.standbyMode=o.has("standbyReload")?choice(o.getInt("standbyReload"),
+            new int[]{RELOAD_SHOW,RELOAD_HIDE,RELOAD_OFF}):q.hidden[MAG]?RELOAD_OFF:RELOAD_SHOW;
         if(!q.edge&&q.hidden[AIM])q.hidden[AIM]=false;
         return q;
     }
@@ -92,7 +98,8 @@ final class SomProfiles {
          .put("edge",q.edge).put(q.dv?"project":"somThrow",q.project).put("compactTop",q.compactTop).put("rigLocator",q.rigLocator).put("navAlways",q.navAlways)
          .put("pauseAlways",q.pauseAlways).put("haptic",q.haptic).put("swipes",q.swipes)
          .put("autoDisarm",q.autoDisarm).put("interactionDisarm",q.interactionDisarm)
-         .put("kinesisDisarm",q.kinesisDisarm);
+         .put("kinesisDisarm",q.kinesisDisarm).put("standbyReload",q.standbyMode)
+         .put("gravityButton",q.gravityButton).put("recenterButton",q.recenterButton).put("flightVertical",q.flightVertical);
         JSONArray a=new JSONArray();for(int n:q.map)a.put(n);o.put("actions",a);
         for(int k=0;k<COUNT;k++){
             JSONObject b=new JSONObject();

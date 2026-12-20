@@ -135,18 +135,18 @@ public final class SomEditor extends Activity {
         }
         void key(int k){
             String[] labels={
-                k==RIG?"RIG 保持可见":q.hidden[k]?"显示按键":"隐藏按键",
+                k==RIG?"RIG 保留触控":k==MAG?"瞄准弹药触控区    "+flag(!q.hidden[k]):q.hidden[k]?"显示按键":"隐藏按键",
                 "按键大小    "+q.size[k]+"%","感应范围（宽和高）    "+q.area[k]+"%","不透明度    "+q.alpha[k]+"%",
                 "恢复默认位置"
             };
-            if(k==USE||k==TK||k==STRIKE){
+            if(k==USE||k==TK||k==STRIKE||k==MAG){
                 labels=java.util.Arrays.copyOf(labels,6);
                 labels[5]=k==USE?"交互键手势  ·  轻点、四向、长按  ›":
                     k==TK?"持物时轻点右屏  ·  "+(q.project?"投射":"收取")+"  ›":
-                    "顶部留白  ·  "+(q.compactTop?"紧凑":"标准")+"  ›";
+                    k==MAG?"待机换弹    "+reloadLabel(q.standbyMode)+"  ›":"顶部留白  ·  "+(q.compactTop?"紧凑":"标准")+"  ›";
             }
             list(q.name(k),labels,i->{
-                if(i==5){if(k==USE)mapping();else if(k==TK)heldChoice();else topChoice();return;}
+                if(i==5){if(k==USE)mapping();else if(k==TK)heldChoice();else if(k==MAG)reloadMode();else topChoice();return;}
                 if(i==0&&k!=RIG){
                     if(k==AIM&&!q.edge&&!q.hidden[k]){toast("先在偏好开启右侧轻点退瞄");return;}
                     q.hidden[k]=!q.hidden[k];
@@ -178,6 +178,15 @@ public final class SomEditor extends Activity {
             for(int i=0;i<current.length;i++)current[i]+="   ·   "+ACTIONS[q.map[i]];
             list("交互键手势",current,i->list(directions[i],ACTIONS,k->{q.map[i]=k;q.swipes=true;invalidate();}));
         }
+        String reloadLabel(int mode){
+            return mode==RELOAD_HIDE?UiLang.t("隐藏（仍可点）","Invisible (still tappable)"):
+                   mode==RELOAD_OFF?UiLang.t("关闭","Disabled"):UiLang.t("显示","Visible");
+        }
+        void reloadMode(){
+            String[] labels=new String[3];
+            for(int i=0;i<labels.length;i++)labels[i]=(i==q.standbyMode?"✓  ":"")+reloadLabel(i);
+            list(UiLang.t("待机换弹","Standby reload"),labels,i->{q.standbyMode=i;q.place();invalidate();});
+        }
         void options(){
             String[] menu={
                 dv?"持物时轻点右屏    "+(q.project?"投射":"收取"):"右屏持续开火    "+q.holdMs+" 毫秒",
@@ -186,13 +195,17 @@ public final class SomEditor extends Activity {
                 "疾跑时自动退瞄    "+flag(q.autoDisarm),
                 "交互后自动退瞄    "+flag(q.interactionDisarm),
                 "念力收取后自动退瞄    "+flag(q.kinesisDisarm),
-                "长按 RIG 指路    "+flag(q.rigLocator),
+                "RIG 原地长按指路    "+flag(q.rigLocator),
                 "独立指路键    "+flag(q.navAlways),
                 "常驻暂停键    "+flag(q.pauseAlways),
                 "触觉反馈    "+flag(q.haptic),
                 "交互键    "+(q.swipes?"轻点与滑动":"按住交互"),
                 "长按交互    "+ACTIONS[q.map[5]],
-                "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值",UiLang.t("社区按键方案…","Community controls…")
+                "交互键手势  ›","导入此方案的 JSON…","导出当前配置…","还原此方案的默认值",UiLang.t("社区按键方案…","Community controls…"),
+                UiLang.t("待机换弹","Standby reload")+"    "+reloadLabel(q.standbyMode),
+                UiLang.t("独立回正键","Separate recenter button")+"    "+flag(q.recenterButton),
+                UiLang.t("独立起飞／降落键","Separate take-off / land button")+"    "+flag(q.gravityButton),
+                UiLang.t("飞行上下滑回正／着地","Flight vertical swipes recenter / land")+"    "+flag(q.flightVertical)
             };
             list(q.title()+"  ·  偏好",menu,at->{
                 switch(at){
@@ -204,7 +217,7 @@ public final class SomEditor extends Activity {
                     case 5:q.kinesisDisarm=!q.kinesisDisarm;break;
                     case 6:
                         q.rigLocator=!q.rigLocator;invalidate();
-                        toast((q.rigLocator?"展开 RIG 后长按指路":"长按 RIG 指路已关闭")+"，保存后生效");
+                        toast((q.rigLocator?"原地长按松手指路，拖动换枪":"长按 RIG 指路已关闭")+"，保存后生效");
                         return;
                     case 7:q.navAlways=!q.navAlways;q.hidden[NAV]=false;break;
                     case 8:q.pauseAlways=!q.pauseAlways;q.hidden[PAUSE]=false;break;
@@ -218,6 +231,10 @@ public final class SomEditor extends Activity {
                     case 16:LauncherGitHub.community(SomEditor.this,dv,value->{
                         setDraft(value);toast(UiLang.t("已导入预览，点保存后生效","Preview loaded. Tap Save to apply."));
                     },()->document(false));return;
+                    case 17:reloadMode();return;
+                    case 18:q.recenterButton=!q.recenterButton;break;
+                    case 19:q.gravityButton=!q.gravityButton;break;
+                    case 20:q.flightVertical=!q.flightVertical;break;
                 }
                 q.place();invalidate();if(at<11)toast(menu[at].split("    ")[0]+" 已修改，保存后生效");
             });

@@ -1,0 +1,28 @@
+{
+  "appId": "com.somjs.ds2.android",
+  "displayName": "DS2 Android",
+  "version": "0.2.61",
+  "code": 63,
+  "tag": "R61",
+  "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+  "nativeSha256": "a4e9d079a24309b649b9c728bf87b24eaae92e88f933300b5cfaa04c65fa74e8",
+  "hostTouchChecks": 64,
+  "files": {
+    "SomJs-DS2-Android-arm64-0.2.61.apk": {
+      "bytes": 43185221,
+      "sha256": "82a09d81fed7e4c65033a66c5f330f12fdb713690bdaa908b2bf6f9e95087dbe"
+    },
+    "DS2-Android-R61-English-Guide.html": {
+      "bytes": 10624,
+      "sha256": "404047aed25fee4c8d52765a0b156105d2f008cf9bf0c5f20c9ffdd1cea35c07"
+    },
+    "DS2-Android-R61-Controls.zh-Hans.html": {
+      "bytes": 7516,
+      "sha256": "41ed8176cdf8e8e3bb1538a51031abe28fe3eb0c59a42841f4b5ffbce8eaaa7f"
+    },
+    "SomJs-DS2-Android-R61-Tester.zip": {
+      "bytes": 43194116,
+      "sha256": "0c963f0b529d3febc9ed83dd5a0e63ed78bf12d3d13b3bcec3fe3fd567131933"
+    }
+  }
+}
