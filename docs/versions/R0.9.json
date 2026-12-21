@@ -1,0 +1,51 @@
+{
+  "tag": "R0.9",
+  "title": "R0.9",
+  "version": "0.85",
+  "channel": "stable",
+  "android": {
+    "packageId": "com.somjs.ds2.android",
+    "build": 68,
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "candidateSha256": "7f30eaaf47ef9630959854fb7b4f25d0fb2f259553cc5ae06c2ed3ac1044016b",
+    "candidatePayloadUnchangedExceptVersionManifest": true,
+    "deviceChecks": [
+      "save stations in SomJs and DV",
+      "inventory, workbench and shop in SomJs and DV"
+    ]
+  },
+  "ios": {
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "build": 24,
+    "uuid": "4A848A07-60C7-3341-9831-8E6E59AAC04F",
+    "deviceChecks": [
+      "save stations in SomJs and DV using the same production touch handlers in an independently signed device test app"
+    ]
+  },
+  "files": {
+    "SomJs-DS2-Android-arm64-0.85.apk": {
+      "bytes": 39035973,
+      "sha256": "661ff265bee33f90c15dbf0ae3898c715c622ea074dee821cee224508692c896"
+    },
+    "SomJs-DS2-arm64-iOS-0.85-R0.9-LC.ipa": {
+      "bytes": 33766619,
+      "sha256": "67fe4f4e6f82a7e96d7c8f3bc3aee65493fcf1c21edc89deddf785628a45f42d"
+    },
+    "DS2-R0.9-Guide.en.html": {
+      "bytes": 7833,
+      "sha256": "f99993a77ccd1152cde89c51d0073759fe3ceac4f9c1dbaebbb48f66bee7a050"
+    },
+    "DS2-R0.9-Guide.zh-Hans.html": {
+      "bytes": 6247,
+      "sha256": "3954bde417cb8a25f8ae4ec59a9435ddaba6c1f6c885aab8282e584e88f08bd6"
+    },
+    "SomJs-DS2-Android-R0.9-Tester.zip": {
+      "bytes": 39045566,
+      "sha256": "6df98c2fc09c92bfa5b67c7728da2a649a5a09bdcbc5a3d2c162fd13d131e0cc"
+    },
+    "SomJs-DS2-iOS-R0.9-Tester.zip": {
+      "bytes": 33776221,
+      "sha256": "49b642f5ee7c6982efd0d950afe49b227db79fe239bf301c93f740abf9038587"
+    }
+  }
+}

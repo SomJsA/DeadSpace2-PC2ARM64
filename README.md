@@ -2,7 +2,7 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R0.9 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
 ## 上游与致谢
 
@@ -35,11 +35,11 @@
 - **双摇杆**。左摇杆移动，右摇杆转视角，配合虚拟手柄按键。
 - **纯手柄**。连接实体手柄后隐藏触摸层，使用原生手柄输入。
 
-商店、工作台、背包和存档站使用十字键、确认、取消和直接点选。按键文字跟随启动器语言。按键透明度设为 0% 后仍保留触控区域，编辑页面会保持可见。
+商店、工作台和背包支持直接点选。存档站用十字键选槽、A 保存或确认、B 取消或退出、Y 打开删除确认。按键文字跟随启动器语言。按键透明度设为 0% 后仍保留触控区域，编辑页面会保持可见。
 
 无重力交互可以选择「跟随地面」或「独立设置」。跟随地面会复用地面四向手势，独立设置允许单独配置飞行中的上、下、左、右。默认长按交互后松开执行起飞或降落。
 
-按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.85 中文指南](docs/versions/r0.85-guide.zh-Hans.md) 和 [R0.85 English guide](docs/versions/r0.85-guide.en.md)。
+按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9 中文指南](docs/versions/r0.9-guide.zh-Hans.md) 和 [R0.9 English guide](docs/versions/r0.9-guide.en.md)。
 
 ## Importing game data and saves
 
@@ -66,10 +66,12 @@ The port depends on function locations and data layouts from supported official 
 - **Twin Sticks** uses an on-screen left stick for movement and a right stick for the camera.
 - **Controller Only** hides the touch overlay and uses a compatible physical controller.
 
-Shop, workbench, inventory, and save-station screens use the D-pad, Confirm, Cancel, and direct item or node selection. Touch labels follow the launcher language. A 0% button opacity keeps the hit area active while the editor keeps the button visible.
+Tap items or nodes directly in the shop, workbench, and inventory. At a save station, use the D-pad to select a slot, A to save or confirm, B to cancel or exit, and Y to open the delete prompt. Touch labels follow the launcher language. A 0% button opacity keeps the hit area active while the editor keeps the button visible.
 
 Zero-G Interact gestures can **Follow ground** or use an **Independent** flight mapping. Follow ground reuses the four ground swipes. Independent lets you set the four flight directions separately. Hold and release Interact to take off or land by default.
 
 ### Saves and diagnostics
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
+
+See the [R0.9 English guide](docs/versions/r0.9-guide.en.md) and [known issues and log export](docs/versions/r0.9-release-notes.md#known-issues-and-diagnostic-reports).
