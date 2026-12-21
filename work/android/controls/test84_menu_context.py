@@ -143,6 +143,7 @@ NATIVE = r'''
 #include "ds2_menu_context.c"
 
 static unsigned logic, ready, frontend_object, frontend_flag, manager, pause_request, pause_class;
+static unsigned save_class;
 uint32_t word(uint32_t at)
 {
     switch(at){
@@ -152,11 +153,17 @@ uint32_t word(uint32_t at)
     case 0x02089c38: return frontend_object;
     case 0x02089c3c: return manager ? 0x120000 : 0;
     case 0x120ca0: return pause_class ? 0x01b384b0 : 0;
+    case 0x130000: return save_class;
+    case 0x130004: return 0x01b5c9e0;
     default: assert(0); return 0;
     }
 }
 uint8_t byte(uint32_t at){assert(at==0x120ec6);return pause_request;}
-int void_vm_readable(uint32_t at,uint32_t bytes){return (at==0x100000&&bytes==0x3c)||(at==0x120000&&bytes==0xec7);}
+int void_vm_readable(uint32_t at,uint32_t bytes)
+{
+    return (at==0x100000&&bytes==0x3c)||(at==0x120000&&bytes==0xec7)||
+           ((at==0x130000||at==0x130004)&&bytes==4);
+}
 void void_log(const char *format,...){(void)format;}
 
 int main(void)
@@ -184,12 +191,40 @@ int main(void)
     logic=2;ds2_game_menu_tick();
     state=ds2_touch_context(-1,state);
     assert((state&7)==TOUCH_ENTERED_GAMEPLAY);
+
+    logic=1;ds2_game_menu_tick();
+    ds2_game_save_page_event(0x130000,0x17);
+    assert((ds2_touch_context(-1,state)>>8)==GAME_PAUSED);
+    save_class=0x01b385e8;ds2_game_save_page_event(0x130000,0x19);
+    assert((ds2_touch_context(-1,state)>>8)==GAME_PAUSED);
+    save_class=0x01b5c9e0;ds2_game_save_page_event(0x130000,0x17);
+    state=ds2_touch_context(-1,state);
+    assert((state>>8)==(GAME_PAUSED|SAVE_PAGE_OPENING));
+    assert((state&7)==TOUCH_ENTERED_GAMEPLAY);
+    ds2_game_save_page_event(0x130004,0x19);
+    assert((ds2_touch_context(-1,state)>>8)==(GAME_PAUSED|SAVE_PAGE_OPENING));
+    ds2_game_save_page_event(0x130000,0x19);
+    state=ds2_touch_context(-1,state);
+    assert((state>>8)==(GAME_PAUSED|SAVE_PAGE_READY));
+    assert((state&7)==TOUCH_ENTERED_GAMEPLAY);
+    ds2_game_save_page_event(0x130000,0x1f);
+    assert((ds2_touch_context(-1,state)>>8)==(GAME_PAUSED|SAVE_PAGE_OPENING));
+    ds2_game_save_page_event(0x130000,0x100);
+    state=ds2_touch_context(-1,state);
+    assert((state>>8)==GAME_PAUSED && (state&7)==TOUCH_ENTERED_GAMEPLAY);
+
+    ds2_game_save_page_event(0x130000,0x19);
+    logic=2;ds2_game_menu_tick();
+    assert((ds2_touch_context(-1,state)>>8)==GAME_RUNNING);
+
+    ds2_game_save_page_event(0x130000,0x17);
+    logic=1;
     frontend_flag=1;ds2_game_menu_tick();
     state=ds2_touch_context(0,state);
-    assert((state&7)==TOUCH_SHOW_MENU);
-    frontend_object=0;ds2_game_menu_tick();
+    assert((state&7)==TOUCH_SHOW_MENU && (state>>8)==(GAME_PAUSED|FRONTEND_OPEN));
+    frontend_object=0;manager=0;ds2_game_menu_tick();
     assert(ds2_touch_context(-1,state)&TOUCH_SHOW_MENU);
-    puts("PASS shared native context: frontend, missing sampling, scripted stop, real pause, subpages, resume");
+    puts("PASS native context: frontend, scripted stop, pause, save opening, ready and return");
 }
 '''
 
