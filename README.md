@@ -2,7 +2,7 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [私有同步](docs/private-sync.md)
+[开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
 ## 上游与致谢
 

@@ -1,4 +1,4 @@
-"""Check the entire source history and publish only explicit versions to a pinned private repo."""
+"""Check the entire source history and publish only explicit versions to a pinned GitHub repo."""
 import argparse
 import io
 import json
@@ -66,23 +66,23 @@ def text(*args):
     return git(*args).decode("utf-8").strip()
 
 
-def require_private(meta):
+def require_repository(meta):
     require(meta.get("id") == PROJECT_ID and meta.get("full_name") == PROJECT and
-            meta.get("private") is True and meta.get("visibility") == "private" and
+            meta.get("private") is False and meta.get("visibility") == "public" and
             meta.get("archived") is False and meta.get("disabled") is False and
             meta.get("default_branch") == "main" and meta.get("permissions", {}).get("push") is True,
-            "Destination identity, privacy or write access check failed")
+            "Destination identity, visibility or write access check failed")
 
 
-def private():
+def repository():
     raw = call(["gh", "api", "--hostname", "github.com", "repos/" + PROJECT], timeout=30)
-    require_private(json.loads(raw))
+    require_repository(json.loads(raw))
 
 
 def check_remote():
     require(text("remote", "get-url", "--push", "--all", "origin") == URL and
             text("remote", "get-url", "--all", "origin") == URL, "Unexpected origin")
-    private()
+    repository()
 
 
 def path_policy(path):
@@ -200,7 +200,7 @@ def history():
 
 
 def pre_push(remote, url, lines):
-    require(remote == "origin" and url == URL, "Only the approved private origin is allowed")
+    require(remote == "origin" and url == URL, "Only the approved public origin is allowed")
     head, subjects = history()
     for line in lines:
         validate_update(*line.split(), head, subjects)
@@ -247,7 +247,7 @@ def install():
                 f.write(body)
         if dest.name in HOOKS:
             dest.chmod(0o755)
-    print("Local private-only pre-push and version post-commit installed")
+    print("Local guarded pre-push and version post-commit installed")
 
 
 def remote_refs():
@@ -297,10 +297,10 @@ def sync():
         # The pre-push hook repeats the identity and content checks immediately before upload.
         git("-c", "push.followTags=false", "-c", "push.recurseSubmodules=no",
             "push", "--atomic", "--set-upstream", "origin", *specs, timeout=240)
-    private()
+    repository()
     found = remote_refs()
     require(all(found.get(ref) == oid for ref, oid in desired.items()), "Remote read-back mismatch")
-    print("Verified PRIVATE %s main=%s versions=%d updated=%d" % (PROJECT, head, len(desired)-1, len(specs)))
+    print("Verified PUBLIC %s main=%s versions=%d updated=%d" % (PROJECT, head, len(desired)-1, len(specs)))
 
 
 def post_commit():
@@ -334,6 +334,6 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         reason = str(exc) if isinstance(exc, Blocked) else type(exc).__name__
-        print("Private sync stopped. " + reason, file=sys.stderr)
+        print("Repository sync stopped. " + reason, file=sys.stderr)
         print("Local commits kept. Check the cause and retry with python -I -B tools/private_sync.py sync", file=sys.stderr)
         raise SystemExit(1)
