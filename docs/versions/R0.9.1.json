@@ -1,0 +1,47 @@
+{
+  "tag": "R0.9.1",
+  "title": "R0.9.1",
+  "version": "0.85.1",
+  "channel": "stable",
+  "displayName": "DeadSpace2Port",
+  "android": {
+    "packageId": "com.somjs.ds2.android",
+    "build": 69,
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "testedSaveChecksPerScheme": 16,
+    "nativeAndGameAssetsIdenticalToR0.9": true
+  },
+  "ios": {
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "build": 25,
+    "uuid": "1690DB98-D9D5-3975-9313-64237D99302A",
+    "aotInputsIdenticalToR0.9": 806,
+    "phoneGameplayTested": false
+  },
+  "files": {
+    "SomJs-DS2-Android-arm64-0.85.1.apk": {
+      "bytes": 43525533,
+      "sha256": "4f1b602ddc135faedfe2c1b88ed2d6526d7fe0679f6ac7ee4a3ca1acdf7d751a"
+    },
+    "SomJs-DS2-arm64-iOS-0.85.1-R0.9.1-LC.ipa": {
+      "bytes": 33865637,
+      "sha256": "1dd9b5102d1d3d3420819c56fef9c69ffb27c7d7ac3a89f4388be7fc1a82efe2"
+    },
+    "DS2-R0.9.1-Guide.en.html": {
+      "bytes": 7894,
+      "sha256": "3f495799225b98f11fb6e805faaddcf044e73b93cb8c2b1a1c60bc2ca7e93d80"
+    },
+    "DS2-R0.9.1-Guide.zh-Hans.html": {
+      "bytes": 6278,
+      "sha256": "5cca420b9de5ff797a85170f4a23697e9a8cd1983de02385482f2f7512b2aeea"
+    },
+    "SomJs-DS2-Android-R0.9.1-Tester.zip": {
+      "bytes": 43534982,
+      "sha256": "76789ef2da76b78566080de0668ad24d0d432a8af0ec204b9a4fdc9c74ccb82a"
+    },
+    "SomJs-DS2-iOS-R0.9.1-Tester.zip": {
+      "bytes": 33875100,
+      "sha256": "cd4acdadcc837029e732c8aa25fcaa57af5690f95867d4cfbfb2dcea7daac22b"
+    }
+  }
+}

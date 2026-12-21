@@ -2,7 +2,7 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[R0.9 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R0.9.1 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.1) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
 ## 上游与致谢
 
@@ -12,7 +12,7 @@
 
 ## 正版游戏数据与安装
 
-程序本身不包含《死亡空间 2》的游戏数据。请从你自己的正版 PC 游戏拷贝中复制 `game` 目录，目录中应包含 `DS2DAT*.DAT` 和 `movies`。Android 启动器中选择这个目录，或使用「导入到本机」后等待校验完成。iOS 将 `game` 放入 LiveContainer 的 DS2 文件夹，或在启动器中选择该目录。
+程序本身不包含《死亡空间 2》的游戏数据。请从你自己的正版 PC 游戏拷贝中复制 `game` 目录，目录中应包含 `DS2DAT*.DAT` 和 `movies`。Android 首次安装后，在启动器中选择这个目录，再点「导入到本机」并等待校验完成。iOS 将 `game` 放入 LiveContainer 的 DS2 文件夹，或在启动器中选择该目录。
 
 可选的 Severed DLC 使用 [SomJs 改进版 Severed Installer](https://github.com/SomJsA/DS2-Severed-Installer)。仍需先准备你自己的正版本体文件，DLC 安装器不会替代正版游戏拷贝。
 
@@ -20,11 +20,11 @@
 
 ### Android
 
-安装 ARM64 APK，启动 **DS2 Android**，选择包含 DAT 文件和 `movies` 的 `game` 文件夹。启动器支持导入游戏数据、存档管理、诊断导出、中文和 English 切换。更新时直接覆盖安装同一应用 ID。
+安装 ARM64 APK，启动 **DeadSpace2Port**，选择包含 DAT 文件和 `movies` 的 `game` 文件夹。启动器支持导入游戏数据、存档管理、诊断导出、中文和 English 切换。更新时直接覆盖安装同一应用 ID。
 
 ### iOS
 
-将 IPA 导入 LiveContainer，选择已有的 **DS2 iOS** 条目进行覆盖。把 `game` 文件夹放入 LiveContainer 的 DS2 数据目录，启动器识别后再开始游戏。帮助页面提供 `Share Logs`，存档管理提供原始存档分享。更新时继续选择同一个 LiveContainer 条目。
+将 IPA 导入 LiveContainer，选择已有 DS2 条目进行覆盖。完成后显示 **DeadSpace2Port**。把 `game` 文件夹放入 LiveContainer 的 DS2 数据目录，启动器识别后再开始游戏。帮助页面提供 `Share Logs`，存档管理提供原始存档分享。更新时继续选择同一个 LiveContainer 条目。
 
 ## 操作方式
 
@@ -39,11 +39,11 @@
 
 无重力交互可以选择「跟随地面」或「独立设置」。跟随地面会复用地面四向手势，独立设置允许单独配置飞行中的上、下、左、右。默认长按交互后松开执行起飞或降落。
 
-按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9 中文指南](docs/versions/r0.9-guide.zh-Hans.md) 和 [R0.9 English guide](docs/versions/r0.9-guide.en.md)。
+按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.1 中文指南](docs/versions/r0.9.1-guide.zh-Hans.md) 和 [R0.9.1 English guide](docs/versions/r0.9.1-guide.en.md)。
 
 ## Importing game data and saves
 
-Use your own official PC game files. On Android choose the `game` folder in the launcher and wait for validation. On iOS copy the same folder into LiveContainer’s DS2 data directory and select it from the launcher.
+Use your own official PC game files. On a fresh Android install, choose the game folder in the launcher and use **Import to device**. On iOS copy the same folder into LiveContainer’s DS2 data directory and select it from the launcher.
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its own annotated ZIP export. Use a raw save when moving between Android and iOS. Export diagnostics after returning to the launcher and before starting another game.
 
@@ -51,7 +51,7 @@ The Save Manager imports and exports raw `.deadspace2saved` files. Android also 
 
 ### Official game data and installation
 
-The app does not include Dead Space 2 game data. Copy the `game` folder from your own official PC copy. It should contain the `DS2DAT*.DAT` files and `movies`. On Android, choose that folder in the launcher or use **Import to device** and wait for validation. On iOS, place the folder in LiveContainer’s DS2 data directory or choose it from the launcher.
+The app does not include Dead Space 2 game data. Copy the `game` folder from your own official PC copy. It should contain the `DS2DAT*.DAT` files and `movies`. On a fresh Android install, choose that folder in the launcher, use **Import to device**, and wait for validation. On iOS, place the folder in LiveContainer’s DS2 data directory or choose it from the launcher.
 
 The optional Severed DLC is installed with the [SomJs Severed Installer](https://github.com/SomJsA/DS2-Severed-Installer). You still need your own official base game copy. The installer does not replace the original game files.
 
@@ -74,4 +74,4 @@ Zero-G Interact gestures can **Follow ground** or use an **Independent** flight 
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
 
-See the [R0.9 English guide](docs/versions/r0.9-guide.en.md) and [known issues and log export](docs/versions/r0.9-release-notes.md#known-issues-and-diagnostic-reports).
+See the [R0.9.1 English guide](docs/versions/r0.9.1-guide.en.md) and [known issues and log export](docs/versions/r0.9.1-release-notes.md#known-issues-and-diagnostic-reports).

@@ -1,5 +1,9 @@
 # 版本记录
 
+## R0.9.1 正式版
+
+双端应用名统一为 **DeadSpace2Port**，使用相同封面图标。应用版本 **0.85.1**，Android 构建 **69**，iOS 构建 **25**。见 [校验值](R0.9.1.json)、[更新说明与日志导出](r0.9.1-release-notes.md)、[中文指南](r0.9.1-guide.zh-Hans.md) 和 [English guide](r0.9.1-guide.en.md)。
+
 ## R0.9 正式版
 
 修复 SomJs 与 DV 在游戏内存档站的触控操作。Android 与 iOS 的应用版本仍为 **0.85**，构建号分别为 **68**、**24**。见 [R0.9 校验值](R0.9.json)、[更新说明与日志导出](r0.9-release-notes.md)、[中文指南](r0.9-guide.zh-Hans.md) 和 [English guide](r0.9-guide.en.md)。

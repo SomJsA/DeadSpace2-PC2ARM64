@@ -60,10 +60,10 @@ def ios():
                   'simulatorProfileAssertions': 19, 'phoneGameplayTested': False}
 
 
-def guide(language):
-    content = (DOCS / f'r0.85-guide.{language}.md').read_text(encoding='utf-8')
+def guide(language, tag=RELEASE_TITLE):
+    content = (DOCS / f'{tag.lower()}-guide.{language}.md').read_text(encoding='utf-8')
     body = markdown.markdown(content, extensions=['tables', 'fenced_code'])
-    title = RELEASE_TITLE if language == 'zh-Hans' else 'DS2 R0.85 Official Release'
+    title = tag if language == 'zh-Hans' else f'DS2 {tag} Official Release'
     return f'''<!DOCTYPE html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>
