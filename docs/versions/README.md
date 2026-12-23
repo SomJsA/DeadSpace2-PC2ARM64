@@ -4,6 +4,8 @@
 
 双端同步更新为 **DeadSpace2Port 0.85.2**，Android 构建 **73**，iOS 构建 **28**。修复过场状态短暂丢失时触控布局只剩 RIG 的问题，并保留存档、商店、工作台和背包状态保护。见 [校验值](R0.9.2.json)、[更新说明与日志导出](r0.9.2-release-notes.md)、[中文指南](r0.9.2-guide.zh-Hans.md) 和 [English guide](r0.9.2-guide.en.md)。
 
+该版本作为 Android 与 iOS 的同步正式发行单元提交。
+
 ## R0.9.1 正式版
 
 双端应用名统一为 **DeadSpace2Port**，使用相同封面图标。应用版本 **0.85.1**，Android 构建 **69**，iOS 构建 **25**。见 [校验值](R0.9.1.json)、[更新说明与日志导出](r0.9.1-release-notes.md)、[中文指南](r0.9.1-guide.zh-Hans.md) 和 [English guide](r0.9.1-guide.en.md)。
