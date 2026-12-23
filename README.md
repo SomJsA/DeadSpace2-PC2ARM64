@@ -2,7 +2,7 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[R0.9.1 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.1) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R0.9.2 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.2) · [R0.9.2 校验值](docs/versions/R0.9.2.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
 ## 上游与致谢
 
@@ -39,7 +39,7 @@
 
 无重力交互可以选择「跟随地面」或「独立设置」。跟随地面会复用地面四向手势，独立设置允许单独配置飞行中的上、下、左、右。默认长按交互后松开执行起飞或降落。
 
-按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.1 中文指南](docs/versions/r0.9.1-guide.zh-Hans.md) 和 [R0.9.1 English guide](docs/versions/r0.9.1-guide.en.md)。
+按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.2 中文指南](docs/versions/r0.9.2-guide.zh-Hans.md) 和 [R0.9.2 English guide](docs/versions/r0.9.2-guide.en.md)。
 
 ## Importing game data and saves
 
@@ -74,4 +74,4 @@ Zero-G Interact gestures can **Follow ground** or use an **Independent** flight 
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
 
-See the [R0.9.1 English guide](docs/versions/r0.9.1-guide.en.md) and [known issues and log export](docs/versions/r0.9.1-release-notes.md#known-issues-and-diagnostic-reports).
+See the [R0.9.2 English guide](docs/versions/r0.9.2-guide.en.md) and [known issues and log export](docs/versions/r0.9.2-release-notes.md#known-issues-and-diagnostic-reports).

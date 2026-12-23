@@ -1,0 +1,62 @@
+{
+  "tag": "R0.9.2",
+  "title": "R0.9.2",
+  "version": "0.85.2",
+  "channel": "stable",
+  "displayName": "DeadSpace2Port",
+  "android": {
+    "packageId": "com.somjs.ds2.android",
+    "build": 73,
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "qteInputGapFixed": true,
+    "offlineProfiles": [
+      "SomJs",
+      "DV"
+    ]
+  },
+  "ios": {
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "build": 28,
+    "uuid": "326D795F-8431-31C7-804F-DFA9A9A8E199",
+    "ipa": {
+      "bytes": 33873077,
+      "sha256": "5e0dd786afb4e7509553f4edcde39a0cf12f35d69b314eacad312d9caa828b00"
+    },
+    "symbols": {
+      "bytes": 36889981,
+      "sha256": "32dd572d483b1bed4feca6b5e0f02ed786f819d437e13895bc4769e598d082ed"
+    },
+    "qteInputGapFixed": true,
+    "fixture": "PASS R0.9.2_ACTOR_GAP_SOMJS_DV"
+  },
+  "files": {
+    "SomJs-DS2-Android-arm64-0.85.2.apk": {
+      "bytes": 43529629,
+      "sha256": "2d54a1d21112433dc09aa3697efa1b7397b2a09b12b15c93f1e559a8bfc9025f"
+    },
+    "SomJs-DS2-arm64-iOS-0.85.2-R0.9.2-LC.ipa": {
+      "bytes": 33873077,
+      "sha256": "5e0dd786afb4e7509553f4edcde39a0cf12f35d69b314eacad312d9caa828b00"
+    },
+    "SomJs-DS2-iOS-R0.9.2-LC-symbols.zip": {
+      "bytes": 36889981,
+      "sha256": "32dd572d483b1bed4feca6b5e0f02ed786f819d437e13895bc4769e598d082ed"
+    },
+    "DS2-R0.9.2-Guide.en.html": {
+      "bytes": 8196,
+      "sha256": "336b98c1faeab96508b16109ebb2500db47593dafc44d4211add206721066dff"
+    },
+    "DS2-R0.9.2-Guide.zh-Hans.html": {
+      "bytes": 6523,
+      "sha256": "2a59d6aa14d57bff435bf0a49abeb1fd6f49f39ddf7787d8f3692f5f81d2785c"
+    },
+    "SomJs-DS2-Android-R0.9.2-Tester.zip": {
+      "bytes": 43539173,
+      "sha256": "c9d4ddd54f82f19e954aaef1c17db453181ee1e1b6cb142649d75f8238f54f2e"
+    },
+    "SomJs-DS2-iOS-R0.9.2-Tester.zip": {
+      "bytes": 33882638,
+      "sha256": "b7aa80c0e38052ab962fdd538e7abe5b925cbfb0531d3b75d1199ee581f0e4f8"
+    }
+  }
+}
