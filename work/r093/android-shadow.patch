@@ -1,0 +1,23 @@
+--- a/host/d3d9_shader.c
++++ b/host/d3d9_shader.c
+@@ -315,7 +315,11 @@
+         "float vpShadowCoverage(vec2 uv, float reference, float bias) {\n"
+         " vec2 size = vec2(textureSize(ps_s1, 0)), p = uv * size - 0.5;\n"
+         " vec2 f = fract(p);\n"
+-        " vec4 depths = textureGather(ps_s1, uv, 3).wzxy;\n"
++        " vec2 c = (floor(p) + 0.5) / size, t = 1.0 / size;\n"
++        " vec4 depths = vec4(textureLod(ps_s1, c, 0.0).a,\n"
++        "   textureLod(ps_s1, c + vec2(t.x, 0.0), 0.0).a,\n"
++        "   textureLod(ps_s1, c + vec2(0.0, t.y), 0.0).a,\n"
++        "   textureLod(ps_s1, c + t, 0.0).a);\n"
+         " vec4 lit = vec4(greaterThan(vec4(bias) + clamp((depths - reference) * 4.0, 0.0, 1.0), vec4(0.5)));\n"
+         " return mix(mix(lit.x, lit.y, f.x), mix(lit.z, lit.w, f.x), f.y);\n}\n";
+     char *with_helper = insert_before(src, "void main()", helper);
+@@ -405,6 +409,7 @@
+         size_t b = (size_t)(flip - src) + strlen("gl_Position.y = gl_Position.y * vpFlip;");
+         memcpy(w, src + a, b - a); w += b - a;
+         w += sprintf(w, "\n\tgl_Position.xy += vpHalfPixel * gl_Position.w;");
++        w += sprintf(w, "\ninvariant gl_Position;");
+         strcpy(w, src + b);
+         return out;
+     }

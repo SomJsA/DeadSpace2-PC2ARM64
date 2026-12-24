@@ -105,7 +105,7 @@ public final class SavePageTest extends TouchTest {
 '''
 
 
-def run(source, temporary):
+def run(source, temporary, fixture_code=TEST, game_stub=STUB):
     tree = ast.parse((HERE / "test47.py").read_text(encoding="utf-8"))
     stubs = next(ast.literal_eval(item.value) for item in tree.body if isinstance(item, ast.Assign)
                  and any(getattr(target, "id", None) == "stubs" for target in item.targets))
@@ -138,14 +138,14 @@ def run(source, temporary):
         static String t(String zh,String en){return en;}
     }
     """ + harness[last:]
-    harness = harness.replace("class GameActivity {", "class GameActivity {" + STUB +
+    harness = harness.replace("class GameActivity {", "class GameActivity {" + game_stub +
                               "    void padLook(float x,float y){}\n")
     harness = harness.replace("    void cross(Object...a){}", """    void cross(Object...a){}
         void face(Object...a){} void fittedText(Object...a){} void key(Object...a){}""")
     touch = temporary / "TouchTest.java"
     touch.write_text(harness, encoding="utf-8")
     fixture = temporary / "SavePageTest.java"
-    fixture.write_text(TEST, encoding="utf-8")
+    fixture.write_text(fixture_code, encoding="utf-8")
     v.run(JAVA / "javac.exe", "-encoding", "UTF-8", "--release", "8", "-d", temporary, *paths, touch, fixture)
     return v.run(JAVA / "java.exe", "-cp", temporary, "io.github.ds2port.SavePageTest").strip()
 

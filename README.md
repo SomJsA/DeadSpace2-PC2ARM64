@@ -2,7 +2,7 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[R0.9.2 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.2) · [R0.9.2 校验值](docs/versions/R0.9.2.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R0.9.3 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.3) · [R0.9.3 校验值](docs/versions/R0.9.3.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
 ## 上游与致谢
 
@@ -28,10 +28,11 @@
 
 ## 操作方式
 
-启动器的默认方案是 **SomJs 小巧思**。游戏设置中还提供 **DV 机小巧思**、**双摇杆** 和 **纯手柄**。
+启动器的默认方案是 **SomJs 小巧思**。游戏设置中还提供 **DV 机小巧思**、**Latter_Brilliant compat（测试）**、**双摇杆**和**纯手柄**。
 
 - **SomJs 小巧思**。左侧拖动移动，右侧滑动转视角，点击右侧空白进入瞄准。瞄准后点击开火，长按持续开火。点击弹药数字换弹，点击 RIG 展开背包、指路、暂停和换枪扇形。
 - **DV 机小巧思**。使用相同的移动和转视角区域，瞄准后用对应的开火区域操作。RIG 和交互区域支持长按指路、起飞或降落等情景动作。
+- **Latter_Brilliant compat（测试）**。沿用左右半屏移动和转视角。地面交互按下和松手分别发送 A 的按下和释放。
 - **双摇杆**。左摇杆移动，右摇杆转视角，配合虚拟手柄按键。
 - **纯手柄**。连接实体手柄后隐藏触摸层，使用原生手柄输入。
 
@@ -39,7 +40,7 @@
 
 无重力交互可以选择「跟随地面」或「独立设置」。跟随地面会复用地面四向手势，独立设置允许单独配置飞行中的上、下、左、右。默认长按交互后松开执行起飞或降落。
 
-按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.2 中文指南](docs/versions/r0.9.2-guide.zh-Hans.md) 和 [R0.9.2 English guide](docs/versions/r0.9.2-guide.en.md)。
+按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.3 中文指南](docs/versions/r0.9.3-guide.zh-Hans.md) 和 [R0.9.3 English guide](docs/versions/r0.9.3-guide.en.md)。
 
 ## Importing game data and saves
 
@@ -59,10 +60,11 @@ The port depends on function locations and data layouts from supported official 
 
 ### Controls
 
-**SomJs Compact** is the default. The launcher also provides **DV Compact**, **Twin Sticks**, and **Controller Only**.
+**SomJs Compact** is the default. The launcher also provides **DV Compact**, **Latter_Brilliant compat** (test preset), **Twin Sticks**, and **Controller Only**.
 
 - **SomJs Compact** uses the left side for movement and the right side for looking. Tap empty space on the right to aim. Tap to fire, hold to keep firing, tap the ammo number to reload, and tap RIG for inventory, Locator, Pause, and the weapon fan.
 - **DV Compact** uses the same movement and camera areas with its own aiming and fire layout. RIG and Interact support contextual long-press actions such as Locator and zero-G take-off or landing.
+- **Latter_Brilliant compat** uses free drag for movement and camera, with direct A input on grounded Interact.
 - **Twin Sticks** uses an on-screen left stick for movement and a right stick for the camera.
 - **Controller Only** hides the touch overlay and uses a compatible physical controller.
 
@@ -74,4 +76,4 @@ Zero-G Interact gestures can **Follow ground** or use an **Independent** flight 
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
 
-See the [R0.9.2 English guide](docs/versions/r0.9.2-guide.en.md) and [known issues and log export](docs/versions/r0.9.2-release-notes.md#known-issues-and-diagnostic-reports).
+See the [R0.9.3 English guide](docs/versions/r0.9.3-guide.en.md) and [known issues and log export](docs/versions/r0.9.3-release-notes.md#known-issues-and-diagnostic-reports).

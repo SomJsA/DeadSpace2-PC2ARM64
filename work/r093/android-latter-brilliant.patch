@@ -1,0 +1,224 @@
+--- a/src/GameActivity.java
++++ b/src/GameActivity.java
+@@ -189,7 +189,9 @@
+         surfaceView.getHolder().addCallback(this);
+         android.widget.FrameLayout content = new android.widget.FrameLayout(this);
+         content.addView(surfaceView);
+-        pad = SomProfiles.supports(config.value("mode"))?new SomPad(this,config.value("mode")==SomProfiles.DV):new TouchPad(this);
++        int controlMode=config.value("mode");
++        pad=SomProfiles.supports(controlMode)?
++            new SomPad(this,controlMode==SomProfiles.DV,controlMode==SomProfiles.LATTER_BRILLIANT):new TouchPad(this);
+         pad.setInvertABXY(packs.invertABXY);
+         pad.configure(config.value("mode"),config.value("sensitivity"),config.value("opacity"));
+         if (pad instanceof SomPad)
+--- a/src/LauncherSettings.java
++++ b/src/LauncherSettings.java
+@@ -94,7 +94,7 @@
+         int selected=100;
+         try{
+             int mode=value("mode");
+-            if(SomProfiles.supports(mode))selected=SomProfiles.load(app,mode==SomProfiles.DV).aimSpeed;
++            if(mode==SomProfiles.SOM||mode==SomProfiles.DV)selected=SomProfiles.load(app,mode==SomProfiles.DV).aimSpeed;
+         }catch(Exception ignored){}
+         for(int i=0;i<aim.values.length;i++)if(aim.values[i]==selected){aim.index=i;break;}
+         store.edit().putInt("aimSensitivity",aim.value()).apply();
+@@ -111,14 +111,14 @@
+         int[] v=new int[count];int at=0;
+         for(Field f:items){
+             if("aimSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
+-            // The native ABI only knows the SomPad family (3). Profile 4 lives entirely in Java.
++            // The native ABI only knows the SomPad family (3). The individual schemes live in Java.
+             // The native R34 ABI still validates its legacy sensitivity choices
+             // at 50..200.  High touch values are applied by SomPad in Java, so
+             // keep the native snapshot inside that ABI range instead of making
+             // a 300%+ launcher choice reject the entire launch.
+             int value=f.value();
+             if("sensitivity".equals(f.id))value=Math.min(200,value);
+-            v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&value==SomProfiles.DV?SomProfiles.SOM:
++            v[at++]="fps".equals(f.id)?cap:"mode".equals(f.id)&&SomProfiles.supports(value)?SomProfiles.SOM:
+                 "mode".equals(f.id)&&value==GamepadState.MODE?2:value;
+         }
+         return v;
+@@ -349,6 +349,9 @@
+                     paragraph(mode==GamepadState.MODE
+                         ?UiLang.t("纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。", "Pure gamepad hides touch controls. Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress is lost.")
+                         :UiLang.t("手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。", "A connected controller hides touch controls and restores them when disconnected. Press Back twice in the game to return to the launcher."));
++                    if(mode==SomProfiles.LATTER_BRILLIANT)
++                        paragraph(UiLang.t("Latter_Brilliant compat 是固定预设。左半屏拖动移动，右半屏拖动转视角、轻点瞄准或开火。地面交互按下即发送 A，松手即释放。无重力仍用触控起飞和降落。",
++                            "Latter_Brilliant compat is a fixed preset. Drag on the left to move. Drag on the right to look and tap there to aim or fire. Grounded Interact presses A on touch-down and releases A on lift. Zero-G take-off and landing keep their touch controls."));
+                     title(UiLang.t("详细设置","Detailed settings"));
+                     field(LauncherSettings.this.findField("sensitivity"));
+                     field(LauncherSettings.this.findField("aimSensitivity"));
+--- a/src/SomLayout.java
++++ b/src/SomLayout.java
+@@ -31,14 +31,15 @@
+     // the original L3 gravity transition and is available in both profiles.
+     final int[] map={1,2,3,4,5,11};
+     final int[] flightMap=FLIGHT_DEFAULTS.clone();
+-    final boolean dv;
++    final boolean dv,latterBrilliant;
+     boolean rigLocator,compactTop,edge,project,navAlways,pauseAlways,haptic,swipes,autoDisarm;
+     boolean interactionDisarm,kinesisDisarm,gravityButton,recenterButton,followGround;
+     int aimSpeed,holdMs,standbyMode;
+     SomLayout(){this(false);}
+-    SomLayout(boolean dv){this.dv=dv;defaults();}
+-    String id(){return dv?"dv":"somjs";}
+-    String title(){return dv?UiLang.t("DV机的小巧思","DV Compact"):UiLang.t("SomJs小巧思","SomJs Compact");}
++    SomLayout(boolean dv){this(dv,false);}
++    SomLayout(boolean dv,boolean latterBrilliant){this.dv=dv;this.latterBrilliant=latterBrilliant;defaults();}
++    String id(){return latterBrilliant?"latter-brilliant":dv?"dv":"somjs";}
++    String title(){return latterBrilliant?"Latter_Brilliant compat":dv?UiLang.t("DV机的小巧思","DV Compact"):UiLang.t("SomJs小巧思","SomJs Compact");}
+     String name(int k){return k==STRIKE&&dv?UiLang.t("拳 / 开火","Melee / Fire"):UiLang.t(NAMES[k],NAMES_EN[k]);}
+     static String itemName(int id){return UiLang.t(ITEMS[id],ITEMS_EN[id]);}
+     static String actionName(int id){return UiLang.t(ACTIONS[id],ACTIONS_EN[id]);}
+@@ -53,6 +54,7 @@
+         project=!dv;rigLocator=dv;compactTop=haptic=swipes=autoDisarm=true;
+         gravityButton=recenterButton=followGround=true;standbyMode=RELOAD_SHOW;
+         interactionDisarm=kinesisDisarm=true;aimSpeed=100;holdMs=215;
++        if(latterBrilliant){swipes=false;rigLocator=true;}
+         for(int i=0;i<map.length;i++)map[i]=i==5?11:i+1;
+         System.arraycopy(FLIGHT_DEFAULTS,0,flightMap,0,flightMap.length);
+         if(w>0)place();
+--- a/src/SomPad.java
++++ b/src/SomPad.java
+@@ -14,9 +14,9 @@
+     private static final int NONE=-1,WALK=20,LOOK=21,OUT=22,FULL=23,CARD=24,ZG=25,GRID=30,KEY=31,WORLD=32,CROSS=33,ZC=34;
+     private static final int START=16,BACK=32,L3=64,LB=256,RB=512,A=4096,B=8192,X=16384,Y=32768,RT=65536;
+     private static final int RIG_HOLD_MS=460, ROUTE_TAIL_MS=4000;
+-    private static final int SHOW_MENU=1;
++    private static final int SHOW_MENU=1, ENTERED_GAMEPLAY=2;
+     private static final int HOLD_MODE=2, WORLD_HOLD_MS=330;
+-    private static final int HOLD_USE=1, HOLD_WORLD=2, HOLD_RAW=3;
++    private static final int HOLD_USE=1, HOLD_WORLD=2, HOLD_RAW=3, HOLD_DIRECT=4;
+     private static final String[] ROUTE={"目标","储存点","工作台","商店"};
+     private static final String[] ROUTE_EN={"Objective","Save station","Workbench","Shop"};
+     private static final int[] COLORS={SKY,0xff86f4ae,0xffe2acff,HOT};
+@@ -57,8 +57,10 @@
+     private String lastQteState="";
+     private int lastQteButtons=-1;
+     private final Runnable fadeEdge=this::invalidate;
+-    SomPad(GameActivity a,boolean dv){
+-        super(a);game=a;q=SomProfiles.load(a,dv);setContentDescription(q.title());
++    SomPad(GameActivity a,boolean dv){this(a,dv,false);}
++    SomPad(GameActivity a,boolean dv,boolean latterBrilliant){
++        super(a);game=a;q=latterBrilliant?new SomLayout(false,true):SomProfiles.load(a,dv);
++        setContentDescription(q.title());
+         Log.i("SomJs","profile="+q.id()+" edge="+q.edge+" ads="+q.aimSpeed+"% hold="+q.holdMs+" nav="+q.navAlways);
+     }
+     void setDiagnosticOverlay(boolean enabled){diagnosticOverlay=enabled;invalidate();}
+@@ -192,6 +194,9 @@
+         showFeedback(zeroButtonX(),zeroButtonY(),txt("起飞/降落","Take off/Land"));
+         Log.i("SomJs","zero g rig action s5="+s[5]);
+     }
++    private boolean latterActorGap(){
++        return q.latterBrilliant&&screen==0&&keepingGameplay&&!zeroMode&&(touchContext&ENTERED_GAMEPLAY)!=0;
++    }
+     private boolean holdTarget(){
+         return !keepingGameplay&&!zeroMode&&screen==0&&s[0]!=0&&s[4]==0&&s[21]!=0&&s[22]==HOLD_MODE;
+     }
+@@ -209,7 +214,7 @@
+                 releaseHoldInteraction(other);other.bit=0;other.kind=NONE;
+             }
+         }
+-        f.holdSource=source;f.context=s[21];f.bit=A;
++        f.holdSource=source;f.context=keepingGameplay?0:s[21];f.bit=A;
+         pulses[Integer.numberOfTrailingZeros(A)]=0;
+         if(q.interactionDisarm)disarm();
+         game.nativeHoldInteractTrace(f.context,source,true);
+@@ -306,7 +311,9 @@
+         int savePage=(touchContext>>>12)&3;
+         setSavePage(savePage);
+         boolean on=savePage==0&&(touchContext&SHOW_MENU)==0;
++        boolean wasLatterGap=latterActorGap();
+         keepingGameplay=on&&!actor;
++        if(wasLatterGap!=latterActorGap())invalidate();
+         int pane=!on?0:actor?livePane:screen;
+         setOpeningMinimal(!on&&!manual);
+         if(on!=active||pane!=screen)transition(on,pane,manual);
+@@ -627,7 +634,7 @@
+         }
+         if(q.navAlways)tag(c,NAV);
+         if(q.pauseAlways)tag(c,PAUSE);
+-        button(c,USE,(holdTarget()||holdInteractionActive())?txt("按住交互","Hold Interact"):
++        button(c,USE,latterActorGap()?"A":(holdTarget()||holdInteractionActive())?txt("按住交互","Hold Interact"):
+                 (q.swipes||zeroMode)?actionLabel(q.map[0]):txt("交互","Interact"));button(c,TK,s[3]!=0?txt("解除","Release"):txt("念力","Kinesis"));
+         if(!zeroMode){
+             art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;
+@@ -727,6 +734,11 @@
+         if(zeroMode&&q.recenterButton&&near(x,y,zeroCenterX(),zeroCenterY(),1.05f,.54f))return new Contact(ZC,x,y);
+         if(q.gravityButton&&(expanded||zeroMode)&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
+         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
++        if(latterActorGap()&&!expanded){
++            if(q.touch(USE,x,y))return new Contact(USE,x,y);
++            if(q.touch(PAUSE,x,y))return new Contact(PAUSE,x,y);
++            return new Contact(x<q.w/2?WALK:LOOK,x,y);
++        }
+         if(expanded){
+             for(int i=BAG;i<=PAUSE;i++)if(q.touch(i,x,y))return new Contact(i,x,y);
+             if(near(x,y,handButtonX(),handButtonY(),1.05f,.52f))return new Contact(FULL,x,y);
+@@ -1042,7 +1054,10 @@
+             if((f.kind==USE||f.kind==WORLD)&&holdInteractionActive())f.kind=NONE;
+             fingers.put(id,f);
+             if(f.kind==USE&&holdTarget())startHoldInteraction(f,HOLD_USE);
+-            else if(f.kind==USE&&!q.swipes&&!zeroMode)startHoldInteraction(f,HOLD_RAW);
++            else if(f.kind==USE&&!zeroMode){
++                if(q.latterBrilliant)startHoldInteraction(f,HOLD_DIRECT);
++                else if(!q.swipes)startHoldInteraction(f,HOLD_RAW);
++            }
+             if(f.kind==ALT&&aim&&s[2]!=0&&s[3]==0&&s[16]>0)f.bit=RB;
+         }else if(action==MotionEvent.ACTION_MOVE){
+             for(int i=0;i<e.getPointerCount();i++){
+--- a/src/SomProfiles.java
++++ b/src/SomProfiles.java
+@@ -9,7 +9,8 @@
+ /** Only whitelisted button settings cross the document boundary. Profiles never share storage. */
+ final class SomProfiles {
+     static final int SOM=3,DV=4;
+-    static boolean supports(int m){return m==SOM||m==DV;}
++    static final int LATTER_BRILLIANT=7;
++    static boolean supports(int m){return m==SOM||m==DV||m==LATTER_BRILLIANT;}
+     static String file(boolean dv){return dv?"dvji.layout.v1":"somjs.layout.v1";}
+     static String read(InputStream in)throws IOException{
+         if(in==null)throw new IOException("missing document");
+--- a/src/UiLang.java
++++ b/src/UiLang.java
+@@ -69,7 +69,7 @@
+     static String note(String id, String zh) {
+         if (!english()) return zh;
+         switch(id) {
+-            case "mode": return "SomJs is the two-finger scheme. DV is the three-finger scheme. Pure gamepad hides touch controls.";
++            case "mode": return "SomJs is the two-finger scheme. DV is the three-finger scheme. Pure gamepad hides touch controls. Latter_Brilliant compat is a fixed touch preset. Grounded Interact sends A while held. Tap the right side to aim or fire.";
+             case "resolution": return "Smart resolution fits the current app surface and keeps the aspect ratio.";
+             case "fps": return "90 and 120 FPS are experimental. Display mode, heat and system scheduling can reduce the actual rate.";
+             case "autoRefresh": return "Requests a matching display mode for the selected frame-rate cap.";
+@@ -88,7 +88,7 @@
+     }
+     static String label(String id, int index, String zh) {
+         if (!english()) return zh;
+-        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Dual stick"}[index];
++        if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Dual stick","Latter_Brilliant compat"}[index];
+         if ("sensitivity".equals(id)) {
+             String[] values={"50%","75%","100%","125%","150%","175%","200%","250%","300% (experimental)","400% (experimental)","500% (experimental)","750% (experimental)","1000% (experimental)","1250% (experimental)","1500% (experimental)"};
+             return values[Math.min(index,values.length-1)];
+--- a/assets/ds2-settings.json
++++ b/assets/ds2-settings.json
+@@ -9,16 +9,14 @@
+         3,
+         4,
+         5,
+-        2
+-      ],
++        2, 7],
+       "labels": [
+         "SomJs小巧思",
+         "DV机小巧思",
+         "XInput 手柄（无显示）",
+-        "双摇杆"
+-      ],
++        "双摇杆", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。",
++      "note": "收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。 Latter_Brilliant compat 为固定触屏预设，地面按住交互直接发送 A，右半屏轻点瞄准或开火。",
+       "game": "",
+       "kind": "bool",
+       "marker": false,

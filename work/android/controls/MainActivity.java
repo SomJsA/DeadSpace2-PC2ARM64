@@ -146,6 +146,12 @@ public class MainActivity extends Activity {
                 postResult(aot.passed==aot.total?"启动自检通过   ·   "+aot.passed+"/"+aot.total:aot.text);
             }
         });
+        new android.os.Handler(getMainLooper()).postDelayed(() -> {
+            try {
+                String current=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+                LauncherGitHub.automatic(this,current);
+            } catch (Exception ignored) { /* update checks never block launcher startup */ }
+        },1500);
     }
 
     @Override
@@ -171,7 +177,7 @@ public class MainActivity extends Activity {
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText(UiLang.t("死亡空间 2   /   Android   ·   0.2.38-internal", "Dead Space 2   /   Android   ·   0.2.38-internal"));
+        title.setText("DeadSpace2Port   ·   R0.9.2");
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -207,6 +213,7 @@ public class MainActivity extends Activity {
                 return;
             }
             startActivity(new Intent(this, GameActivity.class)
+                    .putExtra(UiLang.EXTRA_ENGLISH,UiLang.english())
                     .putExtra(GameFiles.ORIGINAL, originalOnly.isChecked())
                     .putExtra(GameFiles.EXTRAS, useAddons.isChecked()));
         });

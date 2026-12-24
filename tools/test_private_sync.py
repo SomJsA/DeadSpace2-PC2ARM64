@@ -10,14 +10,14 @@ spec.loader.exec_module(g)
 
 
 class TestPrivateSync(unittest.TestCase):
-    def test_private_pin(self):
-        ok = dict(id=g.PROJECT_ID, full_name=g.PROJECT, private=True,
-                  visibility="private", permissions={"push": True},
+    def test_repository_pin(self):
+        ok = dict(id=g.PROJECT_ID, full_name=g.PROJECT, private=False,
+                  visibility="public", permissions={"push": True},
                   archived=False, disabled=False, default_branch="main")
-        g.require_private(ok)
-        for key, v in (("id", 1), ("private", False), ("visibility", "public"),
-                       ("full_name", "Unknown/New"), ("archived", True), ("permissions", {})):
-            self.assertRaises(g.Blocked, g.require_private, {**ok, key:v})
+        g.require_repository(ok)
+        for key, value in (("id", 1), ("private", True), ("visibility", "private"),
+                           ("full_name", "Unknown/New"), ("archived", True), ("permissions", {})):
+            self.assertRaises(g.Blocked, g.require_repository, {**ok, key: value})
 
     def test_forbidden_material(self):
         for path in ("evidence/status.md", "reference/x.c", "tools/output/tmp.txt",

@@ -1,0 +1,83 @@
+{
+  "android-latter-brilliant.patch": {
+    "src/GameActivity.java": {
+      "before": "56fb15db9b97e6e5904ad3bc4eae2cd86c4b2c3a5d796fe3646c2e907c9f1739",
+      "after": "6d4fcf35188cfbbf367ad7a916a36e10967e71c46b96822f682f0e333992f840"
+    },
+    "src/LauncherSettings.java": {
+      "before": "477b27626c032d5dae3479ab0f6baf653d05c88f75b2cafe78935359dd3c3b9c",
+      "after": "cb8256679414964c22cc96c2c578b9d2875065b964413747cc994ac5770abadf"
+    },
+    "src/SomLayout.java": {
+      "before": "04dbb7250f58751c2fabe4a434ae1882a766eaa395536faf1aee7bb64e3c4be2",
+      "after": "12d2cf24f3689e7b4b0888c2b6375a8b4e761548594066b2a1ed89faed9d044d"
+    },
+    "src/SomPad.java": {
+      "before": "a6d61f2669b977abf62f072d563f1f3c652173ff7a059501b58066380c695a31",
+      "after": "431191c2653814b5ba3a982c6564b710d1fadefcd5362b92a523030ef69dbe44"
+    },
+    "src/SomProfiles.java": {
+      "before": "e0d0fa26df5ca651f651042e7cbaa1c232c6cf65876f2630525f5560f445fab2",
+      "after": "162223c52b5f2a1b8447be8106209df6fe0a80cf97990b5c75f386e2977c5c26"
+    },
+    "src/UiLang.java": {
+      "before": "abbae7b8d6d82d732f36d5ca18a6a7e349d194e877f471fef0c589e98a11f654",
+      "after": "868951c651019acc386479728f17d9ad11f696f7e8d3c61ddfd73593cd6d9eac"
+    },
+    "assets/ds2-settings.json": {
+      "before": "94da5294dd0c86bc859160b7b275bbf2831ca8ce7139d933acb7f962e4fef761",
+      "after": "dfbfe979c17bca2181163770aed8c9394f33d34a6ae24479664556e2528c4b16"
+    }
+  },
+  "android-shadow.patch": {
+    "host/d3d9_shader.c": {
+      "before": "55deb0223591009cb69a7a5c6a7b571b31144f7366017f073b1de1395171e585",
+      "after": "1034e35151a268df2ba4c7a38bcffd868d510ca0a6d5c5b282b28a948c043f46"
+    }
+  },
+  "ios-latter-brilliant.patch": {
+    "ios/DS2CompactPad.m": {
+      "before": "59d80f86decdf472b67eb3e5d6888fef9ba871e51fa781a2b4ada02026f857a9",
+      "after": "14c6e5e68dfe19703ae212d5040a116123425e6f60a8319da264107170ee6428"
+    },
+    "ios/DS2TouchProfile.h": {
+      "before": "01cc1832ebbc828efd22712264b3b6da2bdc13fe0ba048dc555de05ab7b20ee0",
+      "after": "10dccdba469e59ace271007cb33d99390e071f1c245d7d120ad3bda2ceed67bf"
+    },
+    "ios/DS2TouchProfile.m": {
+      "before": "5a40f9998e911034181757712b3e55ea077b2b70aea737c2aa2b3c81910da6ad",
+      "after": "5ca75ab3e369feddd57b8f23f67338391488bc7960348fabe5f222a25d5ce2b2"
+    },
+    "ios/Info.plist": {
+      "before": "38aa5aaf8ad48adcb4a6ff925ef4d35d1d4891a35b9122de46d38098607cb1ab",
+      "after": "ace87e8c2f320858964639045c994dd86467282bf80fbe61f95be5fdf1a77e9e"
+    },
+    "ios/build_ipa.py": {
+      "before": "fbd4455629db0525794c739ec85df4ea4a5679afece5cc6c94ee5ab10f17187d",
+      "after": "fbd4455629db0525794c739ec85df4ea4a5679afece5cc6c94ee5ab10f17187d"
+    },
+    "ios/ds2-help.en.txt": {
+      "before": "368fe96c4692adb94a69c3cb656ac4d489b3e6fef552741bfdeb46ef72550e3a",
+      "after": "51567b2d68dd3d9ea92383b59ff505c268b539b80ec2f6cee9d0311654f02f4b"
+    },
+    "ios/ds2-help.zh.txt": {
+      "before": "17183f8a1cc63155f336a3c6c089a35f5366322810386cf6914030b1aa676832",
+      "after": "0e40741fc53aa01514a55be2e93e79d0883077bea8a56362354ab6b232306d24"
+    },
+    "ios/ds2-settings.en.json": {
+      "before": "a21e444d4c83f82a9fe91aa3b0536b76976728b8baf7d158d47780172ffac77f",
+      "after": "4b2bb81e0afc08a56f6fd4f6f91e93ffb1fce67dc7789de55c07bb12adf4ee36"
+    },
+    "ios/ds2-settings.json": {
+      "before": "e9ac094b4a8ca3f3e0e0c8c59366d11b528d0232272c957c387b235d184ae8cd",
+      "after": "fd25c0c220338e2315a4f496cf66fd00d9ce7a5a12dc7337532e7172cb52da7a"
+    },
+    "ios/ios_main.m": {
+      "before": "dcac9b0a1957e88899b97c8ad265b178a31dab7fd23a33970bc6c122ff0b7ad4",
+      "after": "35469fb0b35964af621423877073a04e4be077de869eb83ab771555cd321eedb"
+    }
+  },
+  "ios-shadow.patch": {
+    "verifiedAfterSourceSha256": "73d683e59958dd8c660a12edbe1c163db7084900445aada73cc3a613e5f8d3aa"
+  }
+}

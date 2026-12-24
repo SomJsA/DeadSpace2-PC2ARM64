@@ -1,0 +1,21 @@
+--- a/ios/host/d3d9_shader.c
++++ b/ios/host/d3d9_shader.c
+@@ -313,12 +313,12 @@
+         !strstr(src, "ps_r0.w = ps_c4.w + ps_r0.w;") || !strstr(src, compare)) return strdup(src);
+     const char *helper =
+         "float vpShadowCoverage(vec2 uv, float reference, float bias) {\n"
+-        " vec2 size = vec2(textureSize(ps_s1, 0)), p = uv * size - 0.5;\n"
+-        " vec2 f = fract(p);\n"
+-        " ivec2 a = ivec2(floor(p)), m = ivec2(size)-ivec2(1);\n"
+-        " vec4 depths=vec4(texelFetch(ps_s1,clamp(a,ivec2(0),m),0).a,texelFetch(ps_s1,clamp(a+ivec2(1,0),ivec2(0),m),0).a,texelFetch(ps_s1,clamp(a+ivec2(0,1),ivec2(0),m),0).a,texelFetch(ps_s1,clamp(a+ivec2(1),ivec2(0),m),0).a);\n"
+-        " vec4 lit = vec4(greaterThan(vec4(bias) + clamp((depths - reference) * 4.0, 0.0, 1.0), vec4(0.5)));\n"
+-        " return mix(mix(lit.x, lit.y, f.x), mix(lit.z, lit.w, f.x), f.y);\n}\n";
++        " vec2 size = vec2(textureSize(ps_s1, 0));\n"
++        " ivec2 m = ivec2(size) - ivec2(1);\n"
++        " ivec2 q = clamp(ivec2(floor(uv * size)), ivec2(0), m);\n"
++        " float depth = texelFetch(ps_s1, q, 0).a;\n"
++        " float lit = bias + clamp((depth - reference) * 4.0, 0.0, 1.0);\n"
++        " return lit > 0.5 ? 1.0 : 0.0;\n}\n";
+     char *with_helper = insert_before(src, "void main()", helper);
+     const char *at = strstr(with_helper, compare);
+     const char *filtered = "\tps_r0.xyz = mix(ps_r1.xyz, ps_r0.xyz, vpShadowCoverage(io_5_1.xy, ps_t2.z, ps_c4.w));";

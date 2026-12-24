@@ -1,0 +1,244 @@
+--- a/ios/DS2CompactPad.m
++++ b/ios/DS2CompactPad.m
+@@ -8,7 +8,7 @@
+ extern void som_read(unsigned out[DS2TouchWords]);
+ extern unsigned ds2_touch_context(int,unsigned);
+ enum { DS2ShowMenu=1, DS2EnteredGameplay=2, DS2SavePane=-2, DS2SaveOpening=1, DS2SaveReady=2 };
+-enum { DS2HoldMode=2, DS2HoldUse=1, DS2HoldWorld=2, DS2HoldRaw=3 };
++enum { DS2HoldMode=2, DS2HoldUse=1, DS2HoldWorld=2, DS2HoldRaw=3, DS2HoldDirect=4 };
+ static const double DS2WorldHoldSeconds=.33;
+ extern int som_focus(unsigned *snapshot,unsigned goal,unsigned top);
+ extern void void_input_key(uint32_t vk,int down);
+@@ -90,7 +90,7 @@
+ @end
+ 
+ @interface DS2CompactPad : DS2Pad
+--(instancetype)initWithFrame:(CGRect)frame dv:(BOOL)dv;
++-(instancetype)initWithFrame:(CGRect)frame dv:(BOOL)dv latterBrilliant:(BOOL)latterBrilliant;
+ @end
+ 
+ @implementation DS2CompactPad {
+@@ -115,7 +115,7 @@
+     CFTimeInterval _buyBlocked;
+     int _gridGoal,_gridLast,_gridBudget,_chooserGoal,_routeSteps,_pendingAction,_targetTab;
+     int _pane,_subpage,_ticket,_tab,_stateSlot,_recenter;
+-    BOOL _dv,_floating,_expanded,_aim,_manual,_takeConfirm,_layoutReady,_keepingGameplay,_actorGap;
++    BOOL _dv,_latterBrilliant,_floating,_expanded,_aim,_manual,_takeConfirm,_layoutReady,_keepingGameplay,_actorGap;
+     DS2Motion _move;
+ }
+ static NSString *label(NSString *zh,NSString *en) {
+@@ -131,9 +131,11 @@
+ 
+ static int weaponClass(const int32_t *s,int i){return i>=0&&i<4&&s[8+i*2]>=1&&s[8+i*2]<=13?s[8+i*2]:0;}
+ 
+--(instancetype)initWithFrame:(CGRect)frame dv:(BOOL)dv{
++-(instancetype)initWithFrame:(CGRect)frame dv:(BOOL)dv latterBrilliant:(BOOL)latterBrilliant{
+     if((self=[super initWithFrame:frame])){
+-        _dv=dv;_profile=DS2ReadTouchProfile(dv);_sensitivity=DS2ReadTouchSensitivity();
++        _dv=dv;_latterBrilliant=latterBrilliant;
++        _profile=latterBrilliant?DS2LatterBrilliantProfile():DS2ReadTouchProfile(dv);
++        _sensitivity=DS2ReadTouchSensitivity();
+         _feedback=[UISelectionFeedbackGenerator new];
+         _pane=-1;
+         _targetTab=-1;
+@@ -158,6 +160,7 @@
+         [self reset];
+     }
+ }
++-(BOOL)latterActorGap{return _latterBrilliant&&_pane==0&&_actorGap&&!_floating;}
+ -(BOOL)holdTarget{
+     return !_keepingGameplay&&!_floating&&_pane==0&&_state[0]&&_state[4]==0&&_state[21]&&_state[22]==DS2HoldMode;
+ }
+@@ -186,7 +189,7 @@
+         for(DS2GestureContact *other in _contacts.objectEnumerator)
+             if(other.button<0||other.button==DS2RB)other.button=0;
+     }
+-    f.holdSource=source;f.token=_state[21];f.button=DS2A;_buttonUntil[12]=0;
++    f.holdSource=source;f.token=_keepingGameplay?0:_state[21];f.button=DS2A;_buttonUntil[12]=0;
+     ios_trace("[hold-interact] input=down source=%d target_id=%u",source,(unsigned)f.token);
+     [self setNeedsDisplay];
+ }
+@@ -528,7 +531,7 @@
+         return;
+     }
+     BOOL mapped=_floating||[_profile[@"swipes"] boolValue];
+-    [self button:TouchUse text:([self holdTarget]||[self holdInteractionActive])?label(@"按住交互",@"Hold Interact"):
++    [self button:TouchUse text:[self latterActorGap]?@"A":([self holdTarget]||[self holdInteractionActive])?label(@"按住交互",@"Hold Interact"):
+              mapped?DS2TouchActionName([self interactionAction:0]):label(@"交互",@"Interact")
+              x:.90 y:_dv?.35:.86 w:1.12];
+     if(!_floating||(_aim&&_dv))[self button:TouchStrike text:_dv&&_aim?label(@"开火",@"Fire"):
+@@ -595,7 +598,8 @@
+         TouchControl control=_targets[i].control;
+         if(control==TouchNone||!CGRectContainsPoint(_targets[i].hit,p))continue;
+         if(_savePhase)return (control==TouchSaveHide||(_savePhase==DS2SaveReady&&!_saveHidden))?_targets[i]:(TouchTarget){.control=TouchNone};
+-        if(!_keepingGameplay||(_pane==0&&(control==TouchRig||control==TouchPause||control==TouchPad)))return _targets[i];
++        if(!_keepingGameplay||(_pane==0&&(control==TouchRig||control==TouchPause||control==TouchPad))||
++           (control==TouchUse&&[self latterActorGap]))return _targets[i];
+     }
+     if(_savePhase)return (TouchTarget){.control=TouchNone};
+     if(_keepingGameplay)return (TouchTarget){.control=_pane!=0?TouchNone:p.x<CGRectGetMidX(self.bounds)?TouchMove:TouchLook};
+@@ -643,8 +647,10 @@
+         if((f.control==TouchStrike&&_dv||f.control==TouchFire)&&_aim)f.button=-1;
+         if([_profile[@"haptic"] boolValue]&&key.control!=TouchMove&&key.control!=TouchLook&&key.control!=TouchPanel)[_feedback selectionChanged];
+         if(f.control==TouchUse&&[self holdTarget])[self startHoldInteraction:f source:DS2HoldUse];
+-        else if(f.control==TouchUse&&!_floating&&![_profile[@"swipes"] boolValue])
+-            [self startHoldInteraction:f source:DS2HoldRaw];
++        else if(f.control==TouchUse&&!_floating){
++            if(_latterBrilliant)[self startHoldInteraction:f source:DS2HoldDirect];
++            else if(![_profile[@"swipes"] boolValue])[self startHoldInteraction:f source:DS2HoldRaw];
++        }
+         if(f.control==TouchAlt&&_aim&&!_state[3])f.button=DS2RB;
+         if(f.control>=TouchPanelUp&&f.control<=TouchPanelRight)f.button=(int)key.command;
+         [_contacts setObject:f forKey:t];
+@@ -1013,5 +1019,9 @@
+ @end
+ 
+ DS2Pad *DS2CreateCompactPad(CGRect frame,BOOL dv){
+-    return [[DS2CompactPad alloc] initWithFrame:frame dv:dv];
+-}
++    return [[DS2CompactPad alloc] initWithFrame:frame dv:dv latterBrilliant:NO];
++}
++
++DS2Pad *DS2CreateLatterBrilliantPad(CGRect frame){
++    return [[DS2CompactPad alloc] initWithFrame:frame dv:NO latterBrilliant:YES];
++}
+--- a/ios/DS2TouchProfile.h
++++ b/ios/DS2TouchProfile.h
+@@ -2,6 +2,7 @@
+ #import <UIKit/UIKit.h>
+ 
+ NSDictionary *DS2ReadTouchProfile(BOOL dv);
++NSDictionary *DS2LatterBrilliantProfile(void);
+ NSDictionary *DS2ReadTouchSensitivity(void);
+ void DS2OpenTouchEditor(UIViewController *owner, BOOL dv);
+ void DS2OpenTouchSensitivity(UIViewController *owner, BOOL aim);
+--- a/ios/DS2TouchProfile.m
++++ b/ios/DS2TouchProfile.m
+@@ -99,6 +99,13 @@
+     NSDictionary *stored=[NSUserDefaults.standardUserDefaults dictionaryForKey:profileKey(dv)];
+     return normalise(stored,dv)?:defaults(dv);
+ }
++NSDictionary *DS2LatterBrilliantProfile(void){
++    NSMutableDictionary *profile=[defaults(NO) mutableCopy];
++    profile[@"profile"]=@"latter-brilliant";
++    profile[@"swipes"]=@NO;
++    profile[@"rigLocator"]=@YES;
++    return [profile copy];
++}
+ NSDictionary *DS2ReadTouchSensitivity(void){
+     NSDictionary *stored=[NSUserDefaults.standardUserDefaults dictionaryForKey:sensitivityKey];
+     return @{@"normal":integer(stored[@"normal"],50,1500)?stored[@"normal"]:@100,
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -45,7 +45,7 @@
+ 	<key>CFBundleShortVersionString</key>
+ 	<string>0.85.3</string>
+ 	<key>CFBundleVersion</key>
+-	<string>30</string>
++	<string>31</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+--- a/ios/ds2-help.en.txt
++++ b/ios/ds2-help.en.txt
+@@ -33,3 +33,6 @@
+ SAVE MANAGER
+ 
+ Open Saves in the launcher before starting the game. To import, choose one raw .deadspace2saved file and select a slot. Tap an occupied row to share the raw save. When replacing a slot, its previous file is copied into DS2 Save Backups.
++
++Latter_Brilliant compat
++Select the fixed Latter_Brilliant compat preset in Settings → Control Scheme. Drag anywhere on the left to move. Drag on the right to look, tap once to aim, and tap again to fire. Tap the ammo count to reload or the stasis icon while aiming to use stasis. Swipe up for melee and down to stomp. Tap RIG for equipment, drag it inward to switch weapons, or hold it still and release for Locator. On the ground, Interact presses A when touched and releases it when lifted. Zero-G keeps the existing touch controls for take-off and landing.
+--- a/ios/ds2-help.zh.txt
++++ b/ios/ds2-help.zh.txt
+@@ -33,3 +33,6 @@
+ 存档管理
+ 
+ 启动游戏前可点「存档管理」。导入时选择单个 .deadspace2saved 原档，再指定槽位。点已有存档的条目可导出。确认替换前会把旧档备份到 DS2 Save Backups。
++
++Latter_Brilliant compat
++在「设置 → 操作方式」选择固定预设 Latter_Brilliant compat。左半屏任意处拖动移动，右半屏拖动转视角，轻点瞄准，再轻点开火。点弹药数换弹，瞄准时点静滞标记释放静滞。用上滑近战、下滑踩踏。点 RIG 展开装备，向内拖动可换枪，原地长按后松手指路。地面交互按下即发送 A，松手即释放。无重力沿用触控起飞和降落。
+--- a/ios/ds2-settings.en.json
++++ b/ios/ds2-settings.en.json
+@@ -9,16 +9,14 @@
+         3,
+         4,
+         5,
+-        2
+-      ],
++        2, 7],
+       "labels": [
+         "SomJs Compact",
+         "DV Compact",
+         "Controller Only",
+-        "Twin Sticks"
+-      ],
++        "Twin Sticks", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu.",
++      "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu. Latter_Brilliant compat is a fixed touch preset. Grounded Interact sends A while held. Tap the right side to aim or fire.",
+       "game": "",
+       "kind": "bool",
+       "marker": false,
+--- a/ios/ds2-settings.json
++++ b/ios/ds2-settings.json
+@@ -9,16 +9,14 @@
+         3,
+         4,
+         5,
+-        2
+-      ],
++        2, 7],
+       "labels": [
+         "SomJs 小巧思",
+         "DV 机小巧思",
+         "纯手柄",
+-        "双摇杆"
+-      ],
++        "双摇杆", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "可选两套小巧思或原虚拟手柄。实体手柄接管后隐藏触控，双指长按可恢复触屏。",
++      "note": "可选两套小巧思或原虚拟手柄。实体手柄接管后隐藏触控，双指长按可恢复触屏。 Latter_Brilliant compat 为固定触屏预设，地面按住交互直接发送 A，右半屏轻点瞄准或开火。",
+       "game": "",
+       "kind": "bool",
+       "marker": false,
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -69,6 +69,8 @@
+ extern BOOL DS2ControllerOnly(void);
+ extern NSInteger DS2SelectedControlMode(void);
+ extern DS2Pad *DS2CreateCompactPad(CGRect frame,BOOL dv);
++extern DS2Pad *DS2CreateLatterBrilliantPad(CGRect frame);
++enum { DS2LatterBrilliantMode=7 };
+ @interface DS2Pad (DualStick)
+ -(void)setDualStick:(BOOL)enabled;
+ @end
+@@ -254,7 +256,7 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?DS2Text(@"R0.9.3 LC · Shadow + Update Test",@"R0.9.1 LC · Hold-interact test"):DS2Text(@"R0.9.3 · Shadow + Update Test",@"R0.9.1 · Hold-interact test"),12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"R0.9.3 LC":@"R0.9.3",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DeadSpace2Port",40,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+@@ -288,7 +290,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DeadSpace2Port R0.9.3 0.85.3 Shadow-Update-Test launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DeadSpace2Port R0.9.3 0.85.3 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+@@ -610,8 +612,9 @@
+     _screen.contentScaleFactor=scale;
+     [self.view addSubview:_screen];ios_set_layer((CAEAGLLayer*)_screen.layer);
+     NSInteger controlMode=DS2SelectedControlMode();
+-    _pad=(controlMode==3||controlMode==4)?DS2CreateCompactPad(self.view.bounds,controlMode==4):
+-        [[DS2Pad alloc] initWithFrame:self.view.bounds];
++    if(controlMode==DS2LatterBrilliantMode)_pad=DS2CreateLatterBrilliantPad(self.view.bounds);
++    else if(controlMode==3||controlMode==4)_pad=DS2CreateCompactPad(self.view.bounds,controlMode==4);
++    else _pad=[[DS2Pad alloc] initWithFrame:self.view.bounds];
+     _pad.invert=_packs.invert;
+     if(controlMode==2)[_pad setDualStick:YES];
+     [self.view addSubview:_pad];

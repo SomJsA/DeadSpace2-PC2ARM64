@@ -18,9 +18,9 @@ import org.json.JSONObject;
 final class LauncherGitHub {
     static final String PROJECT="https://github.com/SomJsA/DeadSpace2-PC2ARM64";
     private static final String RAW="https://raw.githubusercontent.com/SomJsA/DeadSpace2-PC2ARM64/main/";
-    private static final Pattern VERSION=Pattern.compile("0\\.2\\.([0-9]{1,4})");
+    private static final Pattern VERSION=Pattern.compile("([0-9]{1,4})\\.([0-9]{1,4})(?:\\.([0-9]{1,4}))?");
     private static final Pattern FILE=Pattern.compile("[a-z0-9][a-z0-9-]{0,62}\\.json");
-    private static final Pattern TAG=Pattern.compile("R[0-9]{1,4}");
+    private static final Pattern TAG=Pattern.compile("R[0-9]{1,4}(?:\\.[0-9]{1,4}){0,2}");
 
     private LauncherGitHub(){}
 
@@ -32,19 +32,47 @@ final class LauncherGitHub {
             String asset=release.getString("asset");
             if(!TAG.matcher(tag).matches()||!asset.equals("SomJs-DS2-Android-arm64-"+version+".apk"))
                 throw new IOException("invalid release");
-            return revision(version)>revision(current)?new String[]{version,tag}:new String[0];
+            return revision(version)>revision(current)?new String[]{version,tag,
+                notes(release),
+                release.optString("url", PROJECT+"/releases/tag/"+tag)}:new String[0];
         },release->{
             if(release==null){
                 offer(app,t("查看 Android 更新","Check Android releases"),
                     t("如仓库需要登录，请先在浏览器登录 GitHub。下载完整 APK，再由系统安装。","Sign in to GitHub in your browser if needed. Download the full APK and open it with the Android installer."),
-                    PROJECT+"/releases?exclude_prereleases=1","GitHub");
+                    PROJECT+"/releases","GitHub");
             }else if(release.length==0){
                 message(app,t("已是最新版本","You have the latest version"));
             }else{
-                offer(app,t("DS2 Android 更新","DS2 Android update")+" "+release[0],
-                    t("下载完整 APK，并在 Android 安装器中确认更新。","Download the full APK and confirm the update in the Android installer."),
-                    PROJECT+"/releases/tag/"+release[1],t("打开下载页","Open download page"));
+                offer(app,t("DeadSpace2Port 更新","DeadSpace2Port update")+" "+release[0],
+                    (release[2].isEmpty()?t("下载完整 APK，并在 Android 安装器中确认更新。","Download the full APK and confirm the update in the Android installer."):release[2])+"\n\n"+release[3],
+                    release[3],t("打开下载页","Open download page"));
             }
+        });
+    }
+
+    /** Best-effort background check used by the launcher. It never participates in startup. */
+    static void automatic(Activity app,String current){
+        load(app,()->{
+            JSONObject release=index().getJSONObject("android");
+            String version=release.getString("version"), tag=release.getString("tag");
+            String notes=notes(release);
+            String url=release.optString("url",PROJECT+"/releases/tag/"+tag);
+            if(!TAG.matcher(tag).matches()||!VERSION.matcher(version).matches())
+                throw new IOException("invalid release");
+            return revision(version)>revision(current)?new String[]{version,tag,notes,url}:new String[0];
+        },release->{
+            if(release==null||release.length==0)return;
+            android.content.SharedPreferences prefs=app.getSharedPreferences("launcher_updates",0);
+            String key=release[1]+"/"+release[0];
+            if(prefs.getBoolean("dismissed/"+key,false))return;
+            AlertDialog dialog=new AlertDialog.Builder(app)
+                .setTitle(t("发现 Android 更新 ","Android update available ")+release[0])
+                .setMessage((release[2].isEmpty()?t("GitHub 上有新版本。","A new version is available on GitHub."):release[2])+"\n\n"+release[3])
+                .setNegativeButton(t("稍后","Later"),null)
+                .setNeutralButton(t("本版本不再提示","Don't remind me for this version"),(d,w)->
+                    prefs.edit().putBoolean("dismissed/"+key,true).apply())
+                .setPositiveButton(t("打开 Release","Open release"),(d,w)->open(app,release[3])).create();
+            dialog.show();
         });
     }
 
@@ -88,10 +116,23 @@ final class LauncherGitHub {
         if(index.getInt("format")!=1)throw new IOException("unknown index");
         return index;
     }
-    private static int revision(String version)throws IOException{
+    private static long revision(String version)throws IOException{
         Matcher m=VERSION.matcher(version);
         if(!m.matches())throw new IOException("invalid version");
-        return Integer.parseInt(m.group(1));
+        long major=Integer.parseInt(m.group(1)),minor=Integer.parseInt(m.group(2));
+        int patch=m.group(3)==null?0:Integer.parseInt(m.group(3));
+        return (major*10000+minor)*10000+patch;
+    }
+    private static String notes(JSONObject release){
+        String key=UiLang.english()?"notesEn":"notesZh";
+        Object value=release.opt(key);
+        if(value instanceof org.json.JSONArray){
+            StringBuilder out=new StringBuilder();
+            org.json.JSONArray lines=(org.json.JSONArray)value;
+            for(int i=0;i<lines.length();i++)if(i==0||out.length()>0)out.append(i==0?"":"\n").append(lines.optString(i,""));
+            if(out.length()>0)return out.toString();
+        }
+        return release.optString("notes","");
     }
     private static String read(String path)throws Exception{
         HttpsURLConnection connection=(HttpsURLConnection)new URL(RAW+path).openConnection();
