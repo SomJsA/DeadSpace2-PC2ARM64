@@ -1,0 +1,57 @@
+{
+  "tag": "dev-073",
+  "baseline": "R0.9.3",
+  "baselineCommit": "18dfe09881e80ed2915314e69a654e8720234769",
+  "version": "0.85.3",
+  "channel": "prerelease",
+  "controlScheme": "Latter_Brilliant compat",
+  "android": {
+    "build": 77,
+    "applicationId": "com.somjs.ds2.android",
+    "fixtureAssertions": {
+      "Latter_Brilliant": 45,
+      "SomJs": 16,
+      "DV": 16
+    }
+  },
+  "ios": {
+    "build": 33,
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "uuid": "9A77AB7D-B5EC-3428-BB9C-AF6290A8385F",
+    "fixture": "PASS LB_TOP_LEFT_USE_IOS"
+  },
+  "files": {
+    "DS2-dev-073-Guide.en.html": {
+      "bytes": 9214,
+      "sha256": "566f7b12ca591e4ebc3acbb46bdd2589ea980c31030517616656ab5e68b1c6c9"
+    },
+    "DS2-dev-073-Guide.zh-Hans.html": {
+      "bytes": 7426,
+      "sha256": "cd2e8042a0fdffee513448413a6db43da8abd0ee047162c71e0b39b6b4e849b9"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 735,
+      "sha256": "576ef65b8faed0d3fb3cf4aa0e427dd3ec57993a12906c9bb99e819d3b33642c"
+    },
+    "SomJs-DS2-Android-arm64-0.85.3-LB-TopLeft-Test.apk": {
+      "bytes": 43525533,
+      "sha256": "452daa7994a84945d1ed293c3c703dbd091a592a0ec81e2eccb161a443ba22c8"
+    },
+    "SomJs-DS2-Android-dev-073-Tester.zip": {
+      "bytes": 43535387,
+      "sha256": "6d3b81bc41144974dc990372f720385504f6fc3b3e5edc6bc00931e194d76364"
+    },
+    "SomJs-DS2-arm64-iOS-0.85.3-LB-TopLeft-Test-LC.ipa": {
+      "bytes": 33875428,
+      "sha256": "44168b346ff63ae1aee69ff1a8b59c2c69fe661b12ec1839642e897311c9d876"
+    },
+    "SomJs-DS2-iOS-dev-073-Tester.zip": {
+      "bytes": 33885279,
+      "sha256": "4ba9e4ee817f2f33953edf2c08645244468bbcff91bb8bc76520dccd4da24dae"
+    },
+    "SomJs-DS2-iOS-LB-TopLeft-Test-LC-symbols.zip": {
+      "bytes": 36897506,
+      "sha256": "268b593aa300442aa5780d171cf14a2f1832bba9f394aa076610c7cd2e471ec1"
+    }
+  }
+}

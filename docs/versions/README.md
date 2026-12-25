@@ -1,5 +1,9 @@
 # 版本记录
 
+## dev-073 预发布
+
+Latter_Brilliant compat 左上角情景交互测试，沿用应用版本 **0.85.3**。Android 构建 **77**，iOS 构建 **33**。见 [校验值和测试记录](dev-073.json)及[双语更新说明](dev-073-release-notes.md)。
+
 ## R0.9.3 正式版
 
 Android 构建 **75** 与 iOS 构建 **31** 同步更新到 **0.85.3**，新增 Latter_Brilliant compat 测试操作方式，加入更新提示并调整阴影贴图采样。见 [校验值](R0.9.3.json)、[更新说明与日志导出](r0.9.3-release-notes.md)、[中文指南](r0.9.3-guide.zh-Hans.md) 和 [English guide](r0.9.3-guide.en.md)。

@@ -1,0 +1,161 @@
+diff --git a/ios/DS2CompactPad.m b/ios/DS2CompactPad.m
+index 9e678ed..ef67238 100644
+--- a/ios/DS2CompactPad.m
++++ b/ios/DS2CompactPad.m
+@@ -161,6 +161,21 @@ static int weaponClass(const int32_t *s,int i){return i>=0&&i<4&&s[8+i*2]>=1&&s[
+     }
+ }
+ -(BOOL)latterActorGap{return _latterBrilliant&&_pane==0&&_actorGap&&!_floating;}
++-(BOOL)latterUseTarget{
++    return _latterBrilliant&&!_keepingGameplay&&!_floating&&_pane==0&&_state[0]&&_state[4]==0&&_state[21];
++}
++-(NSString *)latterCornerTitle{
++    for(DS2GestureContact *f in _contacts.objectEnumerator){
++        if(f.control==TouchStrike)return nil;
++        if(f.control==TouchUse){
++            if(f.holdSource==DS2HoldUse)return label(@"按住交互",@"Hold Interact");
++            return f.token?label(@"交互",@"Interact"):@"A";
++        }
++    }
++    if([self latterActorGap])return @"A";
++    if(![self latterUseTarget])return nil;
++    return [self holdTarget]?label(@"按住交互",@"Hold Interact"):label(@"交互",@"Interact");
++}
+ -(BOOL)holdTarget{
+     return !_keepingGameplay&&!_floating&&_pane==0&&_state[0]&&_state[4]==0&&_state[21]&&_state[22]==DS2HoldMode;
+ }
+@@ -377,8 +392,14 @@ static int weaponClass(const int32_t *s,int i){return i>=0&&i<4&&s[8+i*2]>=1&&s[
+     BOOL selected=[text hasPrefix:@"› "];
+     if(selected)text=[text substringFromIndex:2];
+     BOOL active=selected;
+-    if(control!=TouchNone)
+-        for(DS2GestureContact *f in _contacts.objectEnumerator)if(f.control==control){active=YES;break;}
++    BOOL latterCorner=_latterBrilliant&&!_floating&&control==TouchStrike;
++    if(control!=TouchNone){
++        for(DS2GestureContact *f in _contacts.objectEnumerator){
++            if(f.control==control||(latterCorner&&f.control==TouchUse&&f.button==DS2A)){
++                active=YES;break;
++            }
++        }
++    }
+     if(opacity<1)CGContextBeginTransparencyLayerWithRect(context,rect,NULL);
+     DS2DrawControlFace(rect,text,_unit*.27*size,control==TouchRig||control==TouchUse,active,selected);
+     if(opacity<1)CGContextEndTransparencyLayer(context);
+@@ -531,11 +552,17 @@ static int weaponClass(const int32_t *s,int i){return i>=0&&i<4&&s[8+i*2]>=1&&s[
+         return;
+     }
+     BOOL mapped=_floating||[_profile[@"swipes"] boolValue];
+-    [self button:TouchUse text:[self latterActorGap]?@"A":([self holdTarget]||[self holdInteractionActive])?label(@"按住交互",@"Hold Interact"):
+-             mapped?DS2TouchActionName([self interactionAction:0]):label(@"交互",@"Interact")
+-             x:.90 y:_dv?.35:.86 w:1.12];
+-    if(!_floating||(_aim&&_dv))[self button:TouchStrike text:_dv&&_aim?label(@"开火",@"Fire"):
+-                     _dv?label(@"拳 / 踩",@"Melee") :label(@"↑ 拳 ↓ 踩",@"↑ Melee ↓ Stomp") x:.085 y:.16 w:1.5];
++    if(!_latterBrilliant||_floating){
++        [self button:TouchUse text:([self holdTarget]||[self holdInteractionActive])?label(@"按住交互",@"Hold Interact"):
++                 mapped?DS2TouchActionName([self interactionAction:0]):label(@"交互",@"Interact")
++                 x:.90 y:_dv?.35:.86 w:1.12];
++    }
++    if(!_floating||(_aim&&_dv)){
++        NSString *strike=_dv&&_aim?label(@"开火",@"Fire"):
++                         _dv?label(@"拳 / 踩",@"Melee"):label(@"↑ 拳 ↓ 踩",@"↑ Melee ↓ Stomp");
++        NSString *interact=_latterBrilliant?[self latterCornerTitle]:nil;
++        [self button:TouchStrike text:interact?:strike x:.085 y:.16 w:1.5];
++    }
+     if([_profile[@"navAlways"] boolValue])[self button:TouchLocator text:label(@"指路",@"Locator") x:.30 y:.12 w:1.42];
+     if([_profile[@"pauseAlways"] boolValue])[self button:TouchPause text:label(@"暂停",@"Pause") x:.69 y:.91 w:1.42];
+     if(!_dv){
+@@ -598,8 +625,18 @@ static int weaponClass(const int32_t *s,int i){return i>=0&&i<4&&s[8+i*2]>=1&&s[
+         TouchControl control=_targets[i].control;
+         if(control==TouchNone||!CGRectContainsPoint(_targets[i].hit,p))continue;
+         if(_savePhase)return (control==TouchSaveHide||(_savePhase==DS2SaveReady&&!_saveHidden))?_targets[i]:(TouchTarget){.control=TouchNone};
+-        if(!_keepingGameplay||(_pane==0&&(control==TouchRig||control==TouchPause||control==TouchPad))||
+-           (control==TouchUse&&[self latterActorGap]))return _targets[i];
++        if(_latterBrilliant&&control==TouchStrike){
++            if(_floating||_expanded||_pane!=0)continue;
++            if([self owns:TouchStrike]||[self owns:TouchUse])return (TouchTarget){.control=TouchNone};
++            // The rectangle stays fixed. Read the current role only on touch-down.
++            if([self latterUseTarget]||[self latterActorGap]){
++                TouchTarget target=_targets[i];
++                target.control=TouchUse;
++                return target;
++            }
++        }
++        if(_latterBrilliant&&!_floating&&control==TouchUse)continue;
++        if(!_keepingGameplay||(_pane==0&&(control==TouchRig||control==TouchPause||control==TouchPad)))return _targets[i];
+     }
+     if(_savePhase)return (TouchTarget){.control=TouchNone};
+     if(_keepingGameplay)return (TouchTarget){.control=_pane!=0?TouchNone:p.x<CGRectGetMidX(self.bounds)?TouchMove:TouchLook};
+diff --git a/ios/Info.plist b/ios/Info.plist
+index d075b32..e260a78 100644
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -45,7 +45,7 @@
+ 	<key>CFBundleShortVersionString</key>
+ 	<string>0.85.3</string>
+ 	<key>CFBundleVersion</key>
+-	<string>31</string>
++	<string>33</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+diff --git a/ios/build_ipa.py b/ios/build_ipa.py
+index 2beb6cf..d088c30 100644
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -65,8 +65,8 @@ for name in ['MarkerPatch-LICENSE.txt', 'MarkerPatch_Logo.png', 'Notices.txt', '
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.85.3-R0.9.3'+suffix+'.ipa')
+-symbols=out/('SomJs-DS2-iOS-R0.9.3'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.85.3-LB-TopLeft-Test'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-LB-TopLeft-Test'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+diff --git a/ios/ds2-help.en.txt b/ios/ds2-help.en.txt
+index 707ab08..97531f5 100644
+--- a/ios/ds2-help.en.txt
++++ b/ios/ds2-help.en.txt
+@@ -35,4 +35,4 @@ SAVE MANAGER
+ Open Saves in the launcher before starting the game. To import, choose one raw .deadspace2saved file and select a slot. Tap an occupied row to share the raw save. When replacing a slot, its previous file is copied into DS2 Save Backups.
+ 
+ Latter_Brilliant compat
+-Select the fixed Latter_Brilliant compat preset in Settings → Control Scheme. Drag anywhere on the left to move. Drag on the right to look, tap once to aim, and tap again to fire. Tap the ammo count to reload or the stasis icon while aiming to use stasis. Swipe up for melee and down to stomp. Tap RIG for equipment, drag it inward to switch weapons, or hold it still and release for Locator. On the ground, Interact presses A when touched and releases it when lifted. Zero-G keeps the existing touch controls for take-off and landing.
++Select the fixed Latter_Brilliant compat preset in Settings → Control Scheme. Drag anywhere on the left to move. Drag on the right to look, tap once to aim, and tap again to fire. Tap the ammo count to reload or the stasis icon while aiming to use stasis. Swipe up for melee and down to stomp. Tap RIG for equipment, drag it inward to switch weapons, or hold it still and release for Locator. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. The role of each touch stays fixed until release. Zero-G keeps the existing touch controls for take-off and landing.
+diff --git a/ios/ds2-help.zh.txt b/ios/ds2-help.zh.txt
+index 8a3f1b6..c9850ce 100644
+--- a/ios/ds2-help.zh.txt
++++ b/ios/ds2-help.zh.txt
+@@ -35,4 +35,4 @@
+ 启动游戏前可点「存档管理」。导入时选择单个 .deadspace2saved 原档，再指定槽位。点已有存档的条目可导出。确认替换前会把旧档备份到 DS2 Save Backups。
+ 
+ Latter_Brilliant compat
+-在「设置 → 操作方式」选择固定预设 Latter_Brilliant compat。左半屏任意处拖动移动，右半屏拖动转视角，轻点瞄准，再轻点开火。点弹药数换弹，瞄准时点静滞标记释放静滞。用上滑近战、下滑踩踏。点 RIG 展开装备，向内拖动可换枪，原地长按后松手指路。地面交互按下即发送 A，松手即释放。无重力沿用触控起飞和降落。
++在「设置 → 操作方式」选择固定预设 Latter_Brilliant compat。左半屏任意处拖动移动，右半屏拖动转视角，轻点瞄准，再轻点开火。点弹药数换弹，瞄准时点静滞标记释放静滞。用上滑近战、下滑踩踏。点 RIG 展开装备，向内拖动可换枪，原地长按后松手指路。地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。一次触摸保持按下时的动作。无重力沿用触控起飞和降落。
+diff --git a/ios/ds2-settings.en.json b/ios/ds2-settings.en.json
+index 60f15f5..9ca90f2 100644
+--- a/ios/ds2-settings.en.json
++++ b/ios/ds2-settings.en.json
+@@ -16,7 +16,7 @@
+         "Controller Only",
+         "Twin Sticks", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu. Latter_Brilliant compat is a fixed touch preset. Grounded Interact sends A while held. Tap the right side to aim or fire.",
++      "note": "Choose either Compact layout or the traditional virtual gamepad. After a controller takes over, hold two fingers on the screen to open the control menu. Latter_Brilliant compat is a fixed touch preset. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. Tap the right side to aim or fire.",
+       "game": "",
+       "kind": "bool",
+       "marker": false,
+diff --git a/ios/ds2-settings.json b/ios/ds2-settings.json
+index 90e3b5a..212d31d 100644
+--- a/ios/ds2-settings.json
++++ b/ios/ds2-settings.json
+@@ -16,7 +16,7 @@
+         "纯手柄",
+         "双摇杆", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "可选两套小巧思或原虚拟手柄。实体手柄接管后隐藏触控，双指长按可恢复触屏。 Latter_Brilliant compat 为固定触屏预设，地面按住交互直接发送 A，右半屏轻点瞄准或开火。",
++      "note": "可选两套小巧思或原虚拟手柄。实体手柄接管后隐藏触控，双指长按可恢复触屏。 Latter_Brilliant compat 为固定触屏预设，地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。右半屏轻点瞄准或开火。",
+       "game": "",
+       "kind": "bool",
+       "marker": false,

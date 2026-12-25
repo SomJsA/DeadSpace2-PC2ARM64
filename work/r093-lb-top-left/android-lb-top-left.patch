@@ -1,0 +1,126 @@
+diff --git a/assets/ds2-settings.json b/assets/ds2-settings.json
+index 932eb55..d8ff723 100644
+--- a/assets/ds2-settings.json
++++ b/assets/ds2-settings.json
+@@ -16,7 +16,7 @@
+         "XInput 手柄（无显示）",
+         "双摇杆", "Latter_Brilliant compat"],
+       "default": 3,
+-      "note": "收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。 Latter_Brilliant compat 为固定触屏预设，地面按住交互直接发送 A，右半屏轻点瞄准或开火。",
++      "note": "收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。 Latter_Brilliant compat 为固定触屏预设，地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。右半屏轻点瞄准或开火。",
+       "game": "",
+       "kind": "bool",
+       "marker": false,
+diff --git a/src/LauncherSettings.java b/src/LauncherSettings.java
+index aeb8f85..502f6b8 100644
+--- a/src/LauncherSettings.java
++++ b/src/LauncherSettings.java
+@@ -350,8 +350,8 @@ final class LauncherSettings {
+                         ?UiLang.t("纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。", "Pure gamepad hides touch controls. Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress is lost.")
+                         :UiLang.t("手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。", "A connected controller hides touch controls and restores them when disconnected. Press Back twice in the game to return to the launcher."));
+                     if(mode==SomProfiles.LATTER_BRILLIANT)
+-                        paragraph(UiLang.t("Latter_Brilliant compat 是固定预设。左半屏拖动移动，右半屏拖动转视角、轻点瞄准或开火。地面交互按下即发送 A，松手即释放。无重力仍用触控起飞和降落。",
+-                            "Latter_Brilliant compat is a fixed preset. Drag on the left to move. Drag on the right to look and tap there to aim or fire. Grounded Interact presses A on touch-down and releases A on lift. Zero-G take-off and landing keep their touch controls."));
++                        paragraph(UiLang.t("Latter_Brilliant compat 是固定预设。左半屏拖动移动，右半屏拖动转视角、轻点瞄准或开火。地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。一次触摸保持按下时的动作。无重力仍用触控起飞和降落。",
++                            "Latter_Brilliant compat is a fixed preset. Drag on the left to move. Drag on the right to look and tap there to aim or fire. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. The role of each touch stays fixed until release. Zero-G take-off and landing keep their touch controls."));
+                     title(UiLang.t("详细设置","Detailed settings"));
+                     field(LauncherSettings.this.findField("sensitivity"));
+                     field(LauncherSettings.this.findField("aimSensitivity"));
+diff --git a/src/SomPad.java b/src/SomPad.java
+index 5cd8615..e9db755 100644
+--- a/src/SomPad.java
++++ b/src/SomPad.java
+@@ -197,6 +197,25 @@ final class SomPad extends TouchPad {
+     private boolean latterActorGap(){
+         return q.latterBrilliant&&screen==0&&keepingGameplay&&!zeroMode&&(touchContext&ENTERED_GAMEPLAY)!=0;
+     }
++    private boolean latterUseTarget(){
++        return q.latterBrilliant&&!keepingGameplay&&!zeroMode&&screen==0&&s[0]!=0&&s[4]==0&&s[21]!=0;
++    }
++    private Contact strikeContact(float x,float y){
++        if(!q.latterBrilliant)return new Contact(STRIKE,x,y);
++        // The corner is one control even when its purpose changes.
++        if(owner(STRIKE)!=null||owner(USE)!=null)return new Contact(NONE,x,y);
++        return new Contact(latterActorGap()||latterUseTarget()?USE:STRIKE,x,y);
++    }
++    private String latterCornerTitle(Contact interact){
++        if(!q.latterBrilliant||owner(STRIKE)!=null)return null;
++        if(interact!=null){
++            if(interact.holdSource==HOLD_USE)return txt("按住交互","Hold Interact");
++            return interact.context!=0?txt("交互","Interact"):"A";
++        }
++        if(latterActorGap())return "A";
++        if(!latterUseTarget())return null;
++        return holdTarget()?txt("按住交互","Hold Interact"):txt("交互","Interact");
++    }
+     private boolean holdTarget(){
+         return !keepingGameplay&&!zeroMode&&screen==0&&s[0]!=0&&s[4]==0&&s[21]!=0&&s[22]==HOLD_MODE;
+     }
+@@ -424,6 +443,12 @@ final class SomPad extends TouchPad {
+         if(q.hidden[STRIKE])return;
+         Contact held=owner(STRIKE);
+         u=q.unit(STRIKE);
++        Contact interact=owner(USE);
++        String title=latterCornerTitle(interact);
++        if(title!=null){
++            art.key(c,q.x[STRIKE],q.y[STRIKE],1.06f*u,1.13f*u,.28f*u,title,false,interact!=null&&interact.bit==A,false);
++            return;
++        }
+         if(q.dv&&(aim||s[3]!=0)){
+             button(c,STRIKE,s[3]!=0?txt("投射","Launch"):txt("开火","Fire"));return;
+         }
+@@ -634,8 +659,11 @@ final class SomPad extends TouchPad {
+         }
+         if(q.navAlways)tag(c,NAV);
+         if(q.pauseAlways)tag(c,PAUSE);
+-        button(c,USE,latterActorGap()?"A":(holdTarget()||holdInteractionActive())?txt("按住交互","Hold Interact"):
+-                (q.swipes||zeroMode)?actionLabel(q.map[0]):txt("交互","Interact"));button(c,TK,s[3]!=0?txt("解除","Release"):txt("念力","Kinesis"));
++        if(!q.latterBrilliant||zeroMode){
++            button(c,USE,(holdTarget()||holdInteractionActive())?txt("按住交互","Hold Interact"):
++                    (q.swipes||zeroMode)?actionLabel(q.map[0]):txt("交互","Interact"));
++        }
++        button(c,TK,s[3]!=0?txt("解除","Release"):txt("念力","Kinesis"));
+         if(!zeroMode){
+             art.opacity=q.alpha[STRIKE];paintStrike(c,u);art.opacity=100;
+             if(standbyReload()&&q.standbyMode==RELOAD_SHOW)button(c,MAG,ammoLabel());
+@@ -735,7 +763,7 @@ final class SomPad extends TouchPad {
+         if(q.gravityButton&&(expanded||zeroMode)&&near(x,y,zeroButtonX(),zeroButtonY(),1.16f,.54f))return new Contact(ZG,x,y);
+         if(q.touch(RIG,x,y))return new Contact(RIG,x,y);
+         if(latterActorGap()&&!expanded){
+-            if(q.touch(USE,x,y))return new Contact(USE,x,y);
++            if(q.touch(STRIKE,x,y))return strikeContact(x,y);
+             if(q.touch(PAUSE,x,y))return new Contact(PAUSE,x,y);
+             return new Contact(x<q.w/2?WALK:LOOK,x,y);
+         }
+@@ -751,8 +779,8 @@ final class SomPad extends TouchPad {
+         if(now()<waitUI)return new Contact(NONE,x,y);
+         if(q.navAlways&&q.touch(NAV,x,y))return new Contact(NAV,x,y);
+         if(q.pauseAlways&&q.touch(PAUSE,x,y))return new Contact(PAUSE,x,y);
+-        if(!zeroMode&&q.touch(STRIKE,x,y))return new Contact(STRIKE,x,y);
+-        if(q.touch(USE,x,y))return new Contact(USE,x,y);
++        if(!zeroMode&&q.touch(STRIKE,x,y))return strikeContact(x,y);
++        if((!q.latterBrilliant||zeroMode)&&q.touch(USE,x,y))return new Contact(USE,x,y);
+         if(q.touch(TK,x,y))return new Contact(TK,x,y);
+         if(standbyReload()&&q.in(MAG,x,y))return ammoContact(x,y);
+         if(aim){
+@@ -960,6 +988,7 @@ final class SomPad extends TouchPad {
+         if(k==ZG){if(!f.drag&&held<700)zeroRigAction();return;}
+         if(k==ZC){if(!f.drag&&held<700)zeroAxis(0,-32767,txt("回正","Recenter"));return;}
+         if(k==STRIKE){
++            if(q.latterBrilliant&&keepingGameplay)return;
+             int swipe=s[3]==0?SomLayout.swipe(f.x-f.sx,f.y-f.sy,.43f*q.u):0;
+             if(q.dv&&s[3]==0&&!aim&&!f.drag&&held<325)swipe=1;
+             flashKind=swipe;flashEnd=now()+360;
+diff --git a/src/UiLang.java b/src/UiLang.java
+index 6de9b58..da87731 100644
+--- a/src/UiLang.java
++++ b/src/UiLang.java
+@@ -69,7 +69,7 @@ final class UiLang {
+     static String note(String id, String zh) {
+         if (!english()) return zh;
+         switch(id) {
+-            case "mode": return "SomJs is the two-finger scheme. DV is the three-finger scheme. Pure gamepad hides touch controls. Latter_Brilliant compat is a fixed touch preset. Grounded Interact sends A while held. Tap the right side to aim or fire.";
++            case "mode": return "SomJs is the two-finger scheme. DV is the three-finger scheme. Pure gamepad hides touch controls. Latter_Brilliant compat is a fixed touch preset. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. Tap the right side to aim or fire.";
+             case "resolution": return "Smart resolution fits the current app surface and keeps the aspect ratio.";
+             case "fps": return "90 and 120 FPS are experimental. Display mode, heat and system scheduling can reduce the actual rate.";
+             case "autoRefresh": return "Requests a matching display mode for the selected frame-rate cap.";
