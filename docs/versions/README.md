@@ -1,5 +1,11 @@
 # 版本记录
 
+## R0.9.5 正式版
+
+Android 构建 **83** 和 iOS 构建 **38** 同步更新到 **0.85.5**。双端修正阴影采样和重复光晕。iOS 还修正光源可见性和部分设备的场景深度精度。
+
+[双端下载](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.5) · [校验值](R0.9.5.json) · [更新说明与日志导出](r0.9.5-release-notes.md) · [中文指南](r0.9.5-guide.zh-Hans.md) · [English guide](r0.9.5-guide.en.md) · [Latter_Brilliant 操作图](../controls/README.md)
+
 ## R0.9.4 正式版
 
 Android 构建 **79** 与 iOS 构建 **34** 同步更新到 **0.85.4**，合并 dev-073 左上角情景交互。Android 修正顶点着色器编译错误，新增游戏震动并更新启动器。[双端下载](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4) · [校验值](R0.9.4.json) · [合并更新说明和黑屏复测](r0.9.4-release-notes.md) · [中文指南](r0.9.4-guide.zh-Hans.md) · [English guide](r0.9.4-guide.en.md)

@@ -6,7 +6,7 @@ from pathlib import Path
 import plistlib
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from latter_brilliant_guide import NAME as GUIDE, offline_page
+from latter_brilliant_guide import offline_page
 from package_ios_i13 import APP, ROOT, checksums, entry
 from package_r085 import guide
 from package_r093 import (ANDROID_CERT, checked_entry, macho_uuid, read_verified,
@@ -134,7 +134,7 @@ def main():
     files = {APK: apk, IPA: ipa, SYMBOLS: symbols, **guides}
     files.update([kit("Android", APK, apk, guides, notes), kit("iOS", IPA, ipa, guides, notes)])
     # Standalone control guides supplement the signed-release kits.
-    files[GUIDE + ".html"] = offline_page()
+    files[f"DS2-{TAG}-Latter-Brilliant.html"] = offline_page(TAG)
     for name, checksum in {
         "DS2-R0.9.4-Latter-Brilliant.zh-Hans.png": "68a2c8d46be7cc2ed41807caf4f1a1ff70f3e6d96c3254b305453bbc140319ba",
         "DS2-R0.9.4-Latter-Brilliant.en.png": "9f88bd90e69a426865d79c66a3fae97daecf4e68b73985f93189376bcebd3b03",

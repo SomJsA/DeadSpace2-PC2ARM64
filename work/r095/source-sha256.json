@@ -1,0 +1,74 @@
+{
+  "from": "R0.9.4",
+  "to": "R0.9.5",
+  "appVersion": "0.85.5",
+  "androidBuild": 83,
+  "iosBuild": 38,
+  "patches": {
+    "android-renderer.patch": {
+      "sha256": "2a87dc753f392a48808ab3d1a03ba94a97f0416ae26a9390c53a084e6a9baaa0",
+      "files": {
+        "d3d9_gl.c": {
+          "before": "f95b25e0925024ca8899eb1c425ad989af16fe8a5fd1cedaa39d91e1edce9465",
+          "after": "b099e1996c7d7450cd79e6d0035614da1305912e05809229dd254dcf0628cd39",
+          "eol": "CRLF"
+        },
+        "d3d9_shader.c": {
+          "before": "cc739ebcc40f8a141f80814cea5e8f435e4401adbfb1176fa0ab717dff35877c",
+          "after": "55f004d272a106b909e37c17c408d1dadc33bb50eb6b3adf7b3ea5b21f8e9f47",
+          "eol": "LF"
+        }
+      }
+    },
+    "ios-renderer.patch": {
+      "sha256": "c25d9478931dd27f54911fe7f118703e23c8c85abad6f04a8188bafc4f994d43",
+      "files": {
+        "ios/host/d3d9_gl.c": {
+          "before": "7e85eb8f7382fb74cb0201f51f080c3770c36d5fc81ad15d7059a87c61b70e89",
+          "after": "2e14e96a0edcd59e0dff07cbc320b1b66bfd331404502ab77e275733c66d2fb7",
+          "eol": "LF"
+        },
+        "ios/host/d3d9_resource.c": {
+          "before": "8f90a97b37419ff59429b54a5ebea47f0a6ac8fe78ce6f02028616f3df1858a6",
+          "after": "4ef6551c0ce726495105f149da14b0d4f8cc18294704488c288861bcf94258f0",
+          "eol": "LF"
+        },
+        "ios/host/d3d9_shader.c": {
+          "before": "73d683e59958dd8c660a12edbe1c163db7084900445aada73cc3a613e5f8d3aa",
+          "after": "1929ed6a64c23212ce679d3edae276554ac3bbe1586c56c2016f44c9e60e5c72",
+          "eol": "LF"
+        },
+        "ios/host/d3d9_thread.inc": {
+          "before": "59f6bba65417c498d3a1005422972749811fbb7acadde0ef8fbe5df103d61212",
+          "after": "dbf76f8e292bef02fbb0c000241941c5329f69b76cf2300da9dbf78b9360eec4",
+          "eol": "LF"
+        }
+      }
+    },
+    "ios-release.patch": {
+      "sha256": "0d5fb9f179d6edcd970bf462e1147bb2fa97291a1ad85570350d53589eb946f2",
+      "files": {
+        "ios/DS2Preferences.m": {
+          "before": "caa0139f6c37675d4c69852f909ad7a1994b9e268e2ed481a907b8e1c3e49ea0",
+          "after": "130f26c10782c26259f3b7ef784fdf0756b75c7752595560b8f66992ade78027",
+          "eol": "LF"
+        },
+        "ios/Info.plist": {
+          "before": "6bd11b2fb6523d479648706ade59dbcf4d3f43f38cade75840a2f4f7866ac782",
+          "after": "6855d39a75d8fdfd84f89f49fd4d17ba9792b8daa69525e741d473a327e1e9c1",
+          "eol": "LF"
+        },
+        "ios/build_ipa.py": {
+          "before": "cd71400cc186141af44e7cacc2c43db5475860df6737501a324d694660ff0fcc",
+          "after": "c3c0506391c782987245ef1827d7a5a2cf6ab848a4b37e1811e19d3a28494825",
+          "eol": "LF"
+        },
+        "ios/ios_main.m": {
+          "before": "5495493f986ad083127e8c7150ffc71eafe2800fd985f8ba0363f3f2c9551668",
+          "after": "a46e67157195a2b98645497b5731631c9507bda9c997bb2bcff9c5bdb78a1bf2",
+          "eol": "LF"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Latter_Brilliant compat
 
-[中文一图版 PNG](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.4/DS2-R0.9.4-Latter-Brilliant.zh-Hans.png) · [English PNG](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.4/DS2-R0.9.4-Latter-Brilliant.en.png) · [离线交互指南 / Offline interactive guide](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.4/DS2-R0.9.4-Latter-Brilliant.html)
+[中文一图版 PNG](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.5/DS2-R0.9.5-Latter-Brilliant.zh-Hans.png) · [English PNG](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.5/DS2-R0.9.5-Latter-Brilliant.en.png) · [离线交互指南 / Offline interactive guide](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/download/R0.9.5/DS2-R0.9.5-Latter-Brilliant.html)
 
 ## 中文
 
@@ -12,7 +12,7 @@
 
 下载 HTML 后用浏览器打开，切换左上角的四种状态，查看对应动作和按键示意。页面支持中英切换，可离线查看。设备比例和安全区域会影响实际按键位置。体感操作暂未接入。
 
-[安装、导入、存档及黑屏复测](../versions/r0.9.4-guide.zh-Hans.md) · [R0.9.4 正式版](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4)
+[安装、导入、存档及黑屏复测](../versions/r0.9.5-guide.zh-Hans.md) · [R0.9.5 正式版](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.5)
 
 ## English
 
@@ -24,4 +24,4 @@ On **Android**, open **Game settings → Controls → Control scheme**. On **iOS
 
 Open the downloaded HTML in a browser to preview each of the four states. You can switch languages and read the guide offline. The actual button positions vary with your screen and safe areas. Motion controls are pending.
 
-[Installation, imports, saves and black-screen checks](../versions/r0.9.4-guide.en.md) · [R0.9.4 Official Release](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4)
+[Installation, imports, saves and black-screen checks](../versions/r0.9.5-guide.en.md) · [R0.9.5 Official Release](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.5)

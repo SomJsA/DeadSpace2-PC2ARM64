@@ -1,0 +1,2 @@
+# Preserve CRLF and the leading context character in unified diffs.
+*.patch -text whitespace=cr-at-eol,-blank-at-eol,-space-before-tab

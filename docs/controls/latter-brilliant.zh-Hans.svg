@@ -22,7 +22,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",A
 
 <rect x="49" y="39" width="72" height="14" fill="url(#slant)"/>
 <text class="head" x="140" y="54" fill="#71efe1" font-size="23" font-weight="700" text-anchor="start" letter-spacing="1.5">DEADSPACE2PORT   /   触控指南</text>
-<text class="mono" x="1070" y="54" fill="#b5cbd3" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0.5">R0.9.4    ANDROID  +  iOS</text>
+<text class="mono" x="1070" y="54" fill="#b5cbd3" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0.5">R0.9.5    ANDROID  +  iOS</text>
 <text class="head" x="46" y="128" fill="#f3f8fb" font-size="67" font-weight="700" text-anchor="start" letter-spacing="-1.1">Latter_Brilliant compat</text>
 <path d="M893.0 82H1061.0l9 9V121l-9 9H893.0l-9 -9V91Z" stroke="#71efe1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#0b232c" />
 <text class="body" x="977" y="113.14" fill="#71efe1" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">测试方案</text>
@@ -205,5 +205,5 @@ text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",A
 <path d="M50 1694L1070 1694" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
 <text class="body" x="50" y="1746" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">固定触控预设。体感未接入，按键位置随屏幕比例略有不同。</text>
 <text class="mono" x="50" y="1792" fill="#8aaab5" font-size="20" font-weight="600" text-anchor="start" letter-spacing="1.1">SOMJSA   /   DEADSPACE2-PC2ARM64</text>
-<text class="body" x="1070" y="1792" fill="#71efe1" font-size="20" font-weight="600" text-anchor="end" letter-spacing="1">0.85.4    /    简体中文</text>
+<text class="body" x="1070" y="1792" fill="#71efe1" font-size="20" font-weight="600" text-anchor="end" letter-spacing="1">0.85.5    /    简体中文</text>
 </svg>

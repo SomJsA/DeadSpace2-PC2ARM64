@@ -1,0 +1,243 @@
+--- a/d3d9_gl.c
++++ b/d3d9_gl.c
+@@ -1402,6 +1402,73 @@
+     if(option>1u) return original;
+     return (original&~0x400000u) | (option<<22);
+ }
++/* The additive L8 halo sometimes arrives twice, immediately back to back.
++ * Restrict this to the overscan orange quad and its exact shader/state pair.
++ * The key is render-thread local like draw_calls. Keep a copy of the vertex
++ * bytes because both submissions may use the same dynamic buffer. */
++typedef struct {
++    uintptr_t device, target, texture;
++    uint32_t frame, image, color, sampler, viewport[4], ss[14];
++    float tint[4], projection[4], pixel[4], quad[4][4];
++} ds2_glow_key;
++
++static ds2_glow_key ds2_last_glow;
++static uint64_t ds2_glow_draw;
++
++static int ds2_duplicate_glow(d3d_device *d, const d3d_shader *vs, const d3d_shader *ps)
++{
++    const uint32_t *rs = d->st.rs, *ss = d->st.ss[0], *vp = d->st.viewport;
++    const float *tint = d->st.vs_f[0];
++    if (rs[27]!=1 || rs[19]!=5 || rs[20]!=2 || rs[171]!=1 || rs[168]!=15 ||
++        tint[0]!=1.0f || tint[1]!=0.3f || tint[2]!=0.0f || !(tint[3]>0 && tint[3]<=0.3f) ||
++        rs[7] || rs[14] || rs[52] || rs[174] || rs[194] || ss[11] || rs[22]!=1 ||
++        rs[15]!=1 || rs[24]!=1 || rs[25]!=5 || rs[206]!=1 || rs[207]!=2 ||
++        rs[208]!=1 || rs[209]!=1 || ss[5]!=2 || ss[6]!=2 || ss[1]!=1 || ss[2]!=1)
++        return 0;
++    const d3d_texture *tex = (const d3d_texture *)d->st.textures[0];
++    const d3d_surface *target = d->rt[0];
++    const d3d_buffer *b = (const d3d_buffer *)d->st.streams[0];
++    const uint32_t off = d->st.stream_offset[0];
++    if (!tex || tex->format!=50 || tex->width!=128 || tex->height!=128 || !unit_tex[0] ||
++        !target || target->format!=21 || d->rt[1] || d->rt[2] || d->rt[3] || !fb_color[0].tex ||
++        vp[0] || vp[1] || vp[2]!=target->width || vp[3]!=target->height ||
++        !b || d->st.stream_stride[0]!=16 || (uint64_t)off+64>b->size || !BUF_RT(b)->rt_shadow ||
++        shader_tag(vs)!=0x5e6c266du || shader_tag(ps)!=0x6be5c2e1u)
++        return 0;
++
++    ds2_glow_key key;
++    memset(&key,0,sizeof key);
++    float (*v)[4] = key.quad;
++    memcpy(v,(const uint8_t *)GPTR(BUF_RT(b)->rt_shadow)+off,sizeof key.quad);
++    if (!(v[1][0]-v[0][0]>2.0f && v[0][1]-v[2][1]>2.0f) ||
++        v[0][0]!=v[2][0] || v[1][0]!=v[3][0] || v[0][1]!=v[1][1] || v[2][1]!=v[3][1])
++        return 0;
++    for (unsigned i=0; i<4; ++i)
++        if (v[i][2]!=(float)(i&1u) || v[i][3]!=(float)(i>>1)) return 0;
++
++    key.device = (uintptr_t)d;
++    key.target = (uintptr_t)target;
++    key.texture = (uintptr_t)tex;
++    key.frame = d->frame;
++    key.image = unit_tex[0];
++    key.color = fb_color[0].tex;
++    key.sampler = unit_sampler[0];
++    memcpy(key.viewport,vp,sizeof key.viewport);
++    memcpy(key.ss,ss,sizeof key.ss);
++    /* These are all the non-literal constants used by the two shaders. */
++    memcpy(key.tint,tint,sizeof key.tint);
++    memcpy(key.projection,d->st.vs_f[1],sizeof key.projection);
++    memcpy(key.pixel,d->st.vs_f[4],sizeof key.pixel);
++    if (ds2_glow_draw && draw_calls==ds2_glow_draw+1 &&
++        !memcmp(&key,&ds2_last_glow,sizeof key)) {
++        ds2_glow_draw = 0;
++        return 1;
++    }
++    memcpy(&ds2_last_glow,&key,sizeof key);
++    ds2_glow_draw = draw_calls;
++    return 0;
++}
++
+ static int gl_draw(d3d_device *d, uint32_t primitive, uint32_t start_vertex, uint32_t vertex_count,
+     uint32_t prim_count, int indexed, uint32_t base_vertex, uint32_t start_index, uint32_t min_index,
+     const void *up_vertices, uint32_t up_stride, uint32_t up_vertex_bytes, const void *up_indices, int up_index32)
+@@ -1893,7 +1960,9 @@
+     } else {
+         GLint draw_start = local_streams ? 0 : (GLint)start_vertex;
+         if (instances) glDrawArraysInstanced(mode, draw_start, (GLsizei)vertex_count, (GLsizei)instances);
+-        else glDrawArrays(mode, draw_start, (GLsizei)vertex_count);
++        else if (!(primitive==5 && vertex_count==4 && !start_vertex && !up_vertices &&
++                   ps_samplers==1 && !vs_samplers && ds2_duplicate_glow(d,vs,ps)))
++            glDrawArrays(mode, draw_start, (GLsizei)vertex_count);
+     }
+     if(ps && ps->size==3472 && shader_tag(ps)==0xf1b34f9bu) ++ds2_fxaa_draws;
+     /* GL errors stay set until read: present checks once per frame, a traced
+@@ -1989,6 +2058,7 @@
+ void d3d_gl_clear_rects(d3d_device *d, uint32_t count, const int32_t *rects, uint32_t flags, uint32_t color, float z,
+     uint32_t stencil)
+ {
++    ds2_glow_draw = 0;
+     raster_state_valid = 0;
+     d3d_gl_bind_targets(d);
+     if (tracing(d)) void_log("[trace] clear flags %X color %08X z %g stencil %u rects %u", flags, color, z, stencil, count);
+@@ -2058,6 +2128,7 @@
+ /* -------------------------------------------------------- blits and reads */
+ static void gl_blit(d3d_surface *src, const uint32_t *sr, d3d_surface *dst, const uint32_t *dr, uint32_t filter)
+ {
++    ds2_glow_draw = 0;
+     raster_state_valid = 0;
+     if (RDEV && tracing(RDEV)) {
+         GLboolean cm[4];
+@@ -2231,6 +2302,7 @@
+ 
+ static void gl_fill(d3d_surface *dst, const uint32_t *r, uint32_t color)
+ {
++    ds2_glow_draw = 0;
+     raster_state_valid = 0;
+     uint32_t scaled[4];
+     d3d_surface *target = RDEV ? ui_surface(RDEV, dst) : dst;
+@@ -2362,6 +2434,7 @@
+     trace_before = NULL;
+     trace_before_w = trace_before_h = trace_seq = 0;
+     dump_requested = 0;
++    ds2_glow_draw = 0;
+     draw_calls = swap_ns = 0;
+     vb_upload_calls = vb_upload_bytes = vb_upload_frame_bytes = vb_upload_peak_bytes = vb_sparse_calls = vb_sparse_saved = 0;
+     depth_trace_remaining = 0;
+--- a/d3d9_shader.c
++++ b/d3d9_shader.c
+@@ -370,6 +370,78 @@
+     return out;
+ }
+ 
++/* The top-down render target already matches y orientation. D3D9's VPOS
++ * counts pixel centres from (0,0), while gl_FragCoord starts at (0.5,0.5).
++ * Leave fragment depth, reciprocal w, projected UVs and vertex position alone. */
++static char *ds2_vpos_pixel_center(char *text)
++{
++    static const char input[] = "vec4 ps_vPos = vec4(gl_FragCoord.x, (gl_FragCoord.y * vposFlip.x) + vposFlip.y, gl_FragCoord.z, gl_FragCoord.w);";
++    static const char adjust[] = "\n\tps_vPos.xy -= vec2(0.5);";
++    const char *decl = text ? strstr(text, input) : NULL;
++    if (!decl || strstr(text, adjust)) return text;
++    size_t split = (size_t)(decl - text) + sizeof input - 1;
++    size_t size = strlen(text);
++    char *out = (char *)malloc(size + sizeof adjust);
++    if (!out) return text;
++    memcpy(out, text, split);
++    memcpy(out + split, adjust, sizeof adjust - 1);
++    memcpy(out + split + sizeof adjust - 1, text + split, size + 1 - split);
++    free(text);
++    return out;
++}
++
++/* These DS2 shaders interpolate the W/X and Y/Z depth tests from a
++ * DF24 Fetch4 footprint.  GLES 3.0 has no textureGather.  The guest
++ * offsets its point read by half a texel and takes fract(uv*size-0.5)
++ * as its interpolation weight.  sample00 is therefore floor(read)-1.
++ * Stay on the original route for a different program or texture. */
++static char *ds2_df24_patch(char *text)
++{
++    if (!text || strstr(text, "vec4 ds2DF24(") || !strstr(text, "uniform sampler2D ps_s0;") ||
++        !strstr(text, "vec4 ps_vPos = ") || !strstr(text, "texture2D(ps_s1, "))
++        return text;
++    const int single = strstr(text, "ps_r3 = ps_r2.xxxx + -ps_r3;") &&
++                       strstr(text, "ps_r2.xz = (ps_r2.zz * ps_r2.xw) + ps_r3.wx;") &&
++                       strstr(text, "ps_r2.yz = fract(ps_r2.yz);");
++    const int multi = strstr(text, "ps_r6 = -ps_r6 + ps_r0.xxxx;") &&
++                      strstr(text, "ps_r0.xz = (ps_r0.zz * ps_r6.yz) + ps_r6.wx;") &&
++                      strstr(text, "ps_r0.yz = fract(ps_r0.yz);");
++    const int mask = strstr(text, "ps_r1 = ps_r0.xxxx + -ps_r1;") &&
++                     strstr(text, "ps_r0.xz = (ps_r0.zz * ps_r0.xw) + ps_r1.wx;") &&
++                     strstr(text, "ps_r0.yz = fract(ps_r0.yz);");
++    if (!single && !multi && !mask) return text;
++    const char *read = "texture2D(ps_s0, ";
++    const char *call = "ds2DF24(";
++    const char *head = text, *at;
++    int count = 0;
++    for (at = text; (at = strstr(at, read)); at += strlen(read)) ++count;
++    if (count != (multi ? 5 : 1) || !strstr(text, "void main()")) return text;
++    char *body = (char *)malloc(strlen(text)+1);
++    if (!body) return text;
++    char *w = body;
++    while ((at = strstr(head, read))) {
++        memcpy(w, head, (size_t)(at - head)); w += at - head;
++        memcpy(w, call, strlen(call)); w += strlen(call);
++        head = at + strlen(read);
++    }
++    strcpy(w, head);
++    const char *helper =
++        "highp vec4 ds2DF24(highp vec2 uv) {\n"
++        " if ((vpSrgb & 131072) == 0) return texture2D(ps_s0, uv);\n"
++        " highp ivec2 size0 = textureSize(ps_s0, 0);\n"
++        " highp ivec2 p = ivec2(floor(uv * vec2(size0)));\n"
++        " highp ivec2 hi = clamp(p, ivec2(0), size0 - ivec2(1));\n"
++        " highp ivec2 lo = clamp(p - ivec2(1), ivec2(0), size0 - ivec2(1));\n"
++        " return vec4(texelFetch(ps_s0, ivec2(hi.x,lo.y), 0).r,\n"
++        "             texelFetch(ps_s0, ivec2(lo.x,hi.y), 0).r,\n"
++        "             texelFetch(ps_s0, hi, 0).r, texelFetch(ps_s0, lo, 0).r);\n"
++        "}\n";
++    char *out = insert_before(body,"void main()",helper);
++    free(body);
++    free(text);
++    return out;
++}
++
+ static char *patch_source(const char *original, int pixel)
+ {
+     char *out;
+@@ -385,8 +457,9 @@
+         free(fixed);
+         char *srgb = fix_srgb_reads(shadow);
+         free(shadow);
+-        out = patch_shader(srgb, 1);
++        out = ds2_vpos_pixel_center(patch_shader(srgb, 1));
+         free(srgb);
++        out = ds2_df24_patch(out);
+     }
+     /* Gather needs 3.10, and linked stages (including fixed-function halves) must agree. */
+     if (!strncmp(out, "#version 300 es", 15)) memcpy(out, "#version 310 es", 15);
+@@ -666,6 +739,7 @@
+     float last_half[2];
+     int last_alpha_func;
+     float last_alpha_ref;
++    int ds2_df24; /* Filter program can consume D3D9 Fetch4 on s0. */
+     uint32_t last_srgb;           /* GL starts vpSrgb at zero */
+     uint32_t uploaded_generation;
+     struct program *next;
+@@ -1169,6 +1243,7 @@
+     p->loc_alpha_func = glGetUniformLocation(p->gl, "vpAlphaFunc");
+     p->loc_alpha_ref = glGetUniformLocation(p->gl, "vpAlphaRef");
+     p->loc_srgb = glGetUniformLocation(p->gl, "vpSrgb");
++    p->ds2_df24 = ps && ps->source && strstr(ps->source, "vec4 ds2DF24(") != NULL;
+     if (p->loc_flip >= 0) glUniform1f(p->loc_flip, -1.0f);
+     /* Render targets already store D3D's top-down rows; VPOS needs no second flip. */
+     GLint vpos = glGetUniformLocation(p->gl, "vposFlip");
+@@ -1297,6 +1372,15 @@
+         glUniform1f(p->loc_alpha_ref, alpha_ref);
+         p->last_alpha_ref = alpha_ref;
+     }
++    /* vpSrgb bits 0..15 and 16 retain their original meanings. */
++    if (p->ds2_df24) {
++        const d3d_texture *t = (const d3d_texture *)dev->st.textures[0];
++        if (t && t->format == FOURCC('D','F','2','4') && t->target == GL_TEXTURE_2D &&
++            dev->st.ss[0][8] == FOURCC('G','E','T','4')) {
++            srgb |= 1u << 17;
++
++        }
++    }
+     if (p->loc_srgb >= 0 && p->last_srgb != srgb) {
+         glUniform1i(p->loc_srgb, (GLint)srgb);
+         p->last_srgb = srgb;

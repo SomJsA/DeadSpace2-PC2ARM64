@@ -2,7 +2,9 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[R0.9.4 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4) · [R0.9.4 校验值](docs/versions/R0.9.4.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R0.9.5 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.5) · [R0.9.5 校验值](docs/versions/R0.9.5.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+
+**R0.9.5 光影更新**　双端改善人物阴影和问诊室偶发的橙闪。iOS 还修正了手电、壁灯光晕及部分玻璃后的亮暗断层。沿用原设置即可。[更新说明与日志导出](docs/versions/r0.9.5-release-notes.md)
 
 ## 上游与致谢
 
@@ -12,7 +14,7 @@
 
 ## 正版游戏数据与安装
 
-程序本身不包含《死亡空间 2》的游戏数据。请从你自己的正版 PC 游戏拷贝中复制 `game` 目录，目录中应包含 `DS2DAT*.DAT` 和 `movies`。Android 首次安装后，在启动器中在「游戏数据 → 选择原目录」选中这个目录，再点「导入到本机 → 完整导入」并等待校验完成。iOS 将 `game` 放入 LiveContainer 的 DS2 文件夹，或在启动器中选择该目录。
+程序本身不包含《死亡空间 2》的游戏数据。请从你自己的正版 PC 游戏拷贝中复制 `game` 目录，目录中应包含 `DS2DAT*.DAT` 和 `movies`。Android 首次安装后，在启动器中点「游戏数据 → 选择原目录」选中这个目录，再点「导入到本机 → 完整导入」并等待校验完成。iOS 将 `game` 放入 LiveContainer 的 DS2 文件夹，或在启动器中选择该目录。
 
 可选的 Severed DLC 使用 [SomJs 改进版 Severed Installer](https://github.com/SomJsA/DS2-Severed-Installer)。仍需先准备你自己的正版本体文件，DLC 安装器不会替代正版游戏拷贝。
 
@@ -22,7 +24,7 @@
 
 安装 ARM64 APK，启动 **DeadSpace2Port**，选择包含 DAT 文件和 `movies` 的 `game` 文件夹。启动器支持导入游戏数据、存档管理、诊断导出、中文和 English 切换。更新时直接覆盖安装同一应用 ID。
 
-**Android 黑屏复测**　确认首页显示 **0.85.4 (79)**，沿用原画质启动。还有声音但画面全黑时，两秒内按两次系统返回，点「导出诊断包」，选本次运行并「保存到下载」。请在再次启动前私下发送 `DS2-log-*.zip`，附机型、系统、时间及黑屏阶段。
+**Android 黑屏复测**　确认首页显示 **0.85.5 (83)**，沿用原画质启动。还有声音但画面全黑时，两秒内按两次系统返回，点「导出诊断包」，选本次运行并「保存到下载」。请在再次启动前私下发送 `DS2-log-*.zip`，附机型、系统、时间及黑屏阶段。
 
 **游戏震动**　Android 首页可开关，默认关闭。在「游戏设置 → 震动」调节强度和输出。掌机无震感时试「仅机身」，先测试再保存。
 
@@ -46,9 +48,11 @@
 
 [Latter_Brilliant compat 中文操作图与交互指南](docs/controls/README.md#中文)
 
-按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.4 中文指南](docs/versions/r0.9.4-guide.zh-Hans.md) 和 [R0.9.4 English guide](docs/versions/r0.9.4-guide.en.md)。
+按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.5 中文指南](docs/versions/r0.9.5-guide.zh-Hans.md) 和 [R0.9.5 English guide](docs/versions/r0.9.5-guide.en.md)。
 
 ## English
+
+**R0.9.5 lighting update** Both platforms improve character shadows and address an intermittent orange flash. iOS also restores flashlight and wall lamp glows and improves the view through glass. Keep your current settings. [Release notes and log export](docs/versions/r0.9.5-release-notes.md)
 
 ### Official game data and installation
 
@@ -60,7 +64,7 @@ The port depends on function locations and data layouts from supported official 
 
 ### Android troubleshooting
 
-**Black screen** Check for **0.85.4 (79)** and keep your existing settings. If you hear audio but have no picture, press Back twice within two seconds. Tap **Export diagnostics**, select that session and tap **Downloads** before starting another game. Send `DS2-log-*.zip` privately with the phone model, OS, time and affected stage.
+**Black screen** Check for **0.85.5 (83)** and keep your existing settings. If you hear audio but have no picture, press Back twice within two seconds. Tap **Export diagnostics**, select that session and tap **Downloads** before starting another game. Send `DS2-log-*.zip` privately with the phone model, OS, time and affected stage.
 
 **Game vibration** The Android home switch defaults to off. Open **Game settings → Rumble** to choose the output and strength. On handhelds try **Device only**, test the pulse and save.
 
@@ -84,4 +88,4 @@ The Save Manager imports and exports raw `.deadspace2saved` files. Android also 
 
 [Latter_Brilliant compat quick reference and interactive guide](docs/controls/README.md#english)
 
-See the [R0.9.4 English guide](docs/versions/r0.9.4-guide.en.md) and [known issues and log export](docs/versions/r0.9.4-release-notes.md#known-issues-and-diagnostic-reports).
+See the [R0.9.5 English guide](docs/versions/r0.9.5-guide.en.md) and [known issues and log export](docs/versions/r0.9.5-release-notes.md#known-issues-and-diagnostic-reports).
