@@ -1,0 +1,59 @@
+{
+  "tag": "R0.9.4",
+  "title": "R0.9.4 正式版",
+  "version": "0.85.4",
+  "channel": "stable",
+  "displayName": "DeadSpace2Port",
+  "incorporates": "dev-073",
+  "android": {
+    "packageId": "com.somjs.ds2.android",
+    "build": 79,
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "nativeSha256": "921024cd0088f1609678ec76cc8b11856b23df3a5d1a25c42af1950a67511495",
+    "testPresetAssertions": 45,
+    "identicalPayloadToBuild": 78,
+    "gameVibrationDefault": false
+  },
+  "ios": {
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "build": 34,
+    "uuid": "70130BF2-C189-3BDF-87A8-2C66E83EDC89",
+    "controlsVerifiedOn": "dev-073 (33)",
+    "controlObjectUnchanged": true
+  },
+  "testControlScheme": "Latter_Brilliant compat",
+  "files": {
+    "SomJs-DS2-Android-arm64-0.85.4.apk": {
+      "bytes": 43541917,
+      "sha256": "1dd38ddd5b5b410ceb675bf3e3e4e64cf80eb43d05fc3f476c36c67c715cea83"
+    },
+    "SomJs-DS2-arm64-iOS-0.85.4-R0.9.4-LC.ipa": {
+      "bytes": 33875423,
+      "sha256": "7490caf693379851ad78ea4e09bd216c3ce718700c5057531b412dca3155e2b2"
+    },
+    "SomJs-DS2-iOS-R0.9.4-LC-symbols.zip": {
+      "bytes": 36897475,
+      "sha256": "d415e8ffb3b6eee9c7affd74e00832c9c04e55d8d206772e2e02a0fed6307b14"
+    },
+    "DS2-R0.9.4-Guide.en.html": {
+      "bytes": 10392,
+      "sha256": "8c58576df970c63be5f087b3f85b72a0c4a3d7986f968f8ee8bad8eadcb9bb5f"
+    },
+    "DS2-R0.9.4-Guide.zh-Hans.html": {
+      "bytes": 8580,
+      "sha256": "57b372cbaaf0dbed130ae7f37f231e0eb1b43edf28d9a600764a1ae5de069b5c"
+    },
+    "SomJs-DS2-Android-R0.9.4-Tester.zip": {
+      "bytes": 43553846,
+      "sha256": "81f712cbe02c7e201e246560ac7d90f66e64ada2dc0983a29d537a4847699e75"
+    },
+    "SomJs-DS2-iOS-R0.9.4-Tester.zip": {
+      "bytes": 33887370,
+      "sha256": "1e6d1ef718db1b833d1a6af0cb4a88efe35a5f868f1c6a25ab816e45e53571e5"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 697,
+      "sha256": "fb6c3452459801005f50330ffc151657f1db313a4cd89d5608040890c50a0910"
+    }
+  }
+}

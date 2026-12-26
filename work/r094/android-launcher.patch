@@ -1,0 +1,2734 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 71aca72..9c0c74b 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -7,6 +7,7 @@
+ 
+     <!-- Only for the optional Wi-Fi import page: a local listening socket. -->
+     <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.VIBRATE" />
+     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+ 
+     <application
+diff --git a/assets/ds2-settings.json b/assets/ds2-settings.json
+index d8ff723..d9a9a45 100644
+--- a/assets/ds2-settings.json
++++ b/assets/ds2-settings.json
+@@ -1,875 +1 @@
+-{
+-  "version": 40,
+-  "items": [
+-    {
+-      "id": "mode",
+-      "title": "操作方式",
+-      "section": "操控",
+-      "values": [
+-        3,
+-        4,
+-        5,
+-        2, 7],
+-      "labels": [
+-        "SomJs小巧思",
+-        "DV机小巧思",
+-        "XInput 手柄（无显示）",
+-        "双摇杆", "Latter_Brilliant compat"],
+-      "default": 3,
+-      "note": "收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。 Latter_Brilliant compat 为固定触屏预设，地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。右半屏轻点瞄准或开火。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": true
+-    },
+-    {
+-      "id": "resolution",
+-      "title": "分辨率",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        540,
+-        720,
+-        900,
+-        1080
+-      ],
+-      "labels": [
+-        "原生 1∶1",
+-        "智能 540p",
+-        "智能 720p",
+-        "智能 900p",
+-        "智能 1080p"
+-      ],
+-      "default": 720,
+-      "note": "原生匹配应用窗口。智能按屏幕比例适配，数字为基础短边上限。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": true
+-    },
+-    {
+-      "id": "fps",
+-      "title": "帧率",
+-      "section": "显示",
+-      "values": [
+-        30,
+-        45,
+-        60,
+-        90,
+-        120
+-      ],
+-      "labels": [
+-        "30 FPS",
+-        "45 FPS",
+-        "60 FPS",
+-        "90 FPS（实验）",
+-        "120 FPS（实验）"
+-      ],
+-      "default": 30,
+-      "note": "90 / 120 帧为实验档。超出屏幕能力会降档，实际帧率受温度、系统与画质影响。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": true
+-    },
+-    {
+-      "id": "autoRefresh",
+-      "title": "自动匹配刷新率",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "仅游戏窗口生效。优先匹配整数倍，45 帧优先请求 90 Hz。关闭后由系统选择。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "vsync",
+-      "title": "垂直同步",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "建议开启。关闭时请求取消 EGL 同步等待，仍保留限帧。系统合成与驱动可能继续同步。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "fxaa",
+-      "title": "抗锯齿",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        1,
+-        2
+-      ],
+-      "labels": [
+-        "关",
+-        "FXAA",
+-        "SMAA 1×"
+-      ],
+-      "default": 1,
+-      "note": "FXAA 更柔和，SMAA 1× 侧重斜边。超采样与锐化在全部设置项的显示组。",
+-      "game": "QualityOptions.EdgeAA",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": true
+-    },
+-    {
+-      "id": "af",
+-      "title": "各向异性过滤",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        2,
+-        4,
+-        8,
+-        16
+-      ],
+-      "labels": [
+-        "游戏默认",
+-        "2×",
+-        "4×",
+-        "8×",
+-        "16×"
+-      ],
+-      "default": 0,
+-      "note": "改善斜视地面与墙面的纹理清晰度，倍率受设备支持限制。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "Shadows",
+-      "title": "阴影",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "低",
+-        "高"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Shadows",
+-      "kind": "int",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "ShaderQuality",
+-      "title": "着色质量",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "低",
+-        "高"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.ShaderQuality",
+-      "kind": "int",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "HighLightQuality",
+-      "title": "高质量光照",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.HighLightQuality",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Decals",
+-      "title": "表面贴花",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Decals",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Bloom",
+-      "title": "泛光",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Bloom",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Glow",
+-      "title": "发光",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Glow",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "DoF",
+-      "title": "景深",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.DoF",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Blur",
+-      "title": "画面模糊",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Blur",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "ActorMotionBlur",
+-      "title": "角色动态模糊",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.ActorMotionBlur",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Distortion",
+-      "title": "扭曲效果",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Distortion",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "Flare",
+-      "title": "镜头光晕",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.Flare",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "ManipColor",
+-      "title": "色彩处理",
+-      "section": "图像细节",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "QualityOptions.ManipColor",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "subtitles",
+-      "title": "字幕",
+-      "section": "声音与字幕",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "Audio.Subtitles",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "MusicVol",
+-      "title": "音乐",
+-      "section": "声音与字幕",
+-      "values": [
+-        0,
+-        10,
+-        20,
+-        30,
+-        40,
+-        50,
+-        60,
+-        70,
+-        80,
+-        90,
+-        100
+-      ],
+-      "labels": [
+-        "0%",
+-        "10%",
+-        "20%",
+-        "30%",
+-        "40%",
+-        "50%",
+-        "60%",
+-        "70%",
+-        "80%",
+-        "90%",
+-        "100%"
+-      ],
+-      "default": 100,
+-      "note": "",
+-      "game": "Audio.MusicVol",
+-      "kind": "pct",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "SFXVol",
+-      "title": "音效",
+-      "section": "声音与字幕",
+-      "values": [
+-        0,
+-        10,
+-        20,
+-        30,
+-        40,
+-        50,
+-        60,
+-        70,
+-        80,
+-        90,
+-        100
+-      ],
+-      "labels": [
+-        "0%",
+-        "10%",
+-        "20%",
+-        "30%",
+-        "40%",
+-        "50%",
+-        "60%",
+-        "70%",
+-        "80%",
+-        "90%",
+-        "100%"
+-      ],
+-      "default": 100,
+-      "note": "",
+-      "game": "Audio.SFXVol",
+-      "kind": "pct",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "VoiceVol",
+-      "title": "语音",
+-      "section": "声音与字幕",
+-      "values": [
+-        0,
+-        10,
+-        20,
+-        30,
+-        40,
+-        50,
+-        60,
+-        70,
+-        80,
+-        90,
+-        100
+-      ],
+-      "labels": [
+-        "0%",
+-        "10%",
+-        "20%",
+-        "30%",
+-        "40%",
+-        "50%",
+-        "60%",
+-        "70%",
+-        "80%",
+-        "90%",
+-        "100%"
+-      ],
+-      "default": 100,
+-      "note": "",
+-      "game": "Audio.VoiceVol",
+-      "kind": "pct",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "sensitivity",
+-      "title": "滑动视角灵敏度",
+-      "section": "操控",
+-      "values": [
+-        50,
+-        75,
+-        100,
+-        125,
+-        150,
+-        175,
+-        200,
+-        250,
+-        300,
+-        400,
+-        500,
+-        750,
+-        1000,
+-        1250,
+-        1500
+-      ],
+-      "labels": [
+-        "50%",
+-        "75%",
+-        "100%",
+-        "125%",
+-        "150%",
+-        "175%",
+-        "200%",
+-        "250%",
+-        "300% · 实验",
+-        "400% · 实验",
+-        "500% · 实验",
+-        "750% · 实验",
+-        "1000% · 实验",
+-        "1250% · 实验",
+-        "1500% · 实验"
+-      ],
+-      "default": 100,
+-      "note": "调节右半屏视角的基础响应，三个触控方案共用。300%以上采用软化曲线，仍会明显加快。无重力状态沿用此值。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "opacity",
+-      "title": "屏幕按键不透明度",
+-      "section": "操控",
+-      "values": [
+-        25,
+-        40,
+-        55,
+-        70,
+-        85,
+-        100
+-      ],
+-      "labels": [
+-        "25%",
+-        "40%",
+-        "55%",
+-        "70%",
+-        "85%",
+-        "100%"
+-      ],
+-      "default": 100,
+-      "note": "",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "invertX",
+-      "title": "反转水平视角",
+-      "section": "操控",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 0,
+-      "note": "",
+-      "game": "Control.InvertX",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "invertY",
+-      "title": "反转垂直视角",
+-      "section": "操控",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 0,
+-      "note": "",
+-      "game": "Control.InvertY",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "assist",
+-      "title": "辅助瞄准",
+-      "section": "操控",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "",
+-      "game": "Control.AimAssistEnabled",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "history",
+-      "title": "摇杆输入历史修正",
+-      "section": "补丁选项",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 1,
+-      "note": "改善摇杆回中后的输入残留。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "abxy",
+-      "title": "交换 ABXY 按键",
+-      "section": "补丁选项",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 0,
+-      "note": "同步交换虚拟按键的位置和触发动作。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "skip",
+-      "title": "跳过片头标志",
+-      "section": "补丁选项",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 0,
+-      "note": "跳过开场标志影片，保留剧情过场。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "supersample",
+-      "title": "超采样倍率",
+-      "section": "显示",
+-      "values": [
+-        100,
+-        125,
+-        150,
+-        200
+-      ],
+-      "labels": [
+-        "关",
+-        "1.25×",
+-        "1.5×",
+-        "2×"
+-      ],
+-      "default": 100,
+-      "note": "在选定分辨率上提高渲染宽高后缩回。2× 需要四倍像素，显存和耗电增加。过大时自动降低倍率。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "sharpen",
+-      "title": "画面锐化",
+-      "section": "显示",
+-      "values": [
+-        0,
+-        25,
+-        50,
+-        75
+-      ],
+-      "labels": [
+-        "关",
+-        "轻度",
+-        "中等",
+-        "强"
+-      ],
+-      "default": 0,
+-      "note": "增强游戏画面中的纹理与细线。建议从轻度开始，过强可能突出锯齿。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    },
+-    {
+-      "id": "fontScale",
+-      "title": "字幕字号",
+-      "section": "声音与字幕",
+-      "values": [
+-        0,
+-        100,
+-        110,
+-        125,
+-        150,
+-        175
+-      ],
+-      "labels": [
+-        "原版限制",
+-        "随分辨率 · 1×",
+-        "随分辨率 · 1.1×",
+-        "随分辨率 · 1.25×",
+-        "随分辨率 · 1.5×",
+-        "随分辨率 · 1.75×"
+-      ],
+-      "default": 100,
+-      "note": "Marker Patch 字幕缩放。「随分辨率」解除原版字号上限。放大字幕可能导致中文字幕额外分段显示，长句也可能换行或超出边界。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": true,
+-      "quick": false
+-    },
+-    {
+-      "id": "aimSensitivity",
+-      "title": "瞄准灵敏度",
+-      "note": "200%约等于未瞄准速度，300%以上采用软化曲线，2500%为极快触屏实验档。",
+-      "section": "操控",
+-      "values": [
+-        40,
+-        50,
+-        65,
+-        75,
+-        85,
+-        100,
+-        115,
+-        125,
+-        150,
+-        175,
+-        200,
+-        250,
+-        300,
+-        350,
+-        400,
+-        500,
+-        750,
+-        1000,
+-        1250,
+-        1500,
+-        1750,
+-        2000,
+-        2250,
+-        2500
+-      ],
+-      "labels": [
+-        "40%",
+-        "50%",
+-        "65%",
+-        "75%",
+-        "85%",
+-        "100%",
+-        "115%",
+-        "125%",
+-        "150%",
+-        "175%",
+-        "200% · 未瞄准基准",
+-        "250%",
+-        "300% · 实验",
+-        "350% · 实验",
+-        "400% · 实验",
+-        "500% · 实验",
+-        "750% · 实验",
+-        "1000% · 实验",
+-        "1250% · 实验",
+-        "1500% · 实验",
+-        "1750% · 实验",
+-        "2000% · 实验",
+-        "2250% · 实验",
+-        "2500% · 实验"
+-      ],
+-      "default": 100,
+-      "quick": true,
+-      "marker": false
+-    },
+-    {
+-      "id": "stateOverlay",
+-      "title": "状态诊断悬浮窗",
+-      "section": "调试",
+-      "values": [
+-        0,
+-        1
+-      ],
+-      "labels": [
+-        "关",
+-        "开"
+-      ],
+-      "default": 0,
+-      "note": "显示场景、S5、输入和存档状态，仅用于诊断，不影响游戏逻辑。",
+-      "game": "",
+-      "kind": "bool",
+-      "marker": false,
+-      "quick": false
+-    }
+-  ],
+-  "groups": [
+-    "操控",
+-    "显示",
+-    "图像细节",
+-    "声音与字幕",
+-    "补丁选项",
+-    "调试"
+-  ],
+-  "intro": "本软件依赖玩家自备的《死亡空间 2》PC 游戏数据。运行时使用 ARM64 静态重编译和 OpenGL ES 3，无需 JIT。 启动器中的游戏设置优先覆盖运行前的通用选项，小巧思只保存触控布局、手势和方案专属动作。",
+-  "patch": "本软件集成了 Wemino / MarkerPatch 的 FXAA 和 SMAA 1× 着色器及查找表，移植了 FontScaling 字幕缩放，并移植了部分图像和输入修正。参考 VSyncRefreshRateFix 校正游戏帧间隔，安卓端负责限帧、屏幕刷新率和垂直同步。超采样和锐化由安卓端实现。Logo 来自原项目。无需安装 Windows 插件，启动器选项优先于 MarkerPatch.ini。",
+-  "parts": [
+-    "Marker Patch  ·  Wemino\nFXAA、SMAA、FontScaling、VSyncRefreshRateFix 与其他补丁功能参考，随附项目许可文本。\ngithub.com/Wemino/MarkerPatch",
+-    "Plastiquewind  ·  移植工具链\nx86-recomp-lifter 离线重编译，android-win32-d3d9-host 提供 Win32 / D3D9 兼容层。宿主源自 phys-winner 的移植工作。GPL-3.0-or-later。",
+-    "渲染与运行库\nMojoShader 负责着色器转换，使用 zlib 许可。dlmalloc 负责内存分配，使用 MIT-0 许可。包含 FSR 1 相关代码与 MIT 许可声明。",
+-    "内容与存档\n本体使用 DAT 与 movies/en。汉化和 Severed 需另备对应数据。软件不提供原版游戏资源包。游戏名称和标识归各自权利人所有。本项目为非官方移植。"
+-  ],
+-  "ios": "iOS 15 或更高版本 · ARM64 · OpenGL ES 3 · AudioQueue。此包按 LiveContainer 文稿目录适配。",
+-  "android": "Android 10 或更高版本 · ARM64 · OpenGL ES 3 · AAudio。"
+-}
++{"version":40,"items":[{"id":"mode","title":"操作方式","section":"操控","values":[3,4,5,2,7],"labels":["SomJs小巧思","DV机小巧思","XInput 手柄（无显示）","双摇杆","Latter_Brilliant compat"],"default":3,"note":"收起状态从 RIG 向内拖动扇选换枪。点开 RIG 后长按 RIG 或点指路开始导航，交互键长按默认起飞/降落且可在两个小巧思偏好中修改。展开层底部按钮负责无重力动作。左上箭头上划出拳、下划踩踏。 Latter_Brilliant compat 为固定触屏预设，地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。右半屏轻点瞄准或开火。","game":"","kind":"bool","marker":false,"quick":true},{"id":"resolution","title":"分辨率","section":"显示","values":[0,540,720,900,1080],"labels":["原生 1∶1","智能 540p","智能 720p","智能 900p","智能 1080p"],"default":720,"note":"原生匹配应用窗口。智能按屏幕比例适配，数字为基础短边上限。","game":"","kind":"bool","marker":false,"quick":true},{"id":"fps","title":"帧率","section":"显示","values":[30,45,60,90,120],"labels":["30 FPS","45 FPS","60 FPS","90 FPS（实验）","120 FPS（实验）"],"default":30,"note":"90 / 120 帧为实验档。超出屏幕能力会降档，实际帧率受温度、系统与画质影响。","game":"","kind":"bool","marker":true,"quick":true},{"id":"autoRefresh","title":"自动匹配刷新率","section":"显示","values":[0,1],"labels":["关","开"],"default":1,"note":"仅游戏窗口生效。优先匹配整数倍，45 帧优先请求 90 Hz。关闭后由系统选择。","game":"","kind":"bool","marker":true,"quick":false},{"id":"vsync","title":"垂直同步","section":"显示","values":[0,1],"labels":["关","开"],"default":1,"note":"建议开启。关闭时请求取消 EGL 同步等待，仍保留限帧。系统合成与驱动可能继续同步。","game":"","kind":"bool","marker":true,"quick":false},{"id":"fxaa","title":"抗锯齿","section":"显示","values":[0,1,2],"labels":["关","FXAA","SMAA 1×"],"default":1,"note":"FXAA 更柔和，SMAA 1× 侧重斜边。超采样与锐化在全部设置项的显示组。","game":"QualityOptions.EdgeAA","kind":"bool","marker":true,"quick":true},{"id":"af","title":"各向异性过滤","section":"显示","values":[0,2,4,8,16],"labels":["游戏默认","2×","4×","8×","16×"],"default":0,"note":"改善斜视地面与墙面的纹理清晰度，倍率受设备支持限制。","game":"","kind":"bool","marker":true,"quick":false},{"id":"Shadows","title":"阴影","section":"图像细节","values":[0,1],"labels":["低","高"],"default":1,"note":"","game":"QualityOptions.Shadows","kind":"int","marker":false,"quick":false},{"id":"ShaderQuality","title":"着色质量","section":"图像细节","values":[0,1],"labels":["低","高"],"default":1,"note":"","game":"QualityOptions.ShaderQuality","kind":"int","marker":false,"quick":false},{"id":"HighLightQuality","title":"高质量光照","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.HighLightQuality","kind":"bool","marker":false,"quick":false},{"id":"Decals","title":"表面贴花","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Decals","kind":"bool","marker":false,"quick":false},{"id":"Bloom","title":"泛光","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Bloom","kind":"bool","marker":false,"quick":false},{"id":"Glow","title":"发光","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Glow","kind":"bool","marker":false,"quick":false},{"id":"DoF","title":"景深","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.DoF","kind":"bool","marker":false,"quick":false},{"id":"Blur","title":"画面模糊","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Blur","kind":"bool","marker":false,"quick":false},{"id":"ActorMotionBlur","title":"角色动态模糊","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.ActorMotionBlur","kind":"bool","marker":false,"quick":false},{"id":"Distortion","title":"扭曲效果","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Distortion","kind":"bool","marker":false,"quick":false},{"id":"Flare","title":"镜头光晕","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.Flare","kind":"bool","marker":false,"quick":false},{"id":"ManipColor","title":"色彩处理","section":"图像细节","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"QualityOptions.ManipColor","kind":"bool","marker":false,"quick":false},{"id":"subtitles","title":"字幕","section":"声音与字幕","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"Audio.Subtitles","kind":"bool","marker":false,"quick":false},{"id":"MusicVol","title":"音乐","section":"声音与字幕","values":[0,10,20,30,40,50,60,70,80,90,100],"labels":["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],"default":100,"note":"","game":"Audio.MusicVol","kind":"pct","marker":false,"quick":false},{"id":"SFXVol","title":"音效","section":"声音与字幕","values":[0,10,20,30,40,50,60,70,80,90,100],"labels":["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],"default":100,"note":"","game":"Audio.SFXVol","kind":"pct","marker":false,"quick":false},{"id":"VoiceVol","title":"语音","section":"声音与字幕","values":[0,10,20,30,40,50,60,70,80,90,100],"labels":["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],"default":100,"note":"","game":"Audio.VoiceVol","kind":"pct","marker":false,"quick":false},{"id":"sensitivity","title":"滑动视角灵敏度","section":"操控","values":[50,75,100,125,150,175,200,250,300,400,500,750,1000,1250,1500],"labels":["50%","75%","100%","125%","150%","175%","200%","250%","300% · 实验","400% · 实验","500% · 实验","750% · 实验","1000% · 实验","1250% · 实验","1500% · 实验"],"default":100,"note":"调节右半屏视角的基础响应，三个触控方案共用。300%以上采用软化曲线，仍会明显加快。无重力状态沿用此值。","game":"","kind":"bool","marker":false,"quick":false},{"id":"opacity","title":"屏幕按键不透明度","section":"操控","values":[25,40,55,70,85,100],"labels":["25%","40%","55%","70%","85%","100%"],"default":100,"note":"","game":"","kind":"bool","marker":false,"quick":false},{"id":"invertX","title":"反转水平视角","section":"操控","values":[0,1],"labels":["关","开"],"default":0,"note":"","game":"Control.InvertX","kind":"bool","marker":false,"quick":false},{"id":"invertY","title":"反转垂直视角","section":"操控","values":[0,1],"labels":["关","开"],"default":0,"note":"","game":"Control.InvertY","kind":"bool","marker":false,"quick":false},{"id":"assist","title":"辅助瞄准","section":"操控","values":[0,1],"labels":["关","开"],"default":1,"note":"","game":"Control.AimAssistEnabled","kind":"bool","marker":false,"quick":false},{"id":"history","title":"摇杆输入历史修正","section":"补丁选项","values":[0,1],"labels":["关","开"],"default":1,"note":"改善摇杆回中后的输入残留。","game":"","kind":"bool","marker":true,"quick":false},{"id":"abxy","title":"交换 ABXY 按键","section":"补丁选项","values":[0,1],"labels":["关","开"],"default":0,"note":"同步交换虚拟按键的位置和触发动作。","game":"","kind":"bool","marker":true,"quick":false},{"id":"skip","title":"跳过片头标志","section":"补丁选项","values":[0,1],"labels":["关","开"],"default":0,"note":"跳过开场标志影片，保留剧情过场。","game":"","kind":"bool","marker":true,"quick":false},{"id":"supersample","title":"超采样倍率","section":"显示","values":[100,125,150,200],"labels":["关","1.25×","1.5×","2×"],"default":100,"note":"在选定分辨率上提高渲染宽高后缩回。2× 需要四倍像素，显存和耗电增加。过大时自动降低倍率。","game":"","kind":"bool","marker":true,"quick":false},{"id":"sharpen","title":"画面锐化","section":"显示","values":[0,25,50,75],"labels":["关","轻度","中等","强"],"default":0,"note":"增强游戏画面中的纹理与细线。建议从轻度开始，过强可能突出锯齿。","game":"","kind":"bool","marker":false,"quick":false},{"id":"fontScale","title":"字幕字号","section":"声音与字幕","values":[0,100,110,125,150,175],"labels":["原版限制","随分辨率 · 1×","随分辨率 · 1.1×","随分辨率 · 1.25×","随分辨率 · 1.5×","随分辨率 · 1.75×"],"default":100,"note":"Marker Patch 字幕缩放。「随分辨率」解除原版字号上限。放大字幕可能导致中文字幕额外分段显示，长句也可能换行或超出边界。","game":"","kind":"bool","marker":true,"quick":false},{"id":"aimSensitivity","title":"瞄准灵敏度","note":"200%约等于未瞄准速度，300%以上采用软化曲线，2500%为极快触屏实验档。","section":"操控","values":[40,50,65,75,85,100,115,125,150,175,200,250,300,350,400,500,750,1000,1250,1500,1750,2000,2250,2500],"labels":["40%","50%","65%","75%","85%","100%","115%","125%","150%","175%","200% · 未瞄准基准","250%","300% · 实验","350% · 实验","400% · 实验","500% · 实验","750% · 实验","1000% · 实验","1250% · 实验","1500% · 实验","1750% · 实验","2000% · 实验","2250% · 实验","2500% · 实验"],"default":100,"quick":true,"marker":false},{"id":"stateOverlay","title":"状态诊断悬浮窗","section":"调试","values":[0,1],"labels":["关","开"],"default":0,"note":"显示场景、S5、输入和存档状态，仅用于诊断，不影响游戏逻辑。","game":"","kind":"bool","marker":false,"quick":false},{"id":"rumbleEnabled","title":"启用游戏震动","section":"操控","values":[0,1],"labels":["关","开"],"default":0,"note":"跟随游戏的震动信号，不影响触屏按键反馈。","game":"","kind":"bool","marker":false,"quick":false},{"id":"rumbleMode","title":"震动输出","section":"操控","values":[0,1,2],"labels":["自动","仅手柄","仅机身"],"default":0,"note":"自动优先使用正在操作的手柄，手柄没有可用马达时转到机身。","game":"","kind":"int","marker":false,"quick":false},{"id":"rumbleStrength","title":"震动强度","section":"操控","values":[10,20,30,40,50,60,70,80,90,100],"labels":["10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],"default":70,"note":"不支持振幅调节的马达会用震动时长模拟强度。","game":"","kind":"int","marker":false,"quick":false}],"groups":["操控","显示","图像细节","声音与字幕","补丁选项","调试"],"intro":"本软件依赖玩家自备的《死亡空间 2》PC 游戏数据。运行时使用 ARM64 静态重编译和 OpenGL ES 3，无需 JIT。 启动器中的游戏设置优先覆盖运行前的通用选项，小巧思只保存触控布局、手势和方案专属动作。","patch":"本软件集成了 Wemino / MarkerPatch 的 FXAA 和 SMAA 1× 着色器及查找表，移植了 FontScaling 字幕缩放，并移植了部分图像和输入修正。参考 VSyncRefreshRateFix 校正游戏帧间隔，安卓端负责限帧、屏幕刷新率和垂直同步。超采样和锐化由安卓端实现。Logo 来自原项目。无需安装 Windows 插件，启动器选项优先于 MarkerPatch.ini。","parts":["Marker Patch  ·  Wemino\nFXAA、SMAA、FontScaling、VSyncRefreshRateFix 与其他补丁功能参考，随附项目许可文本。\ngithub.com/Wemino/MarkerPatch","Plastiquewind  ·  移植工具链\nx86-recomp-lifter 离线重编译，android-win32-d3d9-host 提供 Win32 / D3D9 兼容层。宿主源自 phys-winner 的移植工作。GPL-3.0-or-later。","渲染与运行库\nMojoShader 负责着色器转换，使用 zlib 许可。dlmalloc 负责内存分配，使用 MIT-0 许可。包含 FSR 1 相关代码与 MIT 许可声明。","内容与存档\n本体使用 DAT 与 movies/en。汉化和 Severed 需另备对应数据。软件不提供原版游戏资源包。游戏名称和标识归各自权利人所有。本项目为非官方移植。"],"ios":"iOS 15 或更高版本 · ARM64 · OpenGL ES 3 · AudioQueue。此包按 LiveContainer 文稿目录适配。","android":"Android 10 或更高版本 · ARM64 · OpenGL ES 3 · AAudio。"}
+\ No newline at end of file
+diff --git b/src/AndroidRumble.java b/src/AndroidRumble.java
+new file mode 100644
+index 0000000..07d2410
+--- /dev/null
++++ b/src/AndroidRumble.java
+@@ -0,0 +1,109 @@
++package io.github.ds2port;
++
++import android.content.Context;
++import android.media.AudioAttributes;
++import android.os.Build;
++import android.os.CombinedVibration;
++import android.os.VibrationAttributes;
++import android.os.VibrationEffect;
++import android.os.Vibrator;
++import android.os.VibratorManager;
++import android.view.InputDevice;
++
++/** Resolve the active pad separately from the Android system vibrator on handhelds. */
++@SuppressWarnings("deprecation")
++final class AndroidRumble implements RumbleEngine.Routes {
++    private static final AudioAttributes GAME=new AudioAttributes.Builder()
++        .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
++    private final Context app;
++    AndroidRumble(Context context){app=context.getApplicationContext();}
++
++    @Override public RumbleEngine.Output device(){
++        if(Build.VERSION.SDK_INT>=31){
++            try{
++                RumbleEngine.Output o=Api31.system(app);
++                if(o!=null)return o;
++            }catch(RuntimeException ignored){ /* OEM system service may only expose a default motor. */ }
++        }
++        return single(app.getSystemService(Vibrator.class));
++    }
++    @Override public RumbleEngine.Output controller(int id){
++        InputDevice pad=InputDevice.getDevice(id);
++        if(pad==null)return null;
++        if(Build.VERSION.SDK_INT>=31){
++            try{
++                RumbleEngine.Output o=Api31.pad(pad);
++                if(o!=null)return o;
++            }catch(RuntimeException ignored){ /* Try the legacy interface on vendor ROMs. */ }
++        }
++        return single(pad.getVibrator());
++    }
++    /** Launcher only, where no game input owner exists yet. Pick one capable controller. */
++    Integer previewController(){
++        Integer first=null;
++        try{
++            for(int id:InputDevice.getDeviceIds()){
++                InputDevice pad=InputDevice.getDevice(id);
++                if(pad==null||pad.isVirtual()||(!pad.supportsSource(InputDevice.SOURCE_GAMEPAD)
++                        &&!pad.supportsSource(InputDevice.SOURCE_JOYSTICK)))continue;
++                if(first==null)first=id;
++                try{if(controller(id)!=null)return id;}catch(RuntimeException ignored){}
++            }
++        }catch(RuntimeException ignored){}
++        return first;
++    }
++
++    private static boolean variable(Vibrator v){
++        try{return v.hasAmplitudeControl();}catch(RuntimeException ignored){return false;}
++    }
++    private static VibrationEffect pulse(int amp,int ms,boolean variable){
++        return VibrationEffect.createOneShot(RumbleEngine.onTime(amp,ms,variable),
++            variable?amp:VibrationEffect.DEFAULT_AMPLITUDE);
++    }
++    private static RumbleEngine.Output single(final Vibrator v){
++        if(v==null||!v.hasVibrator())return null;
++        final boolean amplitude=variable(v);
++        return new RumbleEngine.Output(){
++            public int channels(){return 1;}
++            public int amplitudeMask(){return amplitude?1:0;}
++            public void play(int merged,int unused,int ms){v.vibrate(pulse(merged,ms,amplitude),GAME);}
++            public void cancel(){v.cancel();}
++        };
++    }
++    // Keep API 31 classes out of methods loaded on Android 10 and 11.
++    private static final class Api31 implements RumbleEngine.Output {
++        final VibratorManager manager;
++        final int first,second,mask;
++        private Api31(VibratorManager m,int a,int b,int variableMask){
++            manager=m;first=a;second=b;mask=variableMask;
++        }
++        static RumbleEngine.Output system(Context app){return find(app.getSystemService(VibratorManager.class));}
++        static RumbleEngine.Output pad(InputDevice pad){return find(pad.getVibratorManager());}
++        static RumbleEngine.Output find(VibratorManager m){
++            if(m==null)return null;
++            int first=-1;
++            Vibrator a=null;
++            for(int id:m.getVibratorIds()){
++                Vibrator v=m.getVibrator(id);
++                if(v==null||!v.hasVibrator())continue;
++                if(a==null){first=id;a=v;}
++                else if(first!=id)return new Api31(m,first,id,(variable(a)?1:0)|(variable(v)?2:0));
++            }
++            return single(a);
++        }
++        public int channels(){return 2;}
++        public int amplitudeMask(){return mask;}
++        public void play(int low,int high,int ms){
++            CombinedVibration.ParallelCombination combo=CombinedVibration.startParallel();
++            // Android exposes hardware IDs, not physical left/right labels.
++            if(low>0)combo.addVibrator(first,pulse(low,ms,(mask&1)!=0));
++            if(high>0)combo.addVibrator(second,pulse(high,ms,(mask&2)!=0));
++            if(Build.VERSION.SDK_INT>=33)manager.vibrate(combo.combine(),Api33.MEDIA);
++            else manager.vibrate(combo.combine());
++        }
++        public void cancel(){manager.cancel();}
++    }
++    private static final class Api33 {
++        static final VibrationAttributes MEDIA=VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA);
++    }
++}
+diff --git a/src/Diagnostics.java b/src/Diagnostics.java
+index adaf213..181ac47 100644
+--- a/src/Diagnostics.java
++++ b/src/Diagnostics.java
+@@ -36,7 +36,7 @@ final class Diagnostics {
+     private static String profile(Context c){
+         SharedPreferences p=c.getSharedPreferences("ds2.launcher.34",Context.MODE_PRIVATE);
+         StringBuilder s=new StringBuilder("stored");
+-        for(String k:new String[]{"resolution","fps","supersample","fxaa","sharpen","fontScale","vsync","mode","autoRefresh"}) {
++        for(String k:new String[]{"resolution","fps","supersample","fxaa","sharpen","fontScale","vsync","mode","autoRefresh","rumbleEnabled","rumbleMode","rumbleStrength"}) {
+             Object v=p.getAll().get(k);
+             if(v instanceof Number || v instanceof Boolean)s.append(' ').append(k).append('=').append(v);
+         }
+@@ -158,7 +158,7 @@ final class Diagnostics {
+     void ask(Activity a,Button button,Executor worker) {
+         if(!button.isEnabled())return;
+         button.setEnabled(false);
+-        button.setText("正在整理日志…");
++        button.setText(UiLang.t("正在整理日志…","Collecting logs…"));
+         worker.execute(()->{
+             java.util.List<ReportChoices.Choice> catalog=null;
+             String status="";
+@@ -172,8 +172,8 @@ final class Diagnostics {
+             final String note=status;
+             a.runOnUiThread(()->{
+                 if(a.isFinishing()||a.isDestroyed())return;
+-                button.setEnabled(true);button.setText("导出诊断包（含 clflush 计数）");
+-                if(list==null) {Toast.makeText(a,"读取日志失败，原文件未改动",Toast.LENGTH_LONG).show();return;}
++                button.setEnabled(true);button.setText(UiLang.t("导出诊断包","Export diagnostics"));
++                if(list==null) {Toast.makeText(a,UiLang.t("读取日志失败，原文件未改动","Could not read logs. No files were changed."),Toast.LENGTH_LONG).show();return;}
+                 choose(a,button,worker,list,note);
+             });
+         });
+@@ -186,7 +186,7 @@ final class Diagnostics {
+         group.setPadding(18*dp,6*dp,18*dp,8*dp);
+         scroll.addView(group);
+         android.widget.TextView hint=new android.widget.TextView(a);
+-        hint.setText("按手机本地时间选择。仅导出所选记录，含机型、版本、部分设置和游戏路径。不会自动发送。");
++        hint.setText(UiLang.t("按本地时间选择出现问题的那次运行。仅保存到本机，包含机型、版本、部分设置和游戏路径。","Pick the affected session by local time. The file stays on this device and includes the model, version, some settings and game paths."));
+         hint.setTextSize(14);hint.setPadding(4*dp,0,4*dp,6*dp);
+         group.addView(hint);
+         for(int i=0;i<list.size();i++) {
+@@ -198,39 +198,39 @@ final class Diagnostics {
+             group.addView(radio,new android.widget.RadioGroup.LayoutParams(-1,-2));
+         }
+         group.check(1);
+-        new AlertDialog.Builder(a).setTitle("选择闪退日志").setView(scroll)
+-            .setPositiveButton("保存到下载",(d,w)->save(a,button,worker,null,list.get(group.getCheckedRadioButtonId()-1),status))
+-            .setNeutralButton("另存为…",(d,w)->{
++        new AlertDialog.Builder(a).setTitle(UiLang.t("选择游戏日志","Choose a session")).setView(scroll)
++            .setPositiveButton(UiLang.t("保存到下载","Downloads"),(d,w)->save(a,button,worker,null,list.get(group.getCheckedRadioButtonId()-1),status))
++            .setNeutralButton(UiLang.t("另存为…","Save as…"),(d,w)->{
+                 pending=list.get(group.getCheckedRadioButtonId()-1);
+                 pendingStatus=status;
+                 try {
+                     a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                         .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
+                         .putExtra(Intent.EXTRA_TITLE,name()),CREATE);
+-                }catch(RuntimeException e){pending=null;Toast.makeText(a,"文件选择器不可用，请用「保存到下载」",Toast.LENGTH_LONG).show();}
+-            }).setNegativeButton("取消",null).show();
++                }catch(RuntimeException e){pending=null;Toast.makeText(a,UiLang.t("文件选择器不可用，请用「保存到下载」","The file picker is unavailable. Try Downloads."),Toast.LENGTH_LONG).show();}
++            }).setNegativeButton(UiLang.t("取消","Cancel"),null).show();
+     }
+     void finishPicker(Activity a,Button button,Executor worker,Uri target) {
+         ReportChoices.Choice choice=pending;
+         pending=null;
+         if(target==null)return;
+         // Never silently broaden the export if Android recreated the launcher.
+-        if(choice==null) {Toast.makeText(a,"选择已过期，请重新选择日志",Toast.LENGTH_LONG).show();return;}
++        if(choice==null) {Toast.makeText(a,UiLang.t("选择已过期，请重新选择日志","Select the session again."),Toast.LENGTH_LONG).show();return;}
+         save(a,button,worker,target,choice,pendingStatus);
+     }
+     private static void save(Activity a,Button button,Executor worker,Uri target,ReportChoices.Choice choice,String status) {
+         if(!button.isEnabled())return;
+-        button.setEnabled(false);button.setText("正在打包日志…");
++        button.setEnabled(false);button.setText(UiLang.t("正在打包日志…","Packaging logs…"));
+         worker.execute(()->{
+             String result;
+-            try {result="已保存到"+write(a,target,choice,status)+"\n\n"+choice.title+"\n请在文件管理器中搜索 DS2-log，核对后再私下发送。";}
+-            catch(Exception e){Log.w(TAG,"Export failed",e);result="保存失败，请检查剩余空间，或选择另一个保存位置。原日志未清除。";}
++            try {result=UiLang.t("已保存到","Saved to ")+write(a,target,choice,status)+"\n\n"+choice.title+UiLang.t("\n请在文件管理器中搜索 DS2-log，核对后再私下发送。","\nSearch for DS2-log and review the file before sharing privately.");}
++            catch(Exception e){Log.w(TAG,"Export failed",e);result=UiLang.t("保存失败，请检查剩余空间或选择其他位置。原日志未清除。","Check free space or try another location. The original logs were kept.");}
+             final String message=result;
+             a.runOnUiThread(()->{
+                 if(a.isFinishing()||a.isDestroyed())return;
+-                button.setText("导出诊断包（含 clflush 计数）");button.setEnabled(true);
+-                new AlertDialog.Builder(a).setTitle("闪退日志").setMessage(message)
+-                    .setPositiveButton("知道了",null).show();
++                button.setText(UiLang.t("导出诊断包","Export diagnostics"));button.setEnabled(true);
++                new AlertDialog.Builder(a).setTitle(UiLang.t("诊断包","Diagnostics")).setMessage(message)
++                    .setPositiveButton(UiLang.t("知道了","OK"),null).show();
+             });
+         });
+     }
+diff --git a/src/GameActivity.java b/src/GameActivity.java
+index 0812ceb..b7fcba1 100644
+--- a/src/GameActivity.java
++++ b/src/GameActivity.java
+@@ -27,6 +27,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+     }
+     private TouchPad pad;
+     private HardwarePad hardware;
++    private static native int nativeRumble();
+     native boolean nativeGamepad(boolean present,int buttons,int lt,int rt,int lx,int ly,int rx,int ry);
+     @Override public void onWindowFocusChanged(boolean focus){
+         super.onWindowFocusChanged(focus);
+@@ -142,7 +143,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+             android.widget.Toast.makeText(this,"启动器设置读取失败",android.widget.Toast.LENGTH_LONG).show();
+             finish();return;
+         }
+-        guard.observe(Diagnostics.prepare(this,source.getParentFile(),source,extra,packs.severed));
++        RunWatch watch=Diagnostics.prepare(this,source.getParentFile(),source,extra,packs.severed);
++        guard.observe(watch);
+         nativeContent(extra != null, packs.severed, packs.anisotropy, packs.skipIntro, packs.fixInputHistory);
+         Log.i(TAG, "content " + packs.describe() + " overlay=" + extra);
+         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+@@ -199,7 +201,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+                     config.value("aimSensitivity"));
+         if (pad instanceof SomPad)
+             ((SomPad)pad).setDiagnosticOverlay(config.value("stateOverlay") == 1);
+-        hardware=new HardwarePad(this,content,pad,config.value("mode")==GamepadState.MODE);
++        hardware=new HardwarePad(this,content,pad,config.value("mode")==GamepadState.MODE,
++                new GameRumble(this,config,watch,GameActivity::nativeRumble));
+         setContentView(content);
+         if(hasWindowFocus())hardware.resume();
+         hideSystemUi();
+@@ -265,6 +268,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+     protected void onDestroy() {
+         if(refreshMatch!=null)refreshMatch.pause();
+         if(!started && saveLease!=null)saveLease.close();
++        if(hardware!=null)hardware.suspend();
+         guard.close();
+         super.onDestroy();
+         if (started) guard.stop(hardware!=null&&hardware.returning?"return_launcher":"game activity destroyed");
+diff --git b/src/GameRumble.java b/src/GameRumble.java
+new file mode 100644
+index 0000000..1ea4c0f
+--- /dev/null
++++ b/src/GameRumble.java
+@@ -0,0 +1,97 @@
++package io.github.ds2port;
++
++import android.content.Context;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.SystemClock;
++import android.util.Log;
++
++/** Foreground-only bridge from the existing XInputSetState mailbox to finite motor pulses. */
++final class GameRumble implements Runnable {
++    interface Source { int read(); }
++
++    private final Handler handler=new Handler(Looper.getMainLooper());
++    private final RumbleEngine engine;
++    private final Source source;
++    private final RunWatch watch;
++    private boolean active;
++    private Integer owner;
++    private long reportAt;
++    private int lastRequests=-1,lastErrors;
++    private static final String TAG="DS2Rumble";
++
++    static RumbleEngine configured(LauncherSettings settings,AndroidRumble output){
++        int mode=settings.value("rumbleEnabled")==1?settings.value("rumbleMode"):RumbleEngine.OFF;
++        return new RumbleEngine(mode,settings.value("rumbleStrength"),output);
++    }
++    GameRumble(Context app,LauncherSettings settings,RunWatch watch,Source source){
++        this.source=source;
++        this.watch=watch;
++        engine=configured(settings,new AndroidRumble(app));
++    }
++    void resume(Integer pad){
++        if(active&&java.util.Objects.equals(owner,pad))return;
++        pause();
++        active=true;
++        owner=pad;
++        long now=SystemClock.uptimeMillis();
++        engine.start(owner,engine.enabled()?source.read():0,now);
++        report(now,true);
++        if(engine.ready())handler.postDelayed(this,16);
++    }
++    void pause(){
++        if(!active)return;
++        active=false;
++        handler.removeCallbacks(this);
++        engine.stop();
++        report(SystemClock.uptimeMillis(),false);
++    }
++    @Override public void run(){
++        if(!active)return;
++        long now=SystemClock.uptimeMillis();
++        engine.sample(source.read(),now);
++        boolean changed=engine.errors()!=lastErrors||(lastRequests==0&&engine.requests()>0);
++        if(changed||now>=reportAt)report(now,changed);
++        if(engine.ready())handler.postDelayed(this,16);
++    }
++    private void report(long now,boolean event){
++        String line=engine.summary();
++        if(watch!=null)watch.rumble(line,event);
++        if(event)Log.i(TAG,line.trim());
++        reportAt=now+3000;
++        lastRequests=engine.requests();
++        lastErrors=engine.errors();
++    }
++
++    /** A short preview of the unsaved settings. Only claims a request, never physical motion. */
++    static final class Preview {
++        private RumbleEngine test;
++        void stop(){
++            if(test!=null){test.stop();test=null;}
++        }
++        String play(Context app,LauncherSettings settings){
++            stop();
++            AndroidRumble output=new AndroidRumble(app);
++            test=configured(settings,output);
++            if(!test.enabled())return UiLang.t("请先开启游戏震动","Turn on game vibration first");
++            Integer pad=test.mode==RumbleEngine.DEVICE?null:output.previewController();
++            test.start(pad,0,SystemClock.uptimeMillis());
++            boolean sent=test.test();
++            Log.i(TAG,"preview "+test.summary().trim());
++            if(!sent){
++                if(test.reason().equals("no_controller"))return UiLang.t("未检测到手柄","No controller detected");
++                if(test.reason().equals("no_controller_motor"))return UiLang.t(
++                    "手柄未提供马达，请尝试“仅机身”","No controller motor. Try Device only.");
++                if(test.reason().equals("no_device_motor"))return UiLang.t(
++                    "系统未提供机身马达","No device motor available");
++                return UiLang.t("震动请求失败，请检查系统设置","Vibration request failed. Check system settings.");
++            }
++            boolean controller="controller".equals(test.target());
++            String target=controller?UiLang.t("手柄","controller"):UiLang.t("机身","device");
++            String hint=!controller&&test.mode==RumbleEngine.AUTO&&pad!=null
++                    ?UiLang.t("手柄马达不可用，已转到机身","Controller motor unavailable. Using device.")
++                    :UiLang.t("测试请求已发送至"+target,"Test sent to "+target);
++            return hint+"  ·  "+test.strength+"%";
++        }
++    }
++}
+diff --git a/src/HardwarePad.java b/src/HardwarePad.java
+index 4b0a9cd..512572a 100644
+--- a/src/HardwarePad.java
++++ b/src/HardwarePad.java
+@@ -21,13 +21,15 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+     private final TouchPad touch;
+     private final boolean only;
+     private final InputManager manager;
++    private final GameRumble rumble;
+     private final GamepadState state=new GamepadState();
+     private Integer owner;
+     private boolean live;
+     boolean returning;
+     private Toast warning;
+ 
+-    HardwarePad(GameActivity game,FrameLayout content,TouchPad pad,boolean pure){
++    HardwarePad(GameActivity game,FrameLayout content,TouchPad pad,boolean pure,GameRumble motor){
++        rumble=motor;
+         host=game;root=content;touch=pad;only=pure;
+         manager=host.getSystemService(InputManager.class);
+         if(!only)root.addView(touch);
+@@ -51,6 +53,7 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+         }
+         if(warning!=null)warning.cancel();
+         returning=true;
++        rumble.pause();
+         Log.i(TAG,"return launcher");
+         host.startActivity(new Intent(host,MainActivity.class).addFlags(
+             Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));
+@@ -59,6 +62,7 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+     void resume(){
+         if(live||returning)return;
+         live=true;
++        if(host.hasWindowFocus())rumble.resume(owner);
+         if(manager!=null)manager.registerInputDeviceListener(this,null);
+         if(!only&&owner==null){
+             if(touch.getParent()==null)root.addView(touch);
+@@ -68,12 +72,14 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+     void suspend(){
+         if(!live)return;
+         live=false;
++        rumble.pause();
+         if(manager!=null)manager.unregisterInputDeviceListener(this);
+         if(warning!=null)warning.cancel();
+         release(false);
+     }
+     void focus(boolean hasFocus){
+         if(!live||returning)return;
++        if(hasFocus)rumble.resume(owner);else rumble.pause();
+         if(!hasFocus){
+             state.clear();
+             if(owner!=null)host.nativeGamepad(true,0,0,0,0,0,0,0);
+@@ -85,6 +91,7 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+         if(owner!=null){
+             host.nativeGamepad(false,0,0,0,0,0,0,0);
+             owner=null;
++            if(restore&&live&&!returning&&host.hasWindowFocus())rumble.resume(null);
+             Log.i(TAG,"released");
+         }
+         if(touch.getParent()!=null)touch.reset();
+@@ -149,6 +156,7 @@ final class HardwarePad implements InputManager.InputDeviceListener {
+         if(!ok){state.clear();return;}
+         if(owner!=null)return;
+         owner=id;
++        if(host.hasWindowFocus())rumble.resume(owner);
+         if(touch.getParent()!=null){touch.reset();root.removeView(touch);}
+         host.nativeOverlayPad(false,0,0,0,0,0,0,0);
+         Log.i(TAG,"claimed overlay=false");
+diff --git b/src/LauncherHome.java b/src/LauncherHome.java
+new file mode 100644
+index 0000000..95ee10d
+--- /dev/null
++++ b/src/LauncherHome.java
+@@ -0,0 +1,237 @@
++package io.github.ds2port;
++
++import android.app.Activity;
++import android.app.Dialog;
++import android.content.Context;
++import android.graphics.*;
++import android.graphics.drawable.Drawable;
++import android.text.SpannableString;
++import android.text.Spanned;
++import android.text.style.ForegroundColorSpan;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.*;
++import static io.github.ds2port.LauncherStyle.*;
++import static io.github.ds2port.UiLang.t;
++
++/** Portrait phone and landscape handheld share one set of live actions and settings. */
++final class LauncherHome extends FrameLayout {
++    private static final int MATCH=-1,WRAP=-2;
++    private final Activity app;
++    private final LauncherSettings settings;
++    private final LinearLayout left,right;
++    private final Button play;
++    final Button diagnostics;
++    private final Switch master;
++    private final TextView status,configuration,motorDetail,dataDetail;
++    private final Dialog data;
++    private final Runnable start,refresh;
++    private boolean playable,updating;
++    private int layoutMode=-1;
++
++    LauncherHome(Activity app,LauncherSettings settings,View files,Runnable refresh,Runnable start,
++                 Runnable saves,Runnable export,Runnable language){
++        super(app);this.app=app;this.settings=settings;this.start=start;this.refresh=refresh;
++        setBackgroundColor(BG);
++        left=column();right=column();
++        left.setPadding(d(18),d(14),d(18),d(2));right.setPadding(d(18),0,d(18),d(22));
++        data=new Dialog(app,android.R.style.Theme_Material_NoActionBar);
++        LinearLayout fileRoot=column(),fileHeader=row();
++        fileRoot.setBackgroundColor(BG);fileHeader.setPadding(d(12),d(8),d(18),d(8));
++        Button close=new Button(app);button(close,false);close.setText(t("返回","Back"));
++        close.setCompoundDrawables(icon(app,LEFT,ICE,17),null,null,null);
++        close.setOnClickListener(v->data.dismiss());fileHeader.addView(close);
++        TextView fileTitle=label(app,t("游戏数据","Game data"),19,WHITE,true);
++        fileTitle.setPadding(d(14),0,0,0);fileHeader.addView(fileTitle);
++        fileRoot.addView(fileHeader);fileRoot.addView(files,new LinearLayout.LayoutParams(MATCH,0,1));
++        data.setContentView(fileRoot);LauncherSettings.safeArea(data.getWindow(),fileRoot);
++        data.setOnDismissListener(dialog->{if(!app.isFinishing()&&!app.isDestroyed())refresh.run();});
++
++        LinearLayout top=row();
++        TextView build=label(app,buildLabel(),12,MUTED,false);
++        build.setTypeface(Typeface.MONOSPACE);build.setLetterSpacing(.045f);
++        top.addView(build,new LinearLayout.LayoutParams(0,WRAP,1));
++        Button lang=new Button(app);button(lang,false);lang.setText(UiLang.languageButton());
++        lang.setTextSize(13);lang.setBackground(action(app,0,0,8));
++        lang.setPadding(d(8),d(5),d(4),d(5));lang.setCompoundDrawablePadding(d(5));
++        lang.setCompoundDrawables(icon(app,LANG,ICE,18),null,null,null);
++        lang.setContentDescription(t("切换到英文","Switch to Chinese"));lang.setOnClickListener(v->language.run());
++        top.addView(lang);left.addView(top);
++
++        FrameLayout feature=new FrameLayout(app);
++        feature.addView(new Cover(app),new FrameLayout.LayoutParams(MATCH,MATCH));
++        LinearLayout title=column();title.setPadding(d(17),d(22),d(8),d(20));
++        title.setGravity(Gravity.CENTER_VERTICAL);
++        TextView brand=label(app,"",29,WHITE,true);
++        brand.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
++        brand.setSingleLine();brand.setAutoSizeTextTypeUniformWithConfiguration(16,29,1,android.util.TypedValue.COMPLEX_UNIT_SP);
++        SpannableString wordmark=new SpannableString("DeadSpace2Port");
++        wordmark.setSpan(new ForegroundColorSpan(ICE),9,wordmark.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
++        brand.setText(wordmark);
++        title.addView(brand,new LinearLayout.LayoutParams(MATCH,d(42)));
++        status=label(app,"",13,ICE,true);status.setPadding(0,d(6),0,0);title.addView(status);
++        feature.addView(title,new FrameLayout.LayoutParams(MATCH,WRAP,Gravity.CENTER_VERTICAL));
++        feature.setMinimumHeight(d(129));left.addView(feature,new LinearLayout.LayoutParams(MATCH,WRAP));
++        play=new Button(app);button(play,true);
++        play.setMinHeight(d(56));play.setMinimumHeight(d(56));play.setTypeface(Typeface.DEFAULT_BOLD);
++        play.setOnClickListener(v->{if(playable)start.run();else openData();});
++        LinearLayout.LayoutParams action=new LinearLayout.LayoutParams(MATCH,WRAP);action.topMargin=d(12);
++        left.addView(play,action);
++
++        section(right,t("游戏与操控","PLAY & CONTROLS"));
++        LinearLayout a=group(right);
++        configuration=item(a,SETTINGS,t("游戏设置","Game settings"),this::openSettings,null);
++        master=new Switch(app);toggle(master);
++        master.setContentDescription(t("游戏震动","Game vibration"));
++        motorDetail=item(a,RUMBLE,t("游戏震动","Game vibration"),this::openRumble,master);
++        master.setOnCheckedChangeListener((v,on)->{
++            if(updating)return;
++            if(!settings.saveRumbleToggle(on))
++                Toast.makeText(app,t("未能保存设置","Could not save changes"),Toast.LENGTH_SHORT).show();
++            updateSettings();
++        });
++        item(a,SAVE,t("存档管理","Save manager"),saves,null);
++
++        section(right,t("数据与工具","DATA & TOOLS"));
++        LinearLayout b=group(right);
++        dataDetail=item(b,DATA,t("游戏数据","Game data"),this::openData,null);
++        item(b,PATCH,"Marker Patch",()->settings.new Panel(1,this::saved).show(),null);
++        divider(b);
++        diagnostics=new Button(app);button(diagnostics,false);diagnostics.setBackground(action(app,0,0,8));
++        diagnostics.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);diagnostics.setTextSize(16);
++        diagnostics.setTextColor(WHITE);diagnostics.setText(t("导出诊断包","Export diagnostics"));
++        diagnostics.setPadding(d(15),d(11),d(14),d(11));diagnostics.setMinimumHeight(d(54));
++        diagnostics.setCompoundDrawables(icon(app,LOG,ICE,22),null,icon(app,ARROW,MUTED,16),null);
++        diagnostics.setCompoundDrawablePadding(d(13));diagnostics.setOnClickListener(v->export.run());
++        b.addView(diagnostics,new LinearLayout.LayoutParams(MATCH,WRAP));
++        item(b,INFO,t("关于与更新","About & updates"),()->settings.new Panel(2,this::saved).show(),null);
++        updateSettings();ready(false);
++    }
++    private int d(int v){return dp(app,v);}
++    private String buildLabel(){
++        try{
++            android.content.pm.PackageInfo p=app.getPackageManager().getPackageInfo(app.getPackageName(),0);
++            return "ARM64   /   "+p.versionName+"  ("+p.getLongVersionCode()+")";
++        }catch(Exception ignored){return "ANDROID   /   ARM64";}
++    }
++    void ready(boolean valid){
++        playable=valid;
++        status.setText(valid?t("●  数据就绪","●  Game data ready"):t("○  等待导入游戏","○  Game data required"));
++        status.setTextColor(valid?ICE:0xffffcf8c);
++        play.setText(valid?t("启动游戏","Launch game"):t("导入游戏数据","Import game data"));
++        Drawable gap=new android.graphics.drawable.ColorDrawable(0);
++        gap.setBounds(0,0,d(20),d(20));
++        play.setCompoundDrawables(icon(app,valid?PLAY:IMPORT,INK,20),null,gap,null);
++        play.setPadding(d(20),d(10),d(20),d(10));
++        dataDetail.setText(t("导入、校验与独立补丁","Import, verify and manage add-ons"));
++    }
++    void openData(){if(!data.isShowing())data.show();}
++    void close(){data.setOnDismissListener(null);if(data.isShowing())data.dismiss();}
++    private void openSettings(){settings.new Panel(0,this::saved).show();}
++    private void openRumble(){
++        LauncherSettings.Panel p=settings.new Panel(0,this::saved);p.tab=1;p.show();
++    }
++    private void saved(){updateSettings();refresh.run();}
++    private void updateSettings(){
++        updating=true;
++        master.setChecked(settings.value("rumbleEnabled")==1);
++        updating=false;
++        motorDetail.setText(master.isChecked()
++            ? settings.caption("rumbleMode")+"  ·  "+settings.caption("rumbleStrength")+t("  ·  测试","  ·  Test")
++            : t("已关闭  ·  输出与强度","Off  ·  Output & strength"));
++        configuration.setText(settings.caption("mode")+"  ·  "+settings.caption("fps"));
++    }
++    private LinearLayout column(){LinearLayout x=new LinearLayout(app);x.setOrientation(LinearLayout.VERTICAL);return x;}
++    private LinearLayout row(){LinearLayout x=new LinearLayout(app);x.setGravity(Gravity.CENTER_VERTICAL);return x;}
++    private void section(LinearLayout parent,String s){
++        TextView label=label(app,s,12,MUTED,true);label.setLetterSpacing(.08f);
++        label.setPadding(d(3),d(20),d(2),d(9));parent.addView(label);
++    }
++    private LinearLayout group(LinearLayout parent){
++        LinearLayout g=column();g.setBackground(shape(app,PANEL,LINE,15));
++        g.setPadding(d(1),d(1),d(1),d(1));parent.addView(g);return g;
++    }
++    private void divider(LinearLayout parent){
++        View v=new View(app);v.setBackgroundColor(LINE);
++        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(MATCH,Math.max(1,d(1)));
++        p.leftMargin=d(50);p.rightMargin=d(14);parent.addView(v,p);
++    }
++    private TextView item(LinearLayout parent,int symbol,String caption,Runnable tap,View trailing){
++        if(parent.getChildCount()>0)divider(parent);
++        LinearLayout line=row();line.setMinimumHeight(d(54));line.setPadding(d(15),d(12),d(14),d(12));
++        line.setFocusable(true);line.setBackground(action(app,0,0,12));line.setOnClickListener(v->tap.run());
++        ImageView icon=new ImageView(app);icon.setImageDrawable(icon(app,symbol,ICE,22));
++        line.addView(icon,new LinearLayout.LayoutParams(d(22),d(22)));
++        LinearLayout copy=column();copy.setPadding(d(13),0,d(6),0);
++        copy.addView(label(app,caption,16,WHITE,true));
++        TextView detail=label(app,"",12,MUTED,false);detail.setPadding(0,d(4),0,0);
++        if(symbol==SETTINGS||symbol==RUMBLE||symbol==DATA)copy.addView(detail);
++        line.addView(copy,new LinearLayout.LayoutParams(0,WRAP,1));
++        ImageView arrow=new ImageView(app);arrow.setImageDrawable(icon(app,ARROW,MUTED,16));
++        line.addView(arrow,new LinearLayout.LayoutParams(d(16),d(16)));
++        if(trailing==null)parent.addView(line);
++        else{
++            LinearLayout split=row();
++            split.addView(line,new LinearLayout.LayoutParams(0,WRAP,1));
++            split.setPadding(0,0,d(12),0);split.addView(trailing);parent.addView(split);
++        }
++        return detail;
++    }
++    private ScrollView scrolling(View child){
++        ScrollView view=new ScrollView(app);view.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
++        view.addView(child,new ScrollView.LayoutParams(MATCH,WRAP));return view;
++    }
++    private void separate(View view){
++        if(view.getParent() instanceof ViewGroup)((ViewGroup)view.getParent()).removeView(view);
++    }
++    @Override protected void onMeasure(int w,int h){
++        int width=MeasureSpec.getSize(w)-getPaddingLeft()-getPaddingRight();
++        int height=MeasureSpec.getSize(h)-getPaddingTop()-getPaddingBottom();
++        int mode=width>=d(640)&&width>height?1:0;
++        if(mode!=layoutMode){
++            layoutMode=mode;
++            separate(left);separate(right);removeAllViews();
++            LinearLayout content=column();
++            if(mode==1){
++                content.setOrientation(LinearLayout.HORIZONTAL);
++                content.addView(scrolling(left),new LinearLayout.LayoutParams(0,MATCH,1));
++                content.addView(scrolling(right),new LinearLayout.LayoutParams(0,MATCH,1.12f));
++                addView(content,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER_HORIZONTAL));
++            }else{
++                content.addView(left);content.addView(right);
++                addView(scrolling(content),new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER_HORIZONTAL));
++            }
++        }
++        View root=getChildAt(0);
++        root.getLayoutParams().width=Math.min(d(mode==1?1060:580),Math.max(1,width));
++        super.onMeasure(w,h);
++    }
++    /** Crop the package's existing helmet artwork to a banner. No new game assets. */
++    static final class Cover extends View{
++        final Drawable art;
++        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
++        final Path clip=new Path();
++        Cover(Context app){
++            super(app);
++            int id=getResources().getIdentifier("port_icon_foreground","drawable",app.getPackageName());
++            art=id==0?null:getResources().getDrawable(id,app.getTheme());
++            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
++        }
++        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
++            clip.reset();float r=dp(getContext(),15);
++            clip.addRoundRect(0,0,w,h,r,r,Path.Direction.CW);
++            paint.setShader(new LinearGradient(0,0,w,0,
++                new int[]{0xff122b38,0xff102633,0xab0a1a23,0x00050d13},new float[]{0,.40f,.63f,.85f},Shader.TileMode.CLAMP));
++            if(art!=null){
++                int size=Math.round(h*2.85f),cx=Math.round(.815f*w),cy=Math.round(.27f*h);
++                art.setBounds(cx-size/2,cy-size/2,cx+size/2,cy+size/2);
++            }
++        }
++        @Override protected void onDraw(Canvas c){
++            c.save();c.clipPath(clip);c.drawColor(0xff030709);
++            if(art!=null)art.draw(c);
++            c.drawRect(0,0,getWidth(),getHeight(),paint);c.restore();
++        }
++    }
++}
+diff --git a/src/LauncherSettings.java b/src/LauncherSettings.java
+index 502f6b8..0e104ca 100644
+--- a/src/LauncherSettings.java
++++ b/src/LauncherSettings.java
+@@ -26,15 +26,14 @@ import java.util.ArrayList;
+ 
+ /** The same schema drives the quick page, complete list, patch page and native launch snapshot. */
+ final class LauncherSettings {
+-    private static final int BG=0xff09151c, TILE=0xff122732, EDGE=0xff25424e,
+-        TEXT=0xffedf6f9, MUTED=0xffabc2cc, ACCENT=0xff70e1e6;
++    private static final int BG=LauncherStyle.BG, TILE=LauncherStyle.PANEL, EDGE=LauncherStyle.LINE,
++        TEXT=LauncherStyle.WHITE, MUTED=LauncherStyle.MUTED, ACCENT=LauncherStyle.ICE;
+     private static final int MATCH=-1,WRAP=-2;
+     private final Activity app;
+     private static final String PROJECT_URL="https://github.com/SomJsA/DeadSpace2-PC2ARM64";
+     private final SharedPreferences store;
+     private final JSONObject spec;
+     private final ArrayList<Field> items=new ArrayList<>();
+-    private final TextView summary;
+     private static String asset(Context app,String file) {
+         try(InputStream in=app.getAssets().open(file);ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
+             byte[] buf=new byte[8192];int n;
+@@ -71,7 +70,18 @@ final class LauncherSettings {
+         int value(){return values[index];}
+         String label(){return labels[index];}
+         String displayTitle(){return UiLang.title(id,title);}
+-        String displayNote(){return UiLang.note(id,note);}
++        String displayNote(){
++            if("mode".equals(id)){
++                switch(value()){
++                    case 3:return UiLang.t("双指方案，点击右半屏瞄准。","Two fingers. Tap the right half to aim.");
++                    case 4:return UiLang.t("三指方案，独立瞄准键。","Three fingers with a dedicated aim button.");
++                    case 5:return UiLang.t("仅使用手柄，隐藏屏幕按键。","Controller only. Hides the touch overlay.");
++                    case 2:return UiLang.t("左摇杆移动，右摇杆转视角。","Left stick to move, right stick to look.");
++                    case 7:return UiLang.t("左侧拖动移动，右侧轻点瞄准或开火。","Drag on the left to move. Tap on the right to aim or fire.");
++                }
++            }
++            return UiLang.note(id,note);
++        }
+         String displaySection(){return UiLang.section(section);}
+         String displayLabel(){return UiLang.label(id,index,label());}
+         String[] displayLabels(){return UiLang.labels(id,labels);}
+@@ -84,7 +94,6 @@ final class LauncherSettings {
+             for(int i=0;i<rows.length();i++)items.add(new Field(rows.getJSONObject(i),store));
+         }catch(Exception e){throw new IllegalStateException("启动器设置损坏",e);}
+         migrateAimSensitivity();
+-        summary=text("",13,ACCENT,false);refresh();
+     }
+     /** Move the old per-layout aim value to the common launcher setting once. */
+     private void migrateAimSensitivity(){
+@@ -101,16 +110,16 @@ final class LauncherSettings {
+     }
+     int value(String key){for(Field f:items)if(key.equals(f.id))return f.value();throw new IllegalArgumentException(key);}
+     private Field findField(String key){for(Field f:items)if(key.equals(f.id))return f;throw new IllegalArgumentException(key);}
++    private static boolean launcherOnly(String id){
++        return id.equals("aimSensitivity")||id.equals("stateOverlay")||id.equals("rumbleEnabled")
++            ||id.equals("rumbleMode")||id.equals("rumbleStrength");
++    }
+     int[] snapshot(int cap){
+-        // aimSensitivity and stateOverlay are Java-side options.  The
+-        // native R34 settings ABI predates both fields and requires its exact
+-        // fixed-length snapshot.  Passing either one shifts the following
+-        // values and makes nativeSettings reject the whole launch.
+-        int count=0;for(Field f:items)
+-            if(!"aimSensitivity".equals(f.id)&&!"stateOverlay".equals(f.id))count++;
++        // Exact 34-value R34 ABI. Only send game options to the native host.
++        int count=0;for(Field f:items)if(!launcherOnly(f.id))count++;
+         int[] v=new int[count];int at=0;
+         for(Field f:items){
+-            if("aimSensitivity".equals(f.id)||"stateOverlay".equals(f.id))continue;
++            if(launcherOnly(f.id))continue;
+             // The native ABI only knows the SomPad family (3). The individual schemes live in Java.
+             // The native R34 ABI still validates its legacy sensitivity choices
+             // at 50..200.  High touch values are applied by SomPad in Java, so
+@@ -147,10 +156,6 @@ final class LauncherSettings {
+         if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);
+         t.setIncludeFontPadding(false);t.setLineSpacing(dp(2),1);return t;
+     }
+-    private GradientDrawable tile(int fill,int edge){
+-        GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(11));
+-        d.setStroke(dp(1),edge);return d;
+-    }
+     private void line(LinearLayout b,View v,int gap){
+         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(MATCH,WRAP);
+         p.topMargin=dp(gap);b.addView(v,p);
+@@ -160,10 +165,7 @@ final class LauncherSettings {
+         p.leftMargin=dp(gap);b.addView(v,p);
+     }
+     private Button button(String title,Runnable action,boolean hot){
+-        Button b=new Button(app);b.setAllCaps(false);b.setText(title);b.setTextSize(14);
+-        b.setTypeface(Typeface.DEFAULT_BOLD);b.setTextColor(hot?BG:ACCENT);
+-        b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(46));b.setMinimumHeight(dp(46));
+-        b.setPadding(dp(6),dp(9),dp(6),dp(9));b.setBackground(tile(hot?ACCENT:TILE,hot?ACCENT:EDGE));
++        Button b=new Button(app);b.setText(title);LauncherStyle.button(b,hot);
+         b.setOnClickListener(v->action.run());return b;
+     }
+     private void openUrl(String url){
+@@ -174,19 +176,11 @@ final class LauncherSettings {
+         try{return app.getPackageManager().getPackageInfo(app.getPackageName(),0).versionName;}
+         catch(Exception e){return "Android / ARM64";}
+     }
+-    private void refresh(){
+-        StringBuilder s=new StringBuilder();
+-        for(Field f:items)if(f.quick){if(s.length()>0)s.append("  ·  ");s.append(f.displayLabel());}
+-        if(value("supersample")>100)for(Field f:items)if(f.id.equals("supersample"))s.append("  ·  ").append(UiLang.t("超采样 ","Supersampling ")).append(f.displayLabel());
+-        if(value("sharpen")>0)for(Field f:items)if(f.id.equals("sharpen"))s.append("  ·  ").append(f.displayLabel()).append(UiLang.t("锐化"," sharpening"));
+-        summary.setText(s);
+-    }
+-    void addTo(LinearLayout root,Runnable updated){
+-        LinearLayout row=box(true);
+-        flex(row,button("游戏设置",()->new Panel(0,updated).show(),false),1,0);
+-        flex(row,button("Marker Patch",()->new Panel(1,updated).show(),false),1.4f,6);
+-        flex(row,button("关于",()->new Panel(2,updated).show(),false),.72f,6);
+-        line(root,row,11);summary.setPadding(dp(2),dp(2),dp(2),dp(10));line(root,summary,10);
++    String caption(String key){return findField(key).displayLabel();}
++    boolean saveRumbleToggle(boolean on){
++        boolean ok=store.edit().putInt("rumbleEnabled",on?1:0).commit();
++        findField("rumbleEnabled").read(store);
++        return ok;
+     }
+     final class Panel extends Dialog {
+         int page;
+@@ -207,7 +201,7 @@ final class LauncherSettings {
+             SharedPreferences.Editor edit=store.edit().putBoolean("layout39",true);
+             for(Field f:items)edit.putInt(f.id,f.value());
+             if(!edit.commit()){Toast.makeText(app,"保存失败，请检查空间",Toast.LENGTH_LONG).show();return;}
+-            refresh();dismiss();updated.run();
++            dismiss();updated.run();
+         }
+         void title(String line){TextView t=text(line,14,ACCENT,true);t.setPadding(dp(2),dp(10),0,0);line(body,t,9);}
+         void paragraph(String s){
+@@ -222,26 +216,27 @@ final class LauncherSettings {
+         }
+         void field(Field f){
+             LinearLayout row=box(true),copy=box(false);row.setMinimumHeight(dp(56));
+-            row.setBackground(tile(TILE,EDGE));row.setPadding(dp(15),dp(12),dp(14),dp(12));
++            row.setBackground(LauncherStyle.action(app,TILE,EDGE,11));row.setPadding(dp(15),dp(12),dp(14),dp(12));
+             line(copy,text(f.displayTitle(),16,TEXT,true),0);
+             if(!f.displayNote().isEmpty())line(copy,text(f.displayNote(),12,MUTED,false),5);
+             flex(row,copy,1,0);
+             row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());
+             if(f.labels.length==2 && "关".equals(f.labels[0]) && "开".equals(f.labels[1])){
+                 android.widget.Switch toggle=new android.widget.Switch(app);
+-                toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(ACCENT));
++                LauncherStyle.toggle(toggle);
+                 toggle.setChecked(f.index==1);toggle.setClickable(false);toggle.setFocusable(false);
+                 toggle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);row.addView(toggle);
+-                row.setOnClickListener(v->{f.index=1-f.index;toggle.setChecked(f.index==1);row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());});
++                row.setOnClickListener(v->{f.index=1-f.index;if(f.id.equals("rumbleEnabled")&&page==0){build();return;}toggle.setChecked(f.index==1);row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());});
+             }else{
+                 TextView current=text(f.displayLabel()+"  ›",14,ACCENT,true);current.setGravity(Gravity.END);
++                current.setMaxWidth(Math.max(dp(98),app.getResources().getDisplayMetrics().widthPixels*2/5));
+                 current.setPadding(dp(12),0,0,0);row.addView(current);
+                 row.setOnClickListener(v->new AlertDialog.Builder(app,android.R.style.Theme_Material_Dialog_Alert)
+                     .setTitle(f.displayTitle()).setSingleChoiceItems(f.displayLabels(),f.index,(d,k)->{
+                         f.index=k;
+                         if(f.id.equals("mode")&&page==0){d.dismiss();build();return;}
+                         current.setText(f.displayLabel()+"  ›");row.setContentDescription(f.displayTitle()+"　"+f.displayLabel());d.dismiss();
+-                    }).setNegativeButton("取消",null).show());
++                    }).setNegativeButton(UiLang.t("取消","Cancel"),null).show());
+             }
+             row.setFocusable(true);line(body,row,7);
+         }
+@@ -308,7 +303,87 @@ final class LauncherSettings {
+             paragraph(UiLang.t("左上区域上滑出拳，下滑踩踏。交互键的四个方向和长按动作可在「编辑按键 → 偏好」重新分配。两个小巧思在普通交互目标默认把长按动作设为起飞/落地，在无重力状态可直接使用。交互后自动退瞄、念力收取后自动退瞄、疾跑时自动退瞄都可以单独关闭。", "Swipe up in the upper-left area to punch and down to stomp. Reassign the four interaction directions and the hold action in Edit controls → Preferences. For ordinary targets, both compact schemes default the hold gesture to take-off/landing, which works directly in zero-G. Auto-disarm after interaction, after kinesis pickup and during sprint can each be disabled."));
+             paragraph(UiLang.t("需要报告问题时，才在「全部设置项 → 调试」打开状态诊断悬浮窗。普通游玩默认关闭。", "Enable the state diagnostic overlay under All settings → Debug only when collecting a report. It is off during normal play."));
+         }
++        int tab;
++        final GameRumble.Preview preview=new GameRumble.Preview();
++        @Override public void onWindowFocusChanged(boolean focus){
++            super.onWindowFocusChanged(focus);
++            if(!focus)preview.stop();
++        }
++        @Override protected void onStop(){preview.stop();super.onStop();}
++        void tabs(LinearLayout wrap){
++            LinearLayout bar=box(true);bar.setPadding(dp(10),dp(4),dp(10),dp(6));
++            String[] names=UiLang.english()?new String[]{"Controls","Rumble","Video","Audio"}
++                    :new String[]{"操控","震动","画面","声音"};
++            for(int i=0;i<names.length;i++){
++                final int next=i;
++                Button b=button(names[i],()->{if(tab!=next){tab=next;build();}},false);
++                b.setSelected(tab==i);b.setTextSize(14);
++                b.setTextColor(tab==i?ACCENT:MUTED);b.setPadding(dp(2),dp(9),dp(2),dp(9));
++                b.setBackground(LauncherStyle.action(app,tab==i?0xff163743:0,tab==i?0xff2d6874:0,9));
++                flex(bar,b,1,i==0?0:3);
++            }
++            wrap.addView(bar);
++        }
++        void gameFields(){
++            if(tab==0)controls();
++            else if(tab==1)rumbleFields();
++            else if(tab==2){
++                for(String group:new String[]{"显示","图像细节"}){
++                    title(UiLang.section(group));
++                    for(Field f:items)if(f.section.equals(group))field(f);
++                }
++            }else{
++                title(UiLang.section("声音与字幕"));
++                for(Field f:items)if(f.section.equals("声音与字幕"))field(f);
++            }
++            line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),16);
++        }
++        void rumbleFields(){
++            title(UiLang.t("游戏震动","Game vibration"));
++            field(findField("rumbleEnabled"));
++            if(value("rumbleEnabled")==1){
++                field(findField("rumbleMode"));
++                field(findField("rumbleStrength"));
++                TextView result=text("",14,ACCENT,true);
++                result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
++                line(body,button(UiLang.t("测试震动","Test vibration"),()->{
++                    result.setText(preview.play(app,LauncherSettings.this));
++                },true),14);
++                line(body,result,9);
++                paragraph(UiLang.t("测试按当前选择短振一次。掌机手柄没有独立马达时，请选“仅机身”。",
++                    "Test sends one short pulse using the current selection. On handhelds without a separate controller motor, choose Device only."));
++            }else{
++                paragraph(UiLang.t("开启后可选择手柄或机身、调节强度并测试。触屏按键反馈仍在各自方案中设置。",
++                    "Turn on game vibration to select the output, adjust strength and test it. Touch feedback is set separately in each control scheme."));
++            }
++        }
++        void controls(){
++            title(UiLang.section("操控"));
++            field(findField("mode"));
++            int mode=value("mode");
++            if(mode==GamepadState.MODE)
++                paragraph(UiLang.t("请先连接手柄。两秒内连续返回两次会回到启动器，未保存的进度会丢失。",
++                    "Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress will be lost."));
++            else{
++                if(mode==SomProfiles.LATTER_BRILLIANT)
++                    paragraph(UiLang.t("左上角在靠近目标时显示交互或按住交互，平时上滑近战、下滑踩踏。无重力时仍可用触控起飞和降落。",
++                        "The upper-left control offers Interact or Hold Interact near targets. Otherwise swipe up for melee or down to stomp. Zero-G take-off and landing use touch controls."));
++                field(findField("sensitivity"));field(findField("aimSensitivity"));field(findField("opacity"));
++                paragraph(UiLang.t("使用手柄时自动隐藏触控，断开后恢复。无重力时沿用视角灵敏度。",
++                    "Touch controls hide when a controller takes over and return on disconnect. Zero-G uses look sensitivity."));
++            }
++            title(UiLang.t("小巧思方案","Compact schemes"));
++            line(body,button(UiLang.t("SomJs 小巧思  ·  编辑按键  ›","SomJs Compact  ·  Edit controls  ›"),()->app.startActivity(
++                new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.SOM)),false),8);
++            line(body,button(UiLang.t("DV 机小巧思  ·  编辑按键  ›","DV Compact  ·  Edit controls  ›"),()->app.startActivity(
++                new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.DV)),false),8);
++            line(body,button(UiLang.t("小巧思操作说明","Control scheme guide"),()->{page=5;build();},false),8);
++            paragraph(UiLang.t("两个方案分别保存位置、显示和手势。导入导出位于编辑器的偏好菜单。",
++                    "Each scheme keeps its own positions, visibility and gestures. Import and export are in the editor’s Preferences menu."));
++        }
++
+         void build(){
++            preview.stop();
+             LinearLayout wrap=box(false),top=box(true);
+             wrap.setBackgroundColor(BG);
+             int x=dp(15);top.setPadding(x,dp(10),x,dp(7));top.setBackgroundColor(0xff0b1b24);
+@@ -317,13 +392,13 @@ final class LauncherSettings {
+             TextView title=text((UiLang.english()?new String[]{"Game settings","Marker Patch","About","All settings","Licenses","Control scheme guide"}:new String[]{"游戏设置","Marker Patch","关于","全部设置项","许可文本","小巧思操作说明"})[page],18,TEXT,true);
+             title.setGravity(Gravity.CENTER);flex(top,title,1,0);
+             top.addView((page==2||page>=4)?new View(app):button(UiLang.t("保存","Save"),this::done,true),new LinearLayout.LayoutParams(dp(62),(page==2||page>=4)?dp(1):WRAP));
+-            wrap.addView(top);ScrollView scroll=new ScrollView(app);
++            wrap.addView(top);if(page==0)tabs(wrap);ScrollView scroll=new ScrollView(app);
+             wrap.addView(scroll,new LinearLayout.LayoutParams(MATCH,0,1));
+             body=box(false);body.setPadding(x,dp(11),x,dp(30));scroll.addView(body);
+             if(page==1||page==2){
+                 logo();
+                 if(page==2)title(UiLang.t("Android   /   ARM64   ·   "+versionName(),"Android   /   ARM64   ·   "+versionName()));
+-                else title("集成与依赖");
++                else title(UiLang.t("集成与依赖","Integration and dependencies"));
+                 paragraph(spec.optString("patch"));paragraph(spec.optString("intro"));paragraph(spec.optString("android"));
+             }
+             if(page==5){
+@@ -331,54 +406,26 @@ final class LauncherSettings {
+             }else if(page==4){
+                 TextView t=text(asset(app,"Notices.txt"),12,MUTED,false);t.setTextIsSelectable(true);line(body,t,0);
+             }else if(page==2){
+-                title("DeadSpace2Port   ·   R0.9.2");
+-                title("软件依赖与致谢");
++                title("DeadSpace2Port   ·   "+versionName());
++                title(UiLang.t("软件依赖与致谢","Dependencies and credits"));
+                 JSONArray parts=spec.optJSONArray("parts");
+                 for(int i=0;i<parts.length();i++)paragraph(parts.optString(i));
+                 title(UiLang.t("项目与开发者","Project and developer"));
+                 paragraph(UiLang.t("开发者之一：SomJs\n项目地址："+PROJECT_URL,"Developer: SomJs\nProject: "+PROJECT_URL));
+                 line(body,button(UiLang.t("打开项目地址","Open project"),()->openUrl(PROJECT_URL),false),8);
+                 line(body,button(UiLang.t("检查更新","Check for updates"),()->LauncherGitHub.check(app,versionName()),false),8);
+-                line(body,button("查看许可文本",()->{page=4;build();},false),17);
++                line(body,button(UiLang.t("查看许可文本","Licenses"),()->{page=4;build();},false),17);
+             }else{
+-                if(page==0){
+-                    paragraph(UiLang.t("启动器设置会覆盖游戏内对应选项。小巧思只保存触控布局和方案动作。保存后重新启动游戏即可应用。\n瞄准灵敏度与视角灵敏度分开调整，无重力沿用视角灵敏度，所有触控方案使用这里的通用值。", "Launcher settings override the matching in-game options. Compact schemes save only touch layout and scheme actions. Restart the game after saving. Look and aim sensitivity are separate and shared by both touch schemes. Zero-G uses look sensitivity."));
+-                    title(UiLang.section("操控"));
+-                    field(LauncherSettings.this.findField("mode"));
+-                    int mode=value("mode");
+-                    paragraph(mode==GamepadState.MODE
+-                        ?UiLang.t("纯手柄不显示触控按键。请先连接手柄。两秒内连续返回两次可回到启动器，未保存的进度会丢失。", "Pure gamepad hides touch controls. Connect a controller first. Press Back twice within two seconds to return to the launcher. Unsaved progress is lost.")
+-                        :UiLang.t("手柄操作时自动隐藏触控按键，断开后恢复。游戏中连续返回两次回到启动器。", "A connected controller hides touch controls and restores them when disconnected. Press Back twice in the game to return to the launcher."));
+-                    if(mode==SomProfiles.LATTER_BRILLIANT)
+-                        paragraph(UiLang.t("Latter_Brilliant compat 是固定预设。左半屏拖动移动，右半屏拖动转视角、轻点瞄准或开火。地面左上角在有可交互目标时显示交互或按住交互，平时上滑近战、下滑踩踏。一次触摸保持按下时的动作。无重力仍用触控起飞和降落。",
+-                            "Latter_Brilliant compat is a fixed preset. Drag on the left to move. Drag on the right to look and tap there to aim or fire. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. The role of each touch stays fixed until release. Zero-G take-off and landing keep their touch controls."));
+-                    title(UiLang.t("详细设置","Detailed settings"));
+-                    field(LauncherSettings.this.findField("sensitivity"));
+-                    field(LauncherSettings.this.findField("aimSensitivity"));
+-                    field(LauncherSettings.this.findField("opacity"));
+-                    line(body,button(UiLang.t("全部设置项  ›","All settings  ›"),()->{page=3;build();},false),10);
+-                    title(UiLang.t("小巧思方案","Compact schemes"));
+-                    line(body,button(UiLang.t("SomJs小巧思  ·  编辑按键  ›","SomJs Compact  ·  Edit controls  ›"),()->app.startActivity(
+-                        new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.SOM)),false),8);
+-                    line(body,button(UiLang.t("DV机小巧思  ·  编辑按键  ›","DV Compact  ·  Edit controls  ›"),()->app.startActivity(
+-                        new android.content.Intent(app,SomEditor.class).putExtra("mode",SomProfiles.DV)),false),8);
+-                    line(body,button(UiLang.t("小巧思操作说明","Control scheme guide"),()->{page=5;build();},false),8);
+-                    paragraph(UiLang.t("两个小巧思分别保存按键位置、显示、手势和方案动作。导入导出位于各自编辑器的偏好菜单。瞄准灵敏度已在详细设置中统一调整。", "Each compact scheme keeps its own positions, visibility, gestures and actions. Import and export are in that scheme's Preferences menu. Aim sensitivity is shared from Detailed settings."));
+-                    title(UiLang.section("显示"));
+-                    for(Field f:items)if(f.displaySection().equals(UiLang.section("显示")))field(f);
+-                    title(UiLang.section("图像细节"));
+-                    for(Field f:items)if(f.displaySection().equals(UiLang.section("图像细节")))field(f);
+-                    title(UiLang.section("声音与字幕"));
+-                    for(Field f:items)if(f.displaySection().equals(UiLang.section("声音与字幕")))field(f);
+-                }else{
++                if(page==0)gameFields();
++                else{
+                     JSONArray groups=spec.optJSONArray("groups");
+                     for(int i=0;i<groups.length();i++){
+                         String name=groups.optString(i);boolean started=false;
+                         for(Field f:items)if(f.displaySection().equals(UiLang.section(name))&&(page!=1||f.patch)){
+-                            if(!started){title(name);started=true;}field(f);
++                            if(!started){title(UiLang.section(name));started=true;}field(f);
+                         }
+                     }
+-                    line(body,button(page==1?"恢复补丁默认值":"恢复全部默认值",()->{
++                    line(body,button(page==1?UiLang.t("恢复补丁默认值","Reset patch options"):UiLang.t("恢复全部默认值","Reset all settings"),()->{
+                         for(Field f:items)if(page!=1||f.patch)f.index=f.initial;
+                         build();
+                     },false),18);
+diff --git b/src/LauncherStyle.java b/src/LauncherStyle.java
+new file mode 100644
+index 0000000..72f3f77
+--- /dev/null
++++ b/src/LauncherStyle.java
+@@ -0,0 +1,107 @@
++package io.github.ds2port;
++
++import android.content.Context;
++import android.content.res.ColorStateList;
++import android.graphics.*;
++import android.graphics.drawable.*;
++import android.view.Gravity;
++import android.view.View;
++import android.widget.*;
++
++/** Shared, scalable launcher controls. All icons are stroked at the current screen density. */
++final class LauncherStyle {
++    static final int BG=0xff080f15,PANEL=0xff101e27,ALT=0xff132630,LINE=0xff253b46,
++        WHITE=0xfff0f7f9,MUTED=0xffa1b8c5,ICE=0xff82e6ed,INK=0xff052029,WARN=0xffffae97;
++    static final int PLAY=1,SETTINGS=2,RUMBLE=3,SAVE=4,DATA=5,PATCH=6,LOG=7,INFO=8,
++        ARROW=9,LANG=10,IMPORT=11,LEFT=12;
++    private LauncherStyle(){}
++    static int dp(Context c,int d){return Math.round(c.getResources().getDisplayMetrics().density*d);}
++    static GradientDrawable shape(Context c,int fill,int stroke,int radius){
++        GradientDrawable d=new GradientDrawable();
++        d.setColor(fill);d.setCornerRadius(dp(c,radius));
++        if(stroke!=0)d.setStroke(dp(c,1),stroke);
++        return d;
++    }
++    static Drawable action(Context c,int fill,int stroke,int radius){
++        StateListDrawable states=new StateListDrawable();
++        states.addState(new int[]{android.R.attr.state_focused},shape(c,fill,ICE,radius));
++        states.addState(new int[0],shape(c,fill,stroke,radius));
++        return new RippleDrawable(ColorStateList.valueOf(fill==ICE?0x38042935:0x347ceaf4),states,
++            shape(c,0xffffffff,0,radius));
++    }
++    static void button(Button b,boolean primary){
++        Context c=b.getContext();
++        b.setAllCaps(false);b.setSingleLine(false);b.setMinimumWidth(0);b.setMinWidth(0);
++        b.setMinHeight(dp(c,48));b.setMinimumHeight(dp(c,48));b.setGravity(Gravity.CENTER);
++        b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
++        b.setTextSize(primary?17:14);b.setTextColor(primary?INK:ICE);
++        b.setStateListAnimator(null);b.setBackgroundTintList(null);
++        b.setBackground(action(c,primary?ICE:ALT,primary?0:LINE,10));
++        b.setPadding(dp(c,8),dp(c,10),dp(c,8),dp(c,10));
++    }
++    static void toggle(Switch control){
++        int[][] states={{android.R.attr.state_checked},{}};
++        control.setThumbTintList(new ColorStateList(states,new int[]{ICE,0xffafc0cb}));
++        control.setTrackTintList(new ColorStateList(states,new int[]{0xff347881,0xff384b55}));
++        control.setMinimumHeight(dp(control.getContext(),48));
++        control.setMinimumWidth(dp(control.getContext(),48));
++    }
++    static TextView label(Context c,String s,int size,int color,boolean bold){
++        TextView t=new TextView(c);
++        t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(false);
++        if(bold)t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
++        t.setLineSpacing(dp(c,2),1f);return t;
++    }
++    static Drawable icon(Context c,int which,int color,int size){
++        Glyph d=new Glyph(which,color,dp(c,size));d.setBounds(0,0,d.size,d.size);return d;
++    }
++    private static final class Glyph extends Drawable{
++        final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
++        final int which,size;
++        final Path path=new Path();
++        Glyph(int which,int color,int size){
++            this.which=which;this.size=size;
++            p.setColor(color);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
++            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.65f);
++        }
++        void drawPath(Canvas c,float... xy){
++            path.rewind();path.moveTo(xy[0],xy[1]);
++            for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);
++            c.drawPath(path,p);
++        }
++        @Override public void draw(Canvas c){
++            Rect b=getBounds();
++            c.save();c.translate(b.left,b.top);c.scale(b.width()/24f,b.height()/24f);
++            switch(which){
++            case PLAY:p.setStyle(Paint.Style.FILL);drawPath(c,5,3,21,12,5,21,5,3);break;
++            case SETTINGS:
++                for(int i=0;i<3;i++){
++                    int x=i==1?15:9,y=5+i*7;
++                    c.drawLine(3,y,x-2,y,p);c.drawLine(x+2,y,21,y,p);c.drawCircle(x,y,2,p);
++                }break;
++            case RUMBLE:
++                c.drawRoundRect(8,4,16,20,2,2,p);
++                for(int i=0;i<2;i++){drawPath(c,5,7,4,10,5,14,4,17);c.rotate(180,12,12);}break;
++            case SAVE:drawPath(c,4,3,16,3,21,8,21,21,3,21,3,3);
++                drawPath(c,7,20,7,13,17,13,17,20);drawPath(c,8,4,8,9,15,9,15,4);break;
++            case DATA:drawPath(c,2,6,2,20,22,20,22,7,12,7,10,4,2,4,2,6);
++                c.drawLine(3,10,21,10,p);break;
++            case PATCH:
++                c.drawRoundRect(6,6,18,18,2,2,p);c.drawRoundRect(10,10,14,14,1,1,p);
++                for(int i=0;i<4;i++){c.drawLine(9,3,9,6,p);c.drawLine(15,3,15,6,p);c.rotate(90,12,12);}break;
++            case LOG:drawPath(c,2,12,6,12,9,5,14,19,17,12,22,12);break;
++            case INFO:c.drawCircle(12,12,9,p);c.drawLine(12,11,12,16,p);c.drawCircle(12,7.6f,.55f,p);break;
++            case ARROW:drawPath(c,9,6,15,12,9,18);break;
++            case LEFT:drawPath(c,15,6,9,12,15,18);break;
++            case LANG:c.drawCircle(12,12,9,p);c.drawOval(8,3,16,21,p);c.drawLine(3,12,21,12,p);break;
++            case IMPORT:drawPath(c,12,2,12,15);drawPath(c,6,10,12,16,18,10);drawPath(c,3,16,3,21,21,21,21,16);break;
++            }
++            c.restore();
++        }
++        @Override public int getIntrinsicWidth(){return size;}
++        @Override public int getIntrinsicHeight(){return size;}
++        @Override public void setAlpha(int alpha){p.setAlpha(alpha);}
++        @Override public void setColorFilter(ColorFilter filter){p.setColorFilter(filter);}
++        @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
++    }
++}
+diff --git a/src/MainActivity.java b/src/MainActivity.java
+index 438e0a0..43eff71 100644
+--- a/src/MainActivity.java
++++ b/src/MainActivity.java
+@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
+             public void run() {
+                 AotResult aot = runAotChecks();
+                 Log.i(TAG, "startup aot: " + aot.text.replace('\n', ' '));
+-                postResult(aot.passed==aot.total?"启动自检通过   ·   "+aot.passed+"/"+aot.total:aot.text);
++                postResult(aot.passed==aot.total?UiLang.t("启动自检通过   ·   ","Startup check passed   ·   ")+aot.passed+"/"+aot.total:aot.text);
+             }
+         });
+         new android.os.Handler(getMainLooper()).postDelayed(() -> {
+@@ -157,6 +157,7 @@ public class MainActivity extends Activity {
+     @Override
+     protected void onDestroy() {
+         stopWifiImport();
++        if(home!=null)home.close();
+         worker.shutdownNow();
+         super.onDestroy();
+     }
+@@ -167,210 +168,121 @@ public class MainActivity extends Activity {
+         return (int) (getResources().getDisplayMetrics().density * value + 0.5f);
+     }
+ 
++    private LauncherHome home;
+     private View buildUi() {
+-        LinearLayout root = new LinearLayout(this);
+-        root.setOrientation(LinearLayout.VERTICAL);
+-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
+-        root.setBackgroundColor(Color.rgb(9, 21, 28));
+-
+-        LinearLayout titleRow = new LinearLayout(this);
+-        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+-        TextView title = new TextView(this);
+-        title.setText("DeadSpace2Port   ·   R0.9.2");
+-        title.setTextColor(Color.WHITE);
+-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+-        title.setTypeface(Typeface.DEFAULT_BOLD);
+-        titleRow.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+-        Button language = addButton(titleRow, UiLang.languageButton(), () -> {
+-            UiLang.toggle(this);
+-            recreate();
+-        });
+-        language.setContentDescription(UiLang.t("切换到英文", "Switch to Chinese"));
+-        root.addView(titleRow);
+-
+-        TextView subtitle = new TextView(this);
+-        subtitle.setText(UiLang.t("ARM64  ·  启动时应用设置", "ARM64  ·  Launcher settings applied at game start"));
+-        subtitle.setTextColor(Color.rgb(170, 178, 190));
+-        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+-        subtitle.setPadding(0, dp(6), 0, dp(14));
+-        root.addView(subtitle);
+-
+-        LinearLayout playRow = new LinearLayout(this);
+-        addButton(playRow, UiLang.t("启动游戏", "Launch game"), () -> {
+-            if (!diagnosticsButton.isEnabled()) {toast("请等待日志导出完成");return;}
+-            if (busy) { toast("请先等待本轮文件操作结束"); return; }
+-            if (wifiServer != null) { toast("请先停止 Wi-Fi 导入"); return; }
+-            File base = selectedBase();
+-            if (base == null) {
+-                toast("请先导入完整本体，或切换数据来源");
+-                return;
+-            }
+-            try {
+-                ContentPacks.inspect(base, selectedAddons(base));
+-            } catch (java.io.IOException e) {
+-                post(e.getMessage() + "\n可取消勾选独立补丁，或切回原目录。", Color.rgb(235, 150, 130));
+-                return;
+-            }
+-            startActivity(new Intent(this, GameActivity.class)
+-                    .putExtra(UiLang.EXTRA_ENGLISH,UiLang.english())
+-                    .putExtra(GameFiles.ORIGINAL, originalOnly.isChecked())
+-                    .putExtra(GameFiles.EXTRAS, useAddons.isChecked()));
+-        });
+-        root.addView(playRow);
+-        settings.addTo(root,this::showSavedSelection);
+-        LinearLayout savedGames = new LinearLayout(this);
+-        addButton(savedGames, UiLang.t("存档管理", "Save manager"), () -> {
+-            if (busy || wifiServer!=null || !diagnosticsButton.isEnabled()) {
+-                toast("请先完成文件操作或停止 Wi-Fi 导入");return;
+-            }
+-            startActivity(new Intent(this,SaveScreen.class));
+-        });
+-        root.addView(savedGames);
+-
+-        originalOnly = new android.widget.CheckBox(this);
+-        originalOnly.setText(UiLang.t("只用原目录 files/game，停用独立补丁", "Use original files/game only, disable Addons"));
+-        originalOnly.setTextColor(Color.WHITE);
+-        originalOnly.setChecked(prefs.getBoolean(GameFiles.ORIGINAL, false) && GameFiles.find(this, true) != null);
+-        originalOnly.setVisibility(GameFiles.find(this, true) == null ? View.GONE : View.VISIBLE);
+-        root.addView(originalOnly);
+-        useAddons = new android.widget.CheckBox(this);
+-        useAddons.setText(UiLang.t("加载独立补丁 files/Addons", "Load Addons patch files/Addons"));
+-        useAddons.setTextColor(Color.WHITE);
+-        useAddons.setChecked(prefs.getBoolean(GameFiles.EXTRAS, true));
+-        useAddons.setEnabled(!originalOnly.isChecked());
+-        root.addView(useAddons);
+-        originalOnly.setOnCheckedChangeListener((v, checked) -> {
+-            prefs.edit().putBoolean(GameFiles.ORIGINAL, checked).apply();
+-            useAddons.setEnabled(!checked);
+-            showSavedSelection();
+-        });
+-        useAddons.setOnCheckedChangeListener((v, checked) -> {
+-            prefs.edit().putBoolean(GameFiles.EXTRAS, checked).apply();
+-            showSavedSelection();
++        home=new LauncherHome(this,settings,buildFilesPage(),()->{
++            if(!busy&&wifiServer==null)showSavedSelection();
++        },this::launchGame,this::openSaves,()->{
++            if(busy||wifiServer!=null){fileBusy();return;}
++            logPicker.ask(this,diagnosticsButton,worker);
++        },()->{
++            if(busy||wifiServer!=null||!diagnosticsButton.isEnabled()){fileBusy();return;}
++            UiLang.toggle(this);recreate();
+         });
+-
+-        statusView = new TextView(this);
+-        statusView.setTextColor(Color.rgb(200, 210, 225));
+-        statusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+-        statusView.setPadding(0, 0, 0, dp(12));
++        diagnosticsButton=home.diagnostics;
++        return home;
++    }
++    private void fileBusy(){
++        toast(UiLang.t("请先完成文件操作或停止 Wi-Fi 导入","Finish the file transfer or stop Wi-Fi import first."));
++    }
++    private void launchGame(){
++        if(!diagnosticsButton.isEnabled()||busy||wifiServer!=null){fileBusy();return;}
++        File base=selectedBase();
++        if(base==null){
++            home.ready(false);home.openData();showSavedSelection();return;
++        }
++        try{
++            ContentPacks.inspect(base,selectedAddons(base));
++        }catch(java.io.IOException e){
++            home.ready(false);home.openData();
++            post(e.getMessage()+UiLang.t("\n请关闭独立补丁或切回原目录。","\nDisable add-ons or switch to the original folder."),LauncherStyle.WARN);
++            return;
++        }
++        startActivity(new Intent(this,GameActivity.class)
++            .putExtra(UiLang.EXTRA_ENGLISH,UiLang.english())
++            .putExtra(GameFiles.ORIGINAL,originalOnly.isChecked())
++            .putExtra(GameFiles.EXTRAS,useAddons.isChecked()));
++    }
++    private void openSaves(){
++        if(busy||wifiServer!=null||!diagnosticsButton.isEnabled()){fileBusy();return;}
++        startActivity(new Intent(this,SaveScreen.class));
++    }
++    private void group(LinearLayout root,String text){
++        TextView heading=LauncherStyle.label(this,text,14,LauncherStyle.ICE,true);
++        heading.setPadding(0,dp(21),0,dp(8));root.addView(heading);
++    }
++    private View buildFilesPage(){
++        LinearLayout root=new LinearLayout(this);
++        root.setOrientation(LinearLayout.VERTICAL);
++        root.setPadding(dp(18),dp(6),dp(18),dp(26));
++        root.setBackgroundColor(LauncherStyle.BG);
++        statusView=LauncherStyle.label(this,"",14,LauncherStyle.WHITE,false);
++        statusView.setPadding(dp(15),dp(14),dp(15),dp(14));
++        statusView.setBackground(LauncherStyle.shape(this,LauncherStyle.PANEL,LauncherStyle.LINE,12));
+         root.addView(statusView);
+-
+-        LinearLayout row1 = new LinearLayout(this);
+-        row1.setOrientation(LinearLayout.HORIZONTAL);
+-        pickButton = addButton(row1, UiLang.t("选择目录读取", "Read original folder"), new Runnable() {
+-            @Override
+-            public void run() {
+-                pickDirectory();
+-            }
++        group(root,UiLang.t("导入游戏","Import game files"));
++        LinearLayout sourceRow=new LinearLayout(this);
++        pickButton=addButton(sourceRow,UiLang.t("选择原目录","Select folder"),this::pickDirectory);
++        importButton=addButton(sourceRow,UiLang.t("导入到本机","Import to device"),()->chooseImport(false));
++        root.addView(sourceRow);
++        LinearLayout webRow=new LinearLayout(this);
++        wifiButton=addButton(webRow,UiLang.t("Wi-Fi 导入","Wi-Fi import"),()->{
++            if(wifiServer==null)chooseImport(true);
++            else{stopWifiImport();showSavedSelection();}
+         });
+-        importButton = addButton(row1, UiLang.t("导入到本机", "Import to device"), new Runnable() {
+-            @Override
+-            public void run() {
+-                chooseImport(false);
+-            }
+-        });
+-        wifiButton = addButton(row1, UiLang.t("Wi-Fi 导入", "Wi-Fi import"), new Runnable() {
+-            @Override
+-            public void run() {
+-                if (wifiServer == null) chooseImport(true);
+-                else { stopWifiImport(); showSavedSelection(); }
+-            }
+-        });
+-        root.addView(row1);
+-
+-        LinearLayout row2 = new LinearLayout(this);
+-        row2.setOrientation(LinearLayout.HORIZONTAL);
+-        localButton = addButton(row2, UiLang.t("外读本机数据", "Read device data"), new Runnable() {
+-            @Override
+-            public void run() {
+-                startLocalValidation();
+-            }
+-        });
+-        validateButton = addButton(row2, UiLang.t("开始校验", "Validate"), new Runnable() {
+-            @Override
+-            public void run() {
+-                startValidation();
+-            }
+-        });
+-        clearDataButton = addButton(row2, UiLang.t("清理本机", "Clear device data"), new Runnable() {
+-            @Override
+-            public void run() {
+-                confirmClearLocal();
+-            }
++        forgetWifi=addButton(webRow,UiLang.t("清除断点","Clear checkpoint"),this::forgetIncomplete);
++        forgetWifi.setVisibility(View.GONE);root.addView(webRow);
++        group(root,UiLang.t("数据来源","Data source"));
++        originalOnly=new android.widget.CheckBox(this);
++        originalOnly.setText(UiLang.t("只用原目录 files/game，停用独立补丁","Use only files/game and disable add-ons"));
++        originalOnly.setTextColor(LauncherStyle.WHITE);originalOnly.setMinimumHeight(dp(48));
++        originalOnly.setChecked(prefs.getBoolean(GameFiles.ORIGINAL,false)&&GameFiles.find(this,true)!=null);
++        originalOnly.setVisibility(GameFiles.find(this,true)==null?View.GONE:View.VISIBLE);
++        root.addView(originalOnly);
++        useAddons=new android.widget.CheckBox(this);
++        useAddons.setText(UiLang.t("加载独立补丁 files/Addons","Load add-ons from files/Addons"));
++        useAddons.setTextColor(LauncherStyle.WHITE);useAddons.setMinimumHeight(dp(48));
++        useAddons.setChecked(prefs.getBoolean(GameFiles.EXTRAS,true));
++        useAddons.setEnabled(!originalOnly.isChecked());root.addView(useAddons);
++        originalOnly.setOnCheckedChangeListener((v,checked)->{
++            prefs.edit().putBoolean(GameFiles.ORIGINAL,checked).apply();
++            useAddons.setEnabled(!checked);showSavedSelection();
+         });
+-        root.addView(row2);
+-
+-        LinearLayout row3 = new LinearLayout(this);
+-        row3.setOrientation(LinearLayout.HORIZONTAL);
+-        clearButton = addButton(row3, UiLang.t("撤销目录授权", "Revoke folder access"), new Runnable() {
+-            @Override
+-            public void run() {
+-                clearSelection();
+-            }
++        useAddons.setOnCheckedChangeListener((v,checked)->{
++            prefs.edit().putBoolean(GameFiles.EXTRAS,checked).apply();showSavedSelection();
+         });
+-        forgetWifi=addButton(row3,UiLang.t("清除断点","Clear checkpoint"),this::forgetIncomplete);
+-        forgetWifi.setVisibility(View.GONE);
+-        root.addView(row3);
+-
+-        LinearLayout diagnostics = new LinearLayout(this);
+-        diagnosticsButton=addButton(diagnostics,UiLang.t("导出诊断包（含 clflush 计数）","Export diagnostics (with clflush counters)"),()->{
+-            if (busy || wifiServer!=null) {toast("请先完成文件操作或停止 Wi-Fi 导入");return;}
+-            logPicker.ask(this,diagnosticsButton,worker);
+-        });
+-        root.addView(diagnostics);
+-
+-        resultView = new TextView(this);
+-        resultView.setTextColor(Color.rgb(150, 210, 170));
+-        resultView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+-        resultView.setTypeface(Typeface.MONOSPACE);
+-        resultView.setTextIsSelectable(true);
+-        resultView.setPadding(0, dp(14), 0, dp(10));
+-        root.addView(resultView);
+-
+-        TextView footer = new TextView(this);
+-        footer.setText(UiLang.t("· 选择目录后可原地校验。启动游戏前请导入数据。\n"
+-                + "· 本机导入目录：" + localDataDirPath() + "\n"
+-                + "· Wi-Fi 导入：PC 浏览器打开应用显示的地址，选择游戏文件夹上传\n"
+-                + "完整导入写入 files/DS2。独立补丁只读取 0、2、3 号包和 MarkerPatch.ini。\n"
+-                + "传输中断后，重新开启同一导入模式，选择原文件夹即可续传。", "· Select a folder to validate in place. Import data before launching.\n"
+-                + "· Device import folder: " + localDataDirPath() + "\n"
+-                + "· Wi-Fi import: open the address shown by the app in a PC browser and upload the game folder.\n"
+-                + "Full import writes to files/DS2. Addons reads packages 0, 2 and 3 plus MarkerPatch.ini.\n"
+-                + "If a transfer stops, reopen the same import mode and select the original folder to resume."));
+-        footer.setTextColor(Color.rgb(140, 146, 158));
+-        footer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+-        root.addView(footer);
+-
+-        ScrollView scroll = new ScrollView(this);
+-        scroll.setBackgroundColor(Color.rgb(9, 21, 28));
+-        scroll.addView(root);
++        LinearLayout checks=new LinearLayout(this);
++        localButton=addButton(checks,UiLang.t("校验本机数据","Check device files"),this::startLocalValidation);
++        validateButton=addButton(checks,UiLang.t("校验原目录","Check folder"),this::startValidation);
++        root.addView(checks);
++        resultView=LauncherStyle.label(this,"",12,LauncherStyle.MUTED,false);
++        resultView.setTypeface(Typeface.MONOSPACE);resultView.setTextIsSelectable(true);
++        resultView.setPadding(0,dp(10),0,0);root.addView(resultView);
++        group(root,UiLang.t("导入说明","Import guide"));
++        TextView guide=LauncherStyle.label(this,UiLang.t(
++            "选择自己的正版游戏文件夹，再点“导入到本机”。也可以在电脑浏览器打开 Wi-Fi 导入页面显示的地址，上传整个游戏目录。\n\n"
++            +"传输中断后，重新开启相同模式并选择原文件夹可续传。独立补丁仅读取 0、2、3 号包和 MarkerPatch.ini。\n\n本机路径\n"+localDataDirPath(),
++            "Select your licensed game folder, then choose Import to device. For Wi-Fi import, open the displayed address on your computer and upload the whole folder.\n\n"
++            +"To resume, choose the same import mode and folder. Add-ons use only packs 0, 2 and 3 and MarkerPatch.ini.\n\nDevice folder\n"+localDataDirPath()),
++            13,LauncherStyle.MUTED,false);
++        guide.setTextIsSelectable(true);root.addView(guide);
++        group(root,UiLang.t("管理数据","Manage data"));
++        LinearLayout manage=new LinearLayout(this);
++        clearButton=addButton(manage,UiLang.t("撤销目录授权","Revoke access"),this::clearSelection);
++        clearDataButton=addButton(manage,UiLang.t("清理本机数据","Clear device data"),this::confirmClearLocal);
++        clearDataButton.setTextColor(LauncherStyle.WARN);
++        root.addView(manage);
++        ScrollView scroll=new ScrollView(this);
++        scroll.setBackgroundColor(LauncherStyle.BG);scroll.addView(root);
+         return scroll;
+     }
+ 
+-    private Button addButton(LinearLayout row, String text, final Runnable action) {
+-        Button button = new Button(this);
+-        button.setText(text);
+-        boolean play="启动游戏".equals(text)||"Launch game".equals(text);
+-        button.setAllCaps(false);
+-        button.setTextSize(play?17:13);
+-        button.setMinimumWidth(0);button.setMinWidth(0);
+-        button.setPadding(dp(5),dp(7),dp(5),dp(7));
+-        button.setTextColor(play?0xff07202a:(("清理本机".equals(text)||"Clear device data".equals(text))?0xffffb29b:0xffc7e1eb));
+-        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+-        bg.setColor(play?0xff70e1e6:0xff132833);bg.setCornerRadius(dp(10));button.setBackground(bg);
+-        if(play)button.setTypeface(Typeface.DEFAULT_BOLD);
+-        button.setOnClickListener(new View.OnClickListener() {
+-            @Override
+-            public void onClick(View v) {
+-                action.run();
+-            }
+-        });
+-        LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f);
+-        if(row.getChildCount()>0)layout.leftMargin=dp(6);
+-        if(!play)layout.topMargin=dp(6);
+-        row.addView(button,layout);
+-        return button;
++    private Button addButton(LinearLayout row,String text,Runnable action){
++        Button button=new Button(this);
++        LauncherStyle.button(button,false);button.setText(text);button.setOnClickListener(v->action.run());
++        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f);
++        if(row.getChildCount()>0)p.leftMargin=dp(7);
++        p.topMargin=dp(7);row.addView(button,p);return button;
+     }
+ 
+     private void post(final String text, final int color) {
+@@ -562,39 +474,34 @@ public class MainActivity extends Activity {
+         if(wifiServer!=null)return;
+         String saved = prefs.getString(KEY_TREE, null);
+         DirScan local = scanLocalDir();
+-        StringBuilder text = new StringBuilder();
++        home.ready(false);
+         File playable = selectedBase();
+         if (playable != null) {
+             File extra = selectedAddons(playable);
+             try {
+                 ContentPacks packs = ContentPacks.inspect(playable, extra);
+                 settings.patch(packs);
+-                post("可启动 · " + playable.getName() + (extra == null ? "" : " + Addons")
+-                        + "\n" + packs.describe(), Color.rgb(150, 210, 170));
+-            } catch (java.io.IOException e) {
+-                post("数据检查未通过\n" + e.getMessage() + "\n请关闭独立补丁或切回原目录。", Color.rgb(235, 150, 130));
++                home.ready(true);
++                post(UiLang.t("可启动 · ","Ready · ")+playable.getName()+(extra==null?"":" + Addons")
++                        +"\n"+packs.describe(),Color.rgb(150,210,170));
++            }catch(java.io.IOException e){
++                post(UiLang.t("数据检查未通过\n","Data check failed\n")+e.getMessage()
++                    +UiLang.t("\n请关闭独立补丁或切回原目录。","\nDisable add-ons or select the original folder."),LauncherStyle.WARN);
+             }
+             return;
+         }
+         boolean complete = local.missing.isEmpty() && !local.dats.isEmpty();
+         if (complete) {
+-            text.append("游戏数据尚不完整，请检查 movies/en 目录和 DAT 文件大小。\n").append(localDataDirPath())
+-                    .append("\n数据包 ").append(local.dats.size()).append(" 个，影片 ")
+-                    .append(local.vp6.size()).append(" 个；点“开始校验”检查本机数据。");
+-            post(text.toString(), Color.rgb(150, 210, 170));
++            post(UiLang.t("请检查 movies/en 和 DAT 文件，校验本机数据后重试。","Check movies/en and DAT files, then verify the device files.")
++                +"\n"+localDataDirPath(),LauncherStyle.WARN);
+             return;
+         }
+-        if (saved != null) {
+-            text.append("已记住目录授权：").append(saved)
+-                    .append("\n点“开始校验”原地读取，或点“导入到本机”复制一份到私有目录。");
+-            post(text.toString(), Color.rgb(200, 210, 225));
++        if(saved!=null){
++            post(UiLang.t("已选择原目录，可校验或导入到本机。","Folder selected. Check it or import to this device.")+"\n"+saved,LauncherStyle.MUTED);
+             return;
+         }
+-        post("尚未选择数据来源。三种方式：\n"
+-                + "1) 选择原目录可直接校验。\n"
+-                + "2) “导入到本机”：复制到 " + localDataDirPath() + "；\n"
+-                + "3) “Wi-Fi 导入”：PC 浏览器打开应用显示的地址上传整个文件夹。",
+-                Color.rgb(200, 210, 225));
++        post(UiLang.t("尚未导入游戏。选择原目录后导入，或通过 Wi-Fi 从电脑传输。",
++            "No game files yet. Select a folder to import or use Wi-Fi from your PC."),LauncherStyle.MUTED);
+     }
+ 
+     private List<Doc> children(String parentDocId) {
+@@ -927,6 +834,7 @@ public class MainActivity extends Activity {
+         ui.post(() -> {
+             originalOnly.setChecked(false);
+             useAddons.setChecked(base != null);
++            home.ready(selectedBase()!=null);
+             post("导入完成 · " + targetDir(base).getName() + "\n" + summary, Color.rgb(150, 210, 170));
+         });
+     }
+@@ -937,7 +845,7 @@ public class MainActivity extends Activity {
+             return;
+         }
+         if (prefs.getString(KEY_TREE, null) == null) {
+-            post("导入需要先选择来源目录：点“选择目录读取”选中游戏数据文件夹。",
++            post("导入需要先选择来源目录：点“选择原目录”选中游戏数据文件夹。",
+                     Color.rgb(235, 190, 100));
+             pickDirectory();
+             return;
+@@ -1033,6 +941,7 @@ public class MainActivity extends Activity {
+                     @Override
+                     public void onClick(DialogInterface dialog, int which) {
+                         deleteRecursively(localDataDir());
++                        home.ready(selectedBase()!=null);
+                         post("已清理本机导入数据。", Color.rgb(200, 210, 225));
+                     }
+                 })
+@@ -1102,7 +1011,7 @@ public class MainActivity extends Activity {
+                   bytes.toString("UTF-8"),message->imported(base,message));
+             wifiServer.start();
+             importControls(false);
+-            wifiButton.setText("停止 Wi-Fi");
++            wifiButton.setText(UiLang.t("停止 Wi-Fi","Stop Wi-Fi"));
+             refreshWifi.run();
+         }catch(Throwable error){
+             stopWifiImport();
+@@ -1114,7 +1023,7 @@ public class MainActivity extends Activity {
+         if(wifiServer!=null){
+             wifiServer.stop();
+             wifiServer=null;
+-            wifiButton.setText("Wi-Fi 导入");
++            wifiButton.setText(UiLang.t("Wi-Fi 导入","Wi-Fi import"));
+             forgetWifi.setVisibility(View.GONE);
+             importControls(true);
+         }
+diff --git a/src/ReportChoices.java b/src/ReportChoices.java
+index 5e87be1..54b2315 100644
+--- a/src/ReportChoices.java
++++ b/src/ReportChoices.java
+@@ -38,7 +38,7 @@ final class ReportChoices {
+         }
+     }
+     private static String time(long stamp,boolean day) {
+-        return stamp>0?new SimpleDateFormat(day?"yyyy-MM-dd HH:mm:ss":"HH:mm:ss",Locale.US).format(new Date(stamp)):"时间未知";
++        return stamp>0?new SimpleDateFormat(day?"yyyy-MM-dd HH:mm:ss":"HH:mm:ss",Locale.US).format(new Date(stamp)):UiLang.t("时间未知","Unknown time");
+     }
+     private static Exit nearest(Run run,List<Exit> exits,Set<Exit> used) {
+         if(run.stamp<=0)return null;
+@@ -62,25 +62,32 @@ final class ReportChoices {
+             boolean launcher=SessionExit.launcher(run,exit);
+             boolean fault=run.fault() || (!launcher && exit!=null && exit.abnormal && run.pid>0);
+             long stamp=run.stamp>0?run.stamp:run.start;
+-            String title=time(stamp,true)+"  ·  "+run.title+(fault?"  ·  异常":launcher?"  ·  返回启动器":"");
+-            String detail=run.stamp>0?"日志最后更新":"启动时间";
+-            if(run.start>0 && run.stamp>0)detail+="  /  启动 "+time(run.start,false);
+-            if(exit!=null)detail+=(run.pid>0?"  /  退出 ":"  /  相近退出 ")+time(exit.ms,false);
++            String title=time(stamp,true)+"  ·  "+(UiLang.english()?translatedRun(run.title):run.title)+(fault?UiLang.t("  ·  异常","  ·  Error"):launcher?UiLang.t("  ·  返回启动器","  ·  Return to launcher"):"");
++            String detail=run.stamp>0?UiLang.t("日志最后更新","Log updated"):UiLang.t("启动时间","Started");
++            if(run.start>0 && run.stamp>0)detail+=UiLang.t("  /  启动 ","  /  Started ")+time(run.start,false);
++            if(exit!=null)detail+=(run.pid>0?UiLang.t("  /  退出 ","  /  Exited "):UiLang.t("  /  相近退出 ","  /  Nearby exit "))+time(exit.ms,false);
+             String scope="single source="+(run.prefix.isEmpty()?"live":run.prefix.replace("/",""))
+                     +" exitMatch="+(exit==null?"none":run.pid>0?"pid-and-time":"nearby-time-only");
+             choices.add(new Choice(stamp,title,detail,scope,Collections.singletonList(run),
+                     exit==null?Collections.emptyList():Collections.singletonList(exit)));
+         }
+         for(Exit exit:exits)if(!used.contains(exit) && exit.abnormal) {
+-            choices.add(new Choice(exit.ms,time(exit.ms,true)+"  ·  系统异常退出",
+-                    "仅系统记录，未找到匹配的游戏日志","exit",Collections.emptyList(),Collections.singletonList(exit)));
++            choices.add(new Choice(exit.ms,time(exit.ms,true)+UiLang.t("  ·  系统异常退出","  ·  System exit"),
++                    UiLang.t("仅系统记录，未找到匹配的游戏日志","No game log matched this system record"),"exit",Collections.emptyList(),Collections.singletonList(exit)));
+         }
+         choices.sort((a,b)->Long.compare(b.stamp,a.stamp));
+         if(choices.size()!=1 || exits.size()!=choices.get(0).exits.size()) {
+-            String title=runs.isEmpty()?"系统退出记录":"全部记录";
+-            choices.add(new Choice(0,title,runs.size()+" 次运行  /  "+exits.size()+" 条系统退出记录",
++            String title=runs.isEmpty()?UiLang.t("系统退出记录","System exits"):UiLang.t("全部记录","All records");
++            choices.add(new Choice(0,title,runs.size()+UiLang.t(" 次运行  /  "," sessions  /  ")+exits.size()+UiLang.t(" 条系统退出记录"," system exits"),
+                     "all",runs,exits));
+         }
+         return choices;
+     }
++    private static String translatedRun(String title){
++        if("最近一次".equals(title))return "Latest";
++        if("上一次".equals(title))return "Previous";
++        if("更早".equals(title))return "Older";
++        if("保留的异常".equals(title))return "Saved fault";
++        return title;
++    }
+ }
+diff --git b/src/RumbleEngine.java b/src/RumbleEngine.java
+new file mode 100644
+index 0000000..bd67296
+--- /dev/null
++++ b/src/RumbleEngine.java
+@@ -0,0 +1,152 @@
++package io.github.ds2port;
++
++/** An XInput motor pair, independent of the touch overlay and Android framework. Main thread only. */
++final class RumbleEngine {
++    static final int AUTO=0, CONTROLLER=1, DEVICE=2, OFF=3;
++    static final int PULSE_MS=96, REFRESH_MS=64, CHANGE_MS=32, SIGNAL_TTL_MS=250;
++    private static final int MIN_DELTA=16;
++    interface Output {
++        int channels();
++        int amplitudeMask();
++        void play(int low,int high,int ms);
++        void cancel();
++    }
++    interface Routes {
++        Output controller(int id);
++        Output device();
++    }
++
++    final int mode,strength;
++    private final Routes routes;
++    private Output output;
++    private String route="none",reason="idle";
++    private int blocked,previousLow,previousHigh,channels,ampMask;
++    private long unblockAt,lastSent;
++    private boolean playing;
++    private int events,controllerRequests,deviceRequests,errors,peakLow,peakHigh,cancels;
++
++    RumbleEngine(int mode,int strength,Routes routes){
++        this.mode=mode>=AUTO&&mode<=OFF?mode:OFF;
++        this.strength=Math.max(0,Math.min(100,strength));
++        this.routes=routes;
++    }
++    boolean enabled(){return mode!=OFF&&strength>0;}
++    boolean ready(){return output!=null;}
++    String target(){return route;}
++    String reason(){return reason;}
++    int requests(){return controllerRequests+deviceRequests;}
++    int errors(){return errors;}
++
++    /**
++     * Only an input device which has acquired slot 0 can receive game events.
++     * Settings supplies its own preview device. Never broadcast to all controllers.
++     */
++    void start(Integer owner,int oldWord,long now){
++        stop();
++        route="none";
++        channels=ampMask=0;
++        if(!enabled()){reason="off";return;}
++        blocked=oldWord;
++        unblockAt=now+SIGNAL_TTL_MS;
++        reason="selected";
++        if(mode!=DEVICE){
++            if(owner==null)reason="no_controller";
++            else{
++                try{
++                    output=routes.controller(owner);
++                    if(output!=null){found("controller");return;}
++                    reason="no_controller_motor";
++                }catch(RuntimeException ex){errors++;reason="controller_query_failed";}
++            }
++            if(mode==CONTROLLER)return;
++        }
++        selectDevice();
++    }
++    private void found(String name){
++        route=name;channels=output.channels();ampMask=output.amplitudeMask();
++    }
++    private void selectDevice(){
++        output=null;
++        channels=ampMask=0;
++        route="none";
++        try{
++            output=routes.device();
++            if(output!=null)found("device");
++            else reason="no_device_motor";
++        }catch(RuntimeException ex){errors++;reason="device_query_failed";}
++    }
++    void stop(){
++        quiet();
++        output=null;
++        blocked=0;
++    }
++    private void quiet(){
++        if(playing){
++            playing=false;
++            try{output.cancel();cancels++;}catch(RuntimeException ex){errors++;}
++        }
++    }
++    static int amplitude(int motor,int percent){
++        if(motor<=0||percent<=0)return 0;
++        return Math.max(1,(motor*percent*255+3276750)/6553500);
++    }
++    /** Fixed-speed motors use short duty cycles. Zero never schedules a pulse. */
++    static int onTime(int amplitude,int ms,boolean variable){
++        if(amplitude==0)return 0;
++        return variable?ms:Math.max(1,Math.round((ms==PULSE_MS?REFRESH_MS:ms)*amplitude/255f));
++    }
++    void sample(int word,long now){
++        if(!ready())return;
++        // A held native word can predate focus, disconnect or ownership changes.
++        // A changed value (including zero) is fresh. Unchanged words expire at source.
++        if(blocked!=0&&word==blocked&&now<unblockAt)return;
++        blocked=0;
++        if(word==0){quiet();return;}
++        int low=word>>>16,high=word&65535;
++        peakLow=Math.max(peakLow,low);
++        peakHigh=Math.max(peakHigh,high);
++        events++;
++        int l=amplitude(low,strength),r=amplitude(high,strength);
++        long dt=now-lastSent;
++        if(playing&&dt<REFRESH_MS){
++            if(dt<CHANGE_MS)return;
++            if((previousLow==0)==(l==0)&&(previousHigh==0)==(r==0)
++                &&Math.abs(l-previousLow)<MIN_DELTA&&Math.abs(r-previousHigh)<MIN_DELTA)return;
++        }
++        send(l,r,PULSE_MS,now);
++    }
++    boolean test(){
++        int level=amplitude(65535,strength);
++        return ready()&&send(level,level,220,0);
++    }
++    private boolean send(int low,int high,int ms,long now){
++        while(ready()){
++            boolean pad="controller".equals(route);
++            int first=output.channels()==1?Math.max(low,high):low;
++            int second=output.channels()==1?0:high;
++            playing=true;
++            try{
++                output.play(first,second,ms);
++                if(pad)controllerRequests++;else deviceRequests++;
++                previousLow=low;previousHigh=high;lastSent=now;
++                return true;
++            }catch(RuntimeException ex){
++                errors++;
++                quiet();
++                output=null;
++                reason=pad?"controller_output_failed":"device_output_failed";
++                route="none";
++                if(pad&&mode==AUTO)selectDevice();
++            }
++        }
++        return false;
++    }
++
++    String summary(){
++        return "rumble mode="+mode+" strength="+strength+" route="+route+" reason="+reason
++            +" channels="+channels+" ampMask="+ampMask
++            +" samples="+events+" peak="+peakLow+"/"+peakHigh
++            +" controllerRequests="+controllerRequests+" deviceRequests="+deviceRequests
++            +" cancels="+cancels+" errors="+errors+"\n";
++    }
++}
+diff --git a/src/RunWatch.java b/src/RunWatch.java
+index 9a9a345..fe0fe61 100644
+--- a/src/RunWatch.java
++++ b/src/RunWatch.java
+@@ -15,6 +15,13 @@ final class RunWatch {
+     private final File dir;
+     private final String session;
+     private String recent="";
++    private volatile String rumble="";
++    private volatile boolean rumbleDirty;
++    private long nextMotorWrite;
++    void rumble(String line,boolean event){
++        rumble=line;
++        if(event)rumbleDirty=true;
++    }
+     private long next;
+     private int samples;
+     volatile int trim=-1;
+@@ -36,7 +43,16 @@ final class RunWatch {
+     }
+     void tick(boolean background){
+         long now=SystemClock.elapsedRealtime();
+-        if(now<next)return;
++        if(now<next){
++            // Flush route/first signal on the guard worker, never from a rendering or input callback.
++            if(rumbleDirty&&now>=nextMotorWrite)synchronized(this){
++                if(stopped)return;
++                rumbleDirty=false;
++                nextMotorWrite=now+1000;
++                try{write("");}catch(IOException ignored){}
++            }
++            return;
++        }
+         next=now+15000;
+         try{
+             ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();
+@@ -55,7 +71,7 @@ final class RunWatch {
+     }
+     private void write(String last)throws IOException{
+         File out=new File(dir,"session"),tmp=new File(dir,"session.next");
+-        byte[] data=(session+recent+last).getBytes(StandardCharsets.UTF_8);
++        byte[] data=(session+rumble+recent+last).getBytes(StandardCharsets.UTF_8);
+         if(data.length>=4096)return;
+         Files.write(tmp.toPath(),data);
+         Files.move(tmp.toPath(),out.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+diff --git a/src/UiLang.java b/src/UiLang.java
+index da87731..a3a8a3e 100644
+--- a/src/UiLang.java
++++ b/src/UiLang.java
+@@ -40,6 +40,7 @@ final class UiLang {
+         if ("图像细节".equals(zh)) return "Image quality";
+         if ("声音与字幕".equals(zh)) return "Audio and subtitles";
+         if ("其他选项".equals(zh)) return "Other options";
++        if ("补丁选项".equals(zh)) return "Patch options";
+         if ("调试".equals(zh)) return "Debug";
+         return zh;
+     }
+@@ -57,6 +58,9 @@ final class UiLang {
+             case "Flare": return "Lens flare"; case "ManipColor": return "Color grading";
+             case "subtitles": return "Subtitles"; case "MusicVol": return "Music volume";
+             case "SFXVol": return "Sound effects volume"; case "VoiceVol": return "Voice volume";
++            case "rumbleEnabled": return "Enable game vibration";
++            case "rumbleMode": return "Output";
++            case "rumbleStrength": return "Strength";
+             case "sensitivity": return "Look sensitivity"; case "aimSensitivity": return "Aim sensitivity";
+             case "opacity": return "Touch opacity";
+             case "invertX": return "Invert horizontal look"; case "invertY": return "Invert vertical look";
+@@ -69,6 +73,11 @@ final class UiLang {
+     static String note(String id, String zh) {
+         if (!english()) return zh;
+         switch(id) {
++            case "af": return "Sharpen angled surfaces, up to the device limit.";
++            case "sensitivity": return "Look speed for touch controls and zero-G. Above 300%, increases are more gradual.";
++            case "rumbleEnabled": return "Follows in-game events. Touch feedback is independent.";
++            case "rumbleMode": return "Auto uses the active controller first, then the device if no controller motor is available.";
++            case "rumbleStrength": return "Fixed-speed motors vary pulse length to approximate strength.";
+             case "mode": return "SomJs is the two-finger scheme. DV is the three-finger scheme. Pure gamepad hides touch controls. Latter_Brilliant compat is a fixed touch preset. On the ground, the upper-left shows Interact or Hold Interact near a usable target. Otherwise swipe up for melee or down to stomp. Tap the right side to aim or fire.";
+             case "resolution": return "Smart resolution fits the current app surface and keeps the aspect ratio.";
+             case "fps": return "90 and 120 FPS are experimental. Display mode, heat and system scheduling can reduce the actual rate.";
+@@ -88,6 +97,9 @@ final class UiLang {
+     }
+     static String label(String id, int index, String zh) {
+         if (!english()) return zh;
++        if ("Shadows".equals(id)||"ShaderQuality".equals(id)) return index==0?"Low":"High";
++        if ("rumbleEnabled".equals(id)) return index==0?"Off":"On";
++        if ("rumbleMode".equals(id)) return new String[]{"Auto","Controller only","Device only"}[index];
+         if ("mode".equals(id)) return new String[]{"SomJs Compact","DV Compact","XInput gamepad (no overlay)","Dual stick","Latter_Brilliant compat"}[index];
+         if ("sensitivity".equals(id)) {
+             String[] values={"50%","75%","100%","125%","150%","175%","200%","250%","300% (experimental)","400% (experimental)","500% (experimental)","750% (experimental)","1000% (experimental)","1250% (experimental)","1500% (experimental)"};

@@ -1,14 +1,38 @@
 {
   "format": 1,
   "android": {
-    "version": "0.85.1",
-    "tag": "R0.9.1",
-    "asset": "SomJs-DS2-Android-arm64-0.85.1.apk"
+    "version": "0.85.4",
+    "tag": "R0.9.4",
+    "asset": "SomJs-DS2-Android-arm64-0.85.4.apk",
+    "titleZh": "R0.9.4 正式版",
+    "titleEn": "R0.9.4 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4",
+    "notesZh": [
+      "修正一处可能导致有声音却黑屏的着色器编译错误。",
+      "启动器重新排版，首页新增游戏震动开关，默认关闭。",
+      "Latter_Brilliant 左上角在地面目标附近可点按或按住交互，无目标时上滑近战、下滑踩踏。"
+    ],
+    "notesEn": [
+      "Fixed a shader compilation error that could cause a black screen with audio.",
+      "The new launcher has a game vibration switch, off by default.",
+      "Latter_Brilliant now lets you tap or hold the upper-left control near a ground target. Otherwise swipe up for melee or down to stomp."
+    ],
+    "notes": "Fixed a shader compilation error that could cause a black screen with audio. The new launcher has a game vibration switch, off by default. Latter_Brilliant now lets you tap or hold the upper-left control near a ground target. Otherwise swipe up for melee or down to stomp."
   },
   "ios": {
-    "version": "0.85.1",
-    "tag": "R0.9.1",
-    "asset": "SomJs-DS2-arm64-iOS-0.85.1-R0.9.1-LC.ipa"
+    "version": "0.85.4",
+    "tag": "R0.9.4",
+    "asset": "SomJs-DS2-arm64-iOS-0.85.4-R0.9.4-LC.ipa",
+    "titleZh": "R0.9.4 正式版",
+    "titleEn": "R0.9.4 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R0.9.4",
+    "notesZh": [
+      "Latter_Brilliant 左上角在地面目标附近可点按或按住交互，无目标时上滑近战、下滑踩踏。"
+    ],
+    "notesEn": [
+      "Latter_Brilliant now lets you tap or hold the upper-left control near a ground target. Otherwise swipe up for melee or down to stomp."
+    ],
+    "notes": "Latter_Brilliant now lets you tap or hold the upper-left control near a ground target. Otherwise swipe up for melee or down to stomp."
   },
   "profiles": [
     {

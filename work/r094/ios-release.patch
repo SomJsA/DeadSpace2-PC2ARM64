@@ -1,0 +1,62 @@
+diff --git a/ios/DS2Preferences.m b/ios/DS2Preferences.m
+--- a/ios/DS2Preferences.m
++++ b/ios/DS2Preferences.m
+@@ -71,7 +71,7 @@
+     NSDictionary *doc=spec();
+     if(self.page==1 || self.page==2){
+         NSArray *lines=self.page==1?@[doc[@"patch"],doc[@"intro"],doc[@"ios"]]:@[doc[@"intro"],doc[@"ios"],doc[@"patch"]];
+-        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DeadSpace2Port   ·   R0.9.1"];
++        [rows addObject:lines];[titles addObject:self.page==1?DS2Text(@"集成与依赖",@"Integration and Dependencies"):@"DeadSpace2Port   ·   R0.9.4"];
+     }
+     if(self.page==2){
+         [rows addObject:doc[@"parts"]];[titles addObject:DS2Text(@"软件依赖与致谢",@"Dependencies and Credits")];
+diff --git a/ios/Info.plist b/ios/Info.plist
+--- a/ios/Info.plist
++++ b/ios/Info.plist
+@@ -43,9 +43,9 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.85.3</string>
++	<string>0.85.4</string>
+ 	<key>CFBundleVersion</key>
+-	<string>33</string>
++	<string>34</string>
+ 	<key>DS2LCSharedData</key>
+ 	<true/>
+ 	<key>GCSupportedGameControllers</key>
+diff --git a/ios/build_ipa.py b/ios/build_ipa.py
+--- a/ios/build_ipa.py
++++ b/ios/build_ipa.py
+@@ -65,8 +65,8 @@
+ subprocess.run(['codesign','-f','-s','-','--timestamp=none',app],check=True)
+ subprocess.run(['codesign','--verify','--strict','--verbose=2',app],check=True)
+ suffix='-LC' if info.get('DS2LCSharedData') else ''
+-ipa=out/('SomJs-DS2-arm64-iOS-0.85.3-LB-TopLeft-Test'+suffix+'.ipa')
+-symbols=out/('SomJs-DS2-iOS-LB-TopLeft-Test'+suffix+'-symbols.zip')
++ipa=out/('SomJs-DS2-arm64-iOS-0.85.4-R0.9.4'+suffix+'.ipa')
++symbols=out/('SomJs-DS2-iOS-R0.9.4'+suffix+'-symbols.zip')
+ with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+     for f in sorted(app.rglob('*')):
+         if f.is_file(): z.write(f,f.relative_to(out))
+diff --git a/ios/ios_main.m b/ios/ios_main.m
+--- a/ios/ios_main.m
++++ b/ios/ios_main.m
+@@ -256,7 +256,7 @@
+     [self.view.layer addSublayer:_gradient];
+     _panel=[UIView new];[self.view addSubview:_panel];
+     UIColor *muted=[UIColor colorWithRed:.64 green:.75 blue:.79 alpha:1];
+-    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"R0.9.3 LC":@"R0.9.3",12,UIFontWeightMedium,cyan());
++    _tag=label([NSBundle.mainBundle.infoDictionary[@"DS2LCSharedData"] boolValue]?@"R0.9.4 LC":@"R0.9.4",12,UIFontWeightMedium,cyan());
+     _tag.font=[UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightMedium];
+     _logo=label(@"DeadSpace2Port",40,UIFontWeightHeavy,UIColor.whiteColor);
+     _logo.numberOfLines=2;_logo.adjustsFontSizeToFitWidth=YES;_logo.minimumScaleFactor=.55;
+@@ -290,7 +290,7 @@
+     if([NSFileManager.defaultManager attributesOfItemAtPath:file error:NULL].fileSize>(1u<<20))
+         logFile=fopen(file.fileSystemRepresentation,"w");
+     else logFile=fopen(file.fileSystemRepresentation,"a");
+-    ios_trace("[ios] DeadSpace2Port R0.9.3 0.85.3 launch %lld arm64 AOT",(long long)time(NULL));
++    ios_trace("[ios] DeadSpace2Port R0.9.4 0.85.4 launch %lld arm64 AOT",(long long)time(NULL));
+     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+     [nc addObserver:self selector:@selector(background:) name:UIApplicationDidEnterBackgroundNotification object:nil];

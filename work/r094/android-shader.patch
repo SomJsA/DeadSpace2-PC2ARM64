@@ -1,0 +1,17 @@
+diff --git a/host/d3d9_shader.c b/host/d3d9_shader.c
+index 975df6f..56a00cc 100644
+--- a/host/d3d9_shader.c
++++ b/host/d3d9_shader.c
+@@ -406,10 +406,11 @@ static char *patch_shader(const char *src, int pixel)
+         size_t a = (size_t)(decl - src) + strlen("uniform float vpFlip;");
+         memcpy(w, src, a); w += a;
+         w += sprintf(w, "\nuniform vec2 vpHalfPixel;");
++        /* GLSL ES 4.6.1: global scope, before any use of the output. */
++        w += sprintf(w, "\ninvariant gl_Position;");
+         size_t b = (size_t)(flip - src) + strlen("gl_Position.y = gl_Position.y * vpFlip;");
+         memcpy(w, src + a, b - a); w += b - a;
+         w += sprintf(w, "\n\tgl_Position.xy += vpHalfPixel * gl_Position.w;");
+-        w += sprintf(w, "\ninvariant gl_Position;");
+         strcpy(w, src + b);
+         return out;
+     }

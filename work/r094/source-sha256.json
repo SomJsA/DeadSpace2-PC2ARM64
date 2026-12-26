@@ -1,0 +1,93 @@
+{
+  "baselineCommit": "4261d8293959107fd79fcf124a2ef2d5b03bdda2",
+  "baseline": "dev-073",
+  "tag": "R0.9.4",
+  "changes": {
+    "android-launcher.patch": {
+      "AndroidManifest.xml": {
+        "before": "37acc09da20f4d560ec27e10af6416b26f44811c99188e0b37b5b8f2995c7a15",
+        "after": "970c7a02f2ad6537f8bb2ca8621733d5dacd82682c49561370d28df601cc6786"
+      },
+      "assets/ds2-settings.json": {
+        "before": "9c1615fae02a40018619b1b981378129cb6b82593f40257a6f7bab9e7fc40bba",
+        "after": "643b73b61ff025969d30b7f3d6de028852d9cad86ef6117b86a3ae45f165a8b3"
+      },
+      "src/AndroidRumble.java": {
+        "before": null,
+        "after": "79813e16ecb06770c1c2a5ceecca0b4a3cee2aa99bd888fd9d2a5a7dbc1df0d6"
+      },
+      "src/Diagnostics.java": {
+        "before": "ebe1003f8c87bdaeedd07cb164e6840b40ae898e6ea74e872a0b812b265489be",
+        "after": "37ff6505c0a16382b59b30112531f66bdc30a13a00eee0f7530e6d9bcef668a2"
+      },
+      "src/GameActivity.java": {
+        "before": "6d4fcf35188cfbbf367ad7a916a36e10967e71c46b96822f682f0e333992f840",
+        "after": "4596c57007b265d7aed4c0025ed93cb0f75007c98a473c8a76645b367f952759"
+      },
+      "src/GameRumble.java": {
+        "before": null,
+        "after": "dea9e153889e18f709a0da6ae26be10c9571a6795dbb153fd0bd0307d93c0dd1"
+      },
+      "src/HardwarePad.java": {
+        "before": "fff15a6c95d7288b9ab6520b2ba4a5083bd967010232912f6db795f5171171ed",
+        "after": "94412272896689c59c321e3c61889a3e8f4645d6363297e389a349cc1cddc88b"
+      },
+      "src/LauncherHome.java": {
+        "before": null,
+        "after": "49491578613778fab9b7e326d7f968fa5c8d61bd630254290677a1cb01c44b5e"
+      },
+      "src/LauncherSettings.java": {
+        "before": "b491b95b3c7a63ca979e823971f85d25cdd08808d1cbf98d30997eb46e39c977",
+        "after": "f047e5fdd678dd55b9a8898b2ebbcf99bc15ef13e02d3d29166f6ed21e61329b"
+      },
+      "src/LauncherStyle.java": {
+        "before": null,
+        "after": "a5c31b8c8ea77fd38d28b1d55a6be37674684172b238ce34795116b117566617"
+      },
+      "src/MainActivity.java": {
+        "before": "10d800245f821fcd678b165d3ded1a5f993f369624d9ba147e158ef35dfaaa9c",
+        "after": "1e0cdfdfb5b726089807d26e02392ad800fdd42930b81b9ef1fc28e43acd00e7"
+      },
+      "src/ReportChoices.java": {
+        "before": "c0b5edf37c77e8d02befaac400dd5591293ccdb24ac9a75063b3b8232ad0ba79",
+        "after": "5b0b1e8f08cf19a1235663efbe9e6fe62588e106ab301010319cbb58627c8b38"
+      },
+      "src/RumbleEngine.java": {
+        "before": null,
+        "after": "3f4d1ea788c9066c0955bbef38804d4c24b728004519e6b559781dbdd5584797"
+      },
+      "src/RunWatch.java": {
+        "before": "8ec34b02993d311b276078869640ac5012ebb68a0b87d25bcb2f9cb7cb55be1c",
+        "after": "0a83273a24b49d4ec3f122455064b0e328620b0666307ff4a9dc89dcc8eea0ef"
+      },
+      "src/UiLang.java": {
+        "before": "5997659470165213711f3da42582f579d1cc3a27e604fade0bf9288bf2775ece",
+        "after": "49c93578fff1b2253dc4d3c9da09dddfda11cab38f34bbde590c53c56c24cc73"
+      }
+    },
+    "android-shader.patch": {
+      "host/d3d9_shader.c": {
+        "before": "3ffd1e244138bfe175b067515bc3f10769935b3d295acd000972ceb705445d12",
+        "after": "cc739ebcc40f8a141f80814cea5e8f435e4401adbfb1176fa0ab717dff35877c"
+      }
+    },
+    "ios-release.patch": {
+      "ios/DS2Preferences.m": {
+        "before": "f6cd4091ee1af741e4d60133cf19440d16731b155285a305888d74ef69c5d177",
+        "after": "caa0139f6c37675d4c69852f909ad7a1994b9e268e2ed481a907b8e1c3e49ea0"
+      },
+      "ios/Info.plist": {
+        "before": "c7324c3d42499ac4244b411c8aaab788a717f459eac0c2f7754b262dd9e150f1",
+        "after": "6bd11b2fb6523d479648706ade59dbcf4d3f43f38cade75840a2f4f7866ac782"
+      },
+      "ios/build_ipa.py": {
+        "before": "ab127fca0df922bd500eba7ab6d751fd3658ed5699002b29766d2322ae3ae95a",
+        "after": "cd71400cc186141af44e7cacc2c43db5475860df6737501a324d694660ff0fcc"
+      },
+      "ios/ios_main.m": {
+        "before": "35469fb0b35964af621423877073a04e4be077de869eb83ab771555cd321eedb",
+        "after": "5495493f986ad083127e8c7150ffc71eafe2800fd985f8ba0363f3f2c9551668"
+      }
+    }
+  }
+}
