@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="1824" viewBox="0 0 1120 1824" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Latter_Brilliant compat controls</title>
+<desc id="desc">Drag freely on either half. The upper-left action changes with the ground target. Combat, RIG and zero-G are below.</desc>
+<defs>
+<linearGradient id="paper" x2=".7" y2="1"><stop stop-color="#102432"/><stop offset=".38" stop-color="#09151f"/><stop offset="1" stop-color="#060f17"/></linearGradient>
+<linearGradient id="hatch" x2="1" y2=".32"><stop stop-color="#1b4950"/><stop offset=".46" stop-color="#0b252e"/><stop offset="1" stop-color="#0c2135"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#365761"/><stop offset=".5" stop-color="#1b3641"/><stop offset="1" stop-color="#284752"/></linearGradient>
+<linearGradient id="corner" x2="0" y2="1"><stop stop-color="#5a3921"/><stop offset="1" stop-color="#302a23"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#619caf" stop-opacity=".28"/><stop offset="1" stop-color="#112333" stop-opacity="0"/></radialGradient>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="32" height="32"><path d="M32 0H0V32" fill="none" stroke="#b6eeff" stroke-opacity=".065" stroke-width="1"/></pattern>
+<pattern id="slant" patternUnits="userSpaceOnUse" width="14" height="12" patternTransform="skewX(-26)"><rect width="6" height="12" fill="#62d7cc"/></pattern>
+<clipPath id="window"><path d="M78 216H1042L1072 246V679L1042 709H78L48 679V246Z"/></clipPath>
+<style>
+text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif}
+.mono{font-family:Consolas,"Liberation Mono",monospace}
+.head{font-family:"Bahnschrift","Segoe UI","Microsoft YaHei",sans-serif}
+</style>
+</defs>
+<rect width="1120" height="1824" fill="url(#paper)"/>
+<path d="M0 0H1120V8H0Z" fill="#71efe1"/>
+<path d="M0 8H1120V186H0Z" fill="url(#grid)" opacity=".28"/>
+
+<rect x="49" y="39" width="72" height="14" fill="url(#slant)"/>
+<text class="head" x="140" y="54" fill="#71efe1" font-size="23" font-weight="700" text-anchor="start" letter-spacing="1.5">DEADSPACE2PORT   /   TOUCH GUIDE</text>
+<text class="mono" x="1070" y="54" fill="#b5cbd3" font-size="22" font-weight="600" text-anchor="end" letter-spacing="0.5">R0.9.4    ANDROID  +  iOS</text>
+<text class="head" x="46" y="128" fill="#f3f8fb" font-size="67" font-weight="700" text-anchor="start" letter-spacing="-1.1">Latter_Brilliant compat</text>
+<path d="M893.0 82H1061.0l9 9V121l-9 9H893.0l-9 -9V91Z" stroke="#71efe1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#0b232c" />
+<text class="body" x="977" y="113.14" fill="#71efe1" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="0">TEST PRESET</text>
+<text class="body" x="50" y="181" fill="#b5cbd3" font-size="30" font-weight="500" text-anchor="start" letter-spacing="0">Launcher settings  →  Control scheme  →  Latter_Brilliant compat</text>
+<g clip-path="url(#window)">
+<rect x="48" y="216" width="1024" height="493" fill="url(#hatch)"/>
+<rect x="560" y="216" width="512" height="493" fill="#142c47" opacity=".55"/>
+<g opacity=".28">
+<path d="M106.40000000000003 160.0H1013.5999999999999L1190.0 277.0V637.0L1013.5999999999999 760.0H106.40000000000003L-70.0 637.0V277.0Z" stroke="#72909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M237.94400000000002 247.0H882.056L1007.3 330.07V585.67L882.056 673.0H237.94400000000002L112.70000000000005 585.67V330.07Z" stroke="#72909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M331.34024 308.77H788.65976L877.583 367.7497V549.2257L788.65976 611.23H331.34024L242.41700000000003 549.2257V367.7497Z" stroke="#72909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M397.6515704 352.6267H722.3484295999999L785.48393 394.502287V523.350247L722.3484295999999 567.3733H397.6515704L334.51607 523.350247V394.502287Z" stroke="#72909b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M444.732614984 383.764957H675.2673850159999L720.0935903 413.49662377V504.97867537L675.2673850159999 536.235043H444.732614984L399.90640970000004 504.97867537V413.49662377Z" stroke="#72909b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M478.16015663864005 405.87311947H641.83984336136L673.666449113 426.9826028767V491.9348595127L641.83984336136 514.12688053H478.16015663864005L446.333550887 491.9348595127V426.9826028767Z" stroke="#72909b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L0 180" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L0 320" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L0 600" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L0 810" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L240 190" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L320 800" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L1120 180" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L1120 320" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L1120 600" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L1120 810" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L880 190" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 460L800 800" stroke="#5a8494" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g><rect x="48" y="216" width="1024" height="493" fill="url(#grid)"/>
+<ellipse cx="565" cy="456" rx="345" ry="344" fill="url(#light)"/>
+<path d="M560 233V403M560 514V684" stroke="#8caeb8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="4 10" opacity=".67"/>
+<circle cx="560" cy="459" r="29" fill="none" stroke="#c3e6ef" stroke-width="2" />
+<circle cx="560" cy="459" r="4" fill="#f3f8fb" stroke="none" stroke-width="0" />
+<path d="M581 459L599 459" stroke="#f3f8fb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 480L560 498" stroke="#f3f8fb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M539 459L521 459" stroke="#f3f8fb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M560 438L560 420" stroke="#f3f8fb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<circle cx="302" cy="422" r="86" fill="none" stroke="#71efe1" stroke-width="1" stroke-dasharray="1 10" opacity=".52"/>
+<circle cx="302" cy="422" r="21" fill="#152b34" stroke="#71efe1" stroke-width="2" />
+<circle cx="302" cy="422" r="11" fill="#71efe1" stroke="none" stroke-width="0" />
+<g transform="translate(334 422) rotate(0)">
+<path d="M0 0H36M26 -9L36 0L26 9" stroke="#71efe1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(302 454) rotate(90)">
+<path d="M0 0H36M26 -9L36 0L26 9" stroke="#71efe1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(270 422) rotate(180)">
+<path d="M0 0H36M26 -9L36 0L26 9" stroke="#71efe1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(302 390) rotate(270)">
+<path d="M0 0H36M26 -9L36 0L26 9" stroke="#71efe1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<circle cx="816" cy="422" r="86" fill="none" stroke="#86caff" stroke-width="1" stroke-dasharray="1 10" opacity=".52"/>
+<circle cx="816" cy="422" r="21" fill="#152b34" stroke="#86caff" stroke-width="2" />
+<circle cx="816" cy="422" r="11" fill="#86caff" stroke="none" stroke-width="0" />
+<path d="M750 408Q809 337 881 411M876 389L882 412 858 411M880 441Q821 510 751 439M756 462L750 438 774 439" stroke="#86caff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<text class="body" x="302" y="552" fill="#f3f8fb" font-size="37" font-weight="700" text-anchor="middle" letter-spacing="0">Move on the left</text>
+<text class="body" x="302" y="591" fill="#71efe1" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="0">Drag farther forward to sprint</text>
+<text class="body" x="816" y="552" fill="#f3f8fb" font-size="37" font-weight="700" text-anchor="middle" letter-spacing="0">Look on the right</text>
+<text class="body" x="816" y="591" fill="#86caff" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="0">Tap to aim, then tap to fire</text>
+<text class="body" x="559" y="274" fill="#c4dde3" font-size="23" font-weight="600" text-anchor="middle" letter-spacing="1.1">DRAG ON EMPTY SPACE</text>
+<g id="corner-key">
+<path d="M87 240H216l13 13V332l-13 13H87l-13 -13V253Z" stroke="#ffc073" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="url(#corner)" />
+<g transform="translate(99 280) rotate(-90)">
+<path d="M0 0H23M13 -9L23 0L13 9" stroke="#ffc073" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(99 304) rotate(90)">
+<path d="M0 0H23M13 -9L23 0L13 9" stroke="#ffc073" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<text class="body" x="165" y="280" fill="#ffc073" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="0">Melee</text>
+<text class="body" x="165" y="325" fill="#ffc073" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="0">Stomp</text>
+</g>
+<path d="M242 245h18v95h-18" stroke="#ffc073" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<circle cx="1001" cy="289" r="44" fill="#0c2634" stroke="#71efe1" stroke-width="2.4" />
+<text class="head" x="1001" y="298" fill="#71efe1" font-size="26" font-weight="700" text-anchor="middle" letter-spacing="0">RIG</text>
+<path d="M398.5 625H537.5l9 9V667l-9 9H398.5l-9 -9V634Z" stroke="#71efe1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#0b232c" />
+<text class="body" x="468" y="657.98" fill="#71efe1" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="0">Reload  12</text>
+<path d="M779.5 625H908.5l9 9V667l-9 9H779.5l-9 -9V634Z" stroke="#86caff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#0c2239" />
+<text class="body" x="844" y="657.98" fill="#86caff" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="0">Kinesis</text>
+</g>
+<path d="M78 216H1042l30 30V679l-30 30H78l-30 -30V246Z" stroke="#527985" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M48 285V246L78 216H159" stroke="#ffc073" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M970 709h72l30 -30v-34" stroke="#71efe1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<text class="body" x="50" y="770" fill="#ffc073" font-size="41" font-weight="700" text-anchor="start" letter-spacing="0">The upper-left control</text>
+<text class="body" x="1068" y="768" fill="#b5cbd3" font-size="23" font-weight="700" text-anchor="end" letter-spacing="1.3">ON THE GROUND</text>
+<path d="M50 796L1070 796" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g id="state-0">
+<g transform="translate(155 896) rotate(-90)">
+<path d="M0 0H54M44 -9L54 0L44 9" stroke="#ffc073" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(197 842) rotate(90)">
+<path d="M0 0H54M44 -9L54 0L44 9" stroke="#ffc073" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<text class="body" x="176" y="948" fill="#f3f8fb" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">No target</text>
+<text class="body" x="176" y="989" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Swipe up to melee</text>
+<text class="body" x="176" y="1025" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0" textLength="238" lengthAdjust="spacingAndGlyphs">Swipe down to stomp</text>
+</g>
+<path d="M304 824L304 1028" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g id="state-1">
+<circle cx="432" cy="865" r="27" fill="none" stroke="#ffc073" stroke-width="2.5" />
+<circle cx="432" cy="865" r="9" fill="#ffc073" stroke="none" stroke-width="0" />
+<g transform="translate(432 865) rotate(0)">
+<path d="M35 0L43 0" stroke="#ffc073" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(432 865) rotate(90)">
+<path d="M35 0L43 0" stroke="#ffc073" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(432 865) rotate(180)">
+<path d="M35 0L43 0" stroke="#ffc073" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<g transform="translate(432 865) rotate(270)">
+<path d="M35 0L43 0" stroke="#ffc073" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<text class="body" x="432" y="948" fill="#f3f8fb" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">Interact</text>
+<text class="body" x="432" y="989" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Door or pickup</text>
+<text class="body" x="432" y="1025" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Tap once</text>
+</g>
+<path d="M560 824L560 1028" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g id="state-2">
+<circle cx="688" cy="866" r="34" fill="none" stroke="#51412e" stroke-width="5" />
+<circle cx="688" cy="866" r="34" fill="none" stroke="#ffc073" stroke-width="5" stroke-dasharray="167 56" transform="rotate(-90 688 866)"/>
+<circle cx="688" cy="866" r="16" fill="#ffc073" stroke="none" stroke-width="0" />
+<text class="body" x="688" y="948" fill="#f3f8fb" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">Hold Interact</text>
+<text class="body" x="688" y="989" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Press and hold</text>
+<text class="body" x="688" y="1025" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Lift when complete</text>
+</g>
+<path d="M816 824L816 1028" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g id="state-3">
+<g opacity="0.2">
+<circle cx="969" cy="866" r="33" fill="#162632" stroke="#ffc073" stroke-width="3" />
+</g>
+<g opacity="0.55">
+<circle cx="949" cy="866" r="33" fill="#162632" stroke="#ffc073" stroke-width="3" />
+</g>
+<g opacity="1">
+<circle cx="929" cy="866" r="33" fill="#162632" stroke="#ffc073" stroke-width="3" />
+</g>
+<text class="head" x="929" y="878" fill="#ffc073" font-size="34" font-weight="700" text-anchor="middle" letter-spacing="0">A</text>
+<text class="body" x="944" y="948" fill="#f3f8fb" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">Mash prompt</text>
+<text class="body" x="944" y="989" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Tap A repeatedly</text>
+<text class="body" x="944" y="1025" fill="#b5cbd3" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="0">Lift after each tap</text>
+</g>
+<rect x="48" y="1052" width="1024" height="65" rx="5" fill="#302922"/>
+<path d="M50 1054L50 1115" stroke="#ffc073" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<text class="body" x="560" y="1095" fill="#ffc073" font-size="27" font-weight="600" text-anchor="middle" letter-spacing="0">Each press keeps its action. If the prompt changes, lift and press again.</text>
+<text class="body" x="50" y="1182" fill="#71efe1" font-size="39" font-weight="700" text-anchor="start" letter-spacing="0">Weapons, abilities and RIG</text>
+<text class="body" x="1068" y="1180" fill="#8aaab5" font-size="22" font-weight="600" text-anchor="end" letter-spacing="1.25">FOLLOW THE HUD</text>
+<path d="M50 1206L1070 1206" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g transform="translate(88 1266)">
+<circle cx="0" cy="0" r="20" fill="none" stroke="#71efe1" stroke-width="3" />
+<circle cx="0" cy="0" r="5" fill="#71efe1" stroke="none" stroke-width="0" />
+<path d="M-28 0h13M15 0h13M0 -28v13M0 15v13" stroke="#71efe1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<text class="body" x="134" y="1275" fill="#f3f8fb" font-size="28" font-weight="700" text-anchor="start" letter-spacing="0">Aim &amp; fire</text>
+<text class="body" x="336" y="1256" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">With your weapon up, tap or hold the right side to fire.</text>
+<text class="body" x="336" y="1292" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">Tap Lower to stop aiming, ammo to reload, or Switch / Alt fire.</text>
+<path d="M50 1328L1070 1328" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g transform="translate(88 1388)">
+<path d="M0 -25L22 -13V13L0 25 -22 13V-13Z" stroke="#71efe1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M5 -15L-10 3H0L-4 15 11 -3H1Z" stroke="#71efe1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="#71efe1" />
+</g>
+<text class="body" x="134" y="1397" fill="#f3f8fb" font-size="28" font-weight="700" text-anchor="start" letter-spacing="0">Abilities</text>
+<text class="body" x="336" y="1378" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">While aiming, tap the stasis gauge to fire. Use Kinesis to grab.</text>
+<text class="body" x="336" y="1414" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">Tap empty space on the right to throw. Tap Release to drop.</text>
+<path d="M50 1450L1070 1450" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g transform="translate(88 1510)">
+<path d="M-15 -25H15l2 2V-18l-2 2H-15l-2 -2V-23Z" stroke="#71efe1" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="#0b212d" />
+<path d="M-15 -11H15l2 2V-4l-2 2H-15l-2 -2V-9Z" stroke="#71efe1" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="#71efe1" />
+<path d="M-15 3H15l2 2V10l-2 2H-15l-2 -2V5Z" stroke="#71efe1" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="#71efe1" />
+<path d="M-15 17H15l2 2V24l-2 2H-15l-2 -2V19Z" stroke="#71efe1" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="#71efe1" />
+</g>
+<text class="body" x="134" y="1519" fill="#f3f8fb" font-size="28" font-weight="700" text-anchor="start" letter-spacing="0">RIG</text>
+<text class="body" x="336" y="1500" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">Tap RIG for inventory or pause. Hold and release for Locator.</text>
+<text class="body" x="336" y="1536" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">Drag inward from RIG and release over a weapon slot.</text>
+<path d="M50 1572L1070 1572" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<g transform="translate(88 1632)">
+<path d="M-25 4L0 -23 25 4 0 -6ZM-20 18L0 9 20 18" stroke="#71efe1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</g>
+<text class="body" x="134" y="1641" fill="#f3f8fb" font-size="28" font-weight="700" text-anchor="start" letter-spacing="0">Zero-G</text>
+<text class="body" x="336" y="1622" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">In a zero-G area, tap RIG and then Take off / Land.</text>
+<text class="body" x="336" y="1658" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">In flight use Recenter. Interact moves to the lower right.</text>
+<path d="M50 1694L1070 1694" stroke="#304856" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<text class="body" x="50" y="1746" fill="#b5cbd3" font-size="25" font-weight="500" text-anchor="start" letter-spacing="0">Fixed touch preset. No motion controls. Positions vary with screen size.</text>
+<text class="mono" x="50" y="1792" fill="#8aaab5" font-size="20" font-weight="600" text-anchor="start" letter-spacing="1.1">SOMJSA   /   DEADSPACE2-PC2ARM64</text>
+<text class="body" x="1070" y="1792" fill="#71efe1" font-size="20" font-weight="600" text-anchor="end" letter-spacing="1">0.85.4    /    ENGLISH</text>
+</svg>

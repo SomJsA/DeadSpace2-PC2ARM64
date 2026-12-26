@@ -44,6 +44,8 @@
 
 无重力交互可以选择「跟随地面」或「独立设置」。跟随地面会复用地面四向手势，独立设置允许单独配置飞行中的上、下、左、右。默认长按交互后松开执行起飞或降落。
 
+[Latter_Brilliant compat 中文操作图与交互指南](docs/controls/README.md#中文)
+
 按键 JSON、游戏存档和诊断报告的详细步骤见 [R0.9.4 中文指南](docs/versions/r0.9.4-guide.zh-Hans.md) 和 [R0.9.4 English guide](docs/versions/r0.9.4-guide.en.md)。
 
 ## English
@@ -79,5 +81,7 @@ Zero-G Interact gestures can **Follow ground** or use an **Independent** flight 
 ### Saves and diagnostics
 
 The Save Manager imports and exports raw `.deadspace2saved` files. Android also supports its annotated ZIP export. Use a raw save when moving between Android and iOS. After an audio, graphics, input, or crash issue, return to the launcher and export the diagnostic report before starting another game.
+
+[Latter_Brilliant compat quick reference and interactive guide](docs/controls/README.md#english)
 
 See the [R0.9.4 English guide](docs/versions/r0.9.4-guide.en.md) and [known issues and log export](docs/versions/r0.9.4-release-notes.md#known-issues-and-diagnostic-reports).

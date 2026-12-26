@@ -51,9 +51,21 @@
       "bytes": 33887370,
       "sha256": "1e6d1ef718db1b833d1a6af0cb4a88efe35a5f868f1c6a25ab816e45e53571e5"
     },
+    "DS2-R0.9.4-Latter-Brilliant.html": {
+      "bytes": 55946,
+      "sha256": "a2e7fc617cc5583077aebff1265ecb98ceb2c14ecaaa41592f5fd0144cb01004"
+    },
+    "DS2-R0.9.4-Latter-Brilliant.zh-Hans.png": {
+      "bytes": 980210,
+      "sha256": "68a2c8d46be7cc2ed41807caf4f1a1ff70f3e6d96c3254b305453bbc140319ba"
+    },
+    "DS2-R0.9.4-Latter-Brilliant.en.png": {
+      "bytes": 947916,
+      "sha256": "9f88bd90e69a426865d79c66a3fae97daecf4e68b73985f93189376bcebd3b03"
+    },
     "SHA256SUMS.txt": {
-      "bytes": 697,
-      "sha256": "fb6c3452459801005f50330ffc151657f1db313a4cd89d5608040890c50a0910"
+      "bytes": 1003,
+      "sha256": "24258d07438cb6327854c5be52f07a8793e5151605b7233d397dee175276f44b"
     }
   }
 }

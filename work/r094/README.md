@@ -21,3 +21,7 @@ Run `python work/r094/tests/run_rumble.py <staged-android-src>` with a JDK on PA
 The [packaging tool](../../tools/package_r094.py) verifies the installers, paired symbols, both Android and iOS settings, the update index and the tester archives against signed build receipts. Game files, local diagnostic logs, signing material and generated build inputs are excluded from source control.
 
 [Release notes](../../docs/versions/r0.9.4-release-notes.md) · [Versions and checksums](../../docs/versions/R0.9.4.json)
+
+## Latter_Brilliant control guides
+
+The [bilingual control reference](../../docs/controls/README.md) includes two SVG source diagrams. The standalone HTML lets readers preview each state of the upper-left control and switch languages offline. Run `python tools/latter_brilliant_guide.py <workspace>/work/build/r094/lb` with Playwright and Chromium to export the page and both 1120 × 1824 PNGs. The exact PNG hashes depend on the browser build and installed fonts. The tester ZIPs retain the build-time guides. The three additional files share the release checksum list.
