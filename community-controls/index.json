@@ -1,42 +1,40 @@
 {
   "format": 1,
   "android": {
-    "version": "1.0.5",
-    "tag": "R1.0.5",
-    "asset": "SomJs-DS2-Android-arm64-1.0.5.apk",
-    "titleZh": "R1.0.5 正式版",
-    "titleEn": "R1.0.5 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.5",
+    "version": "1.0.9",
+    "tag": "R1.0.9",
+    "asset": "SomJs-DS2-Android-arm64-1.0.9.apk",
+    "titleZh": "R1.0.9 正式版",
+    "titleEn": "R1.0.9 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.9",
     "notesZh": [
-      "1.0.5（101）补上此前漏合并的分支，大幅改善手柄右摇杆失灵的问题。纯水平推杆时，普通跟随视角现在可以持续左右转动。",
-      "保留现在的死区和灵敏度即可。找一处能自由转动镜头的位置，不举枪，分别向左右平推右摇杆，再试从斜推慢慢转到水平方向。",
-      "触屏和陀螺仪手感、手柄死区设置均保持不变。本次没有额外图形或音频修复。"
+      "1.0.9（106）新增可选键鼠模式、按数据包切换游戏语言和详细帧率显示。",
+      "Android 诊断包现在记录驱动导入结果、实际加载和回退。想复测，请用同一存档各跑一次系统 GLES 和自定义 Vulkan，分别导出诊断包。",
+      "第一章解开绑带前的触控热区问题仍待验证。复现时打开「状态诊断悬浮窗」，导出对应时段的日志。"
     ],
     "notesEn": [
-      "1.0.5 (101) includes a fix that missed the previous merge. The follow camera now keeps turning when the right stick moves straight left or right.",
-      "Keep your current dead zone and sensitivity. In a spot where you can look around freely, lower your weapon and move the right stick left and right. Then ease it from a diagonal to a horizontal position. The camera should keep turning.",
-      "Touch, gyro and controller dead zone settings are unchanged. This update includes no graphics or audio changes."
+      "1.0.9 (106) adds optional keyboard and mouse controls, game language selection based on your data, and detailed frame pacing.",
+      "Android diagnostics now record driver import, runtime loading and fallback. Compare System GLES and Custom Vulkan with the same save and export both sessions.",
+      "The Chapter 1 touch camera issue while in restraints is still under investigation. Enable State diagnostic overlay when capturing a report."
     ],
-    "notes": "1.0.5 (101) includes a fix that missed the previous merge. The follow camera now keeps turning when the right stick moves straight left or right. Keep your current dead zone and sensitivity. In a spot where you can look around freely, lower your weapon and move the right stick left and right. Then ease it from a diagonal to a horizontal position. The camera should keep turning. Touch, gyro and controller dead zone settings are unchanged. This update includes no graphics or audio changes."
+    "notes": "1.0.9 (106) adds optional keyboard and mouse controls, game language selection based on your data, and detailed frame pacing. Android diagnostics now record driver import, runtime loading and fallback. Compare System GLES and Custom Vulkan with the same save and export both sessions. The Chapter 1 touch camera issue while in restraints is still under investigation. Enable State diagnostic overlay when capturing a report."
   },
   "ios": {
-    "version": "1.0.5",
-    "tag": "R1.0.5",
-    "asset": "SomJs-DS2-arm64-iOS-1.0.5-R1.0.5-LC.ipa",
-    "titleZh": "R1.0.5 正式版",
-    "titleEn": "R1.0.5 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.5",
+    "version": "1.0.9",
+    "tag": "R1.0.9",
+    "asset": "SomJs-DS2-arm64-iOS-1.0.9-R1.0.9-LC.ipa",
+    "titleZh": "R1.0.9 正式版",
+    "titleEn": "R1.0.9 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.9",
     "notesZh": [
-      "1.0.5（101）补上此前漏合并的分支，大幅改善手柄右摇杆失灵的问题。纯水平推杆时，普通跟随视角现在可以持续左右转动。",
-      "保留现在的死区和灵敏度即可。找一处能自由转动镜头的位置，不举枪，分别向左右平推右摇杆，再试从斜推慢慢转到水平方向。",
-      "触屏和陀螺仪手感、手柄死区设置均保持不变。本次没有额外图形或音频修复。"
+      "1.0.9（106）新增可选键鼠模式。支持相对转向、三个鼠标键和滚轮，系统授予指针锁定时可用。",
+      "启动器提供当前数据支持的游戏语言，并列出本体和阻断 DLC 的资源情况。帧率计数器增加详细模式。"
     ],
     "notesEn": [
-      "1.0.5 (101) includes a fix that missed the previous merge. The follow camera now keeps turning when the right stick moves straight left or right.",
-      "Keep your current dead zone and sensitivity. In a spot where you can look around freely, lower your weapon and move the right stick left and right. Then ease it from a diagonal to a horizontal position. The camera should keep turning.",
-      "Touch, gyro and controller dead zone settings are unchanged. This update includes no graphics or audio changes."
+      "1.0.9 (106) adds optional keyboard and mouse controls. Relative movement, three mouse buttons and scrolling work when the system grants pointer lock.",
+      "The launcher lists game languages from your data and reports base game and Severed support. The frame counter now has a detailed mode."
     ],
-    "notes": "1.0.5 (101) includes a fix that missed the previous merge. The follow camera now keeps turning when the right stick moves straight left or right. Keep your current dead zone and sensitivity. In a spot where you can look around freely, lower your weapon and move the right stick left and right. Then ease it from a diagonal to a horizontal position. The camera should keep turning. Touch, gyro and controller dead zone settings are unchanged. This update includes no graphics or audio changes."
+    "notes": "1.0.9 (106) adds optional keyboard and mouse controls. Relative movement, three mouse buttons and scrolling work when the system grants pointer lock. The launcher lists game languages from your data and reports base game and Severed support. The frame counter now has a detailed mode."
   },
   "profiles": [
     {
