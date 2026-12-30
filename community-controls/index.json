@@ -1,40 +1,38 @@
 {
   "format": 1,
   "android": {
-    "version": "1.0.9",
-    "tag": "R1.0.9",
-    "asset": "SomJs-DS2-Android-arm64-1.0.9.apk",
-    "titleZh": "R1.0.9 正式版",
-    "titleEn": "R1.0.9 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.9",
+    "version": "1.0.10",
+    "tag": "R1.0.10",
+    "asset": "SomJs-DS2-Android-arm64-1.0.10.apk",
+    "titleZh": "R1.0.10 正式版",
+    "titleEn": "R1.0.10 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.10",
     "notesZh": [
-      "1.0.9（106）新增可选键鼠模式、按数据包切换游戏语言和详细帧率显示。",
-      "Android 诊断包现在记录驱动导入结果、实际加载和回退。想复测，请用同一存档各跑一次系统 GLES 和自定义 Vulkan，分别导出诊断包。",
-      "第一章解开绑带前的触控热区问题仍待验证。复现时打开「状态诊断悬浮窗」，导出对应时段的日志。"
+      "游戏数据可导入到 SD 卡并直接读取。较慢的存储卡可能延长加载时间或引起切区卡顿。",
+      "默认实体右摇杆采用完整圆形死区。修正第一章束缚时边走边划镜头难转的问题。",
+      "DV 改善 RIG 手柄入口和定位器，并可调节右侧退瞄宽度。"
     ],
     "notesEn": [
-      "1.0.9 (106) adds optional keyboard and mouse controls, game language selection based on your data, and detailed frame pacing.",
-      "Android diagnostics now record driver import, runtime loading and fallback. Compare System GLES and Custom Vulkan with the same save and export both sessions.",
-      "The Chapter 1 touch camera issue while in restraints is still under investigation. Enable State diagnostic overlay when capturing a report."
+      "Import and run the base game from the SD card. A slow card can lengthen loading and cause stutter in new areas.",
+      "The default right-stick dead zone is fully circular. Chapter 1 camera swipes now work while walking in restraints.",
+      "DV Compact improves the RIG gamepad button and locator and adds adjustable right-edge aim release width."
     ],
-    "notes": "1.0.9 (106) adds optional keyboard and mouse controls, game language selection based on your data, and detailed frame pacing. Android diagnostics now record driver import, runtime loading and fallback. Compare System GLES and Custom Vulkan with the same save and export both sessions. The Chapter 1 touch camera issue while in restraints is still under investigation. Enable State diagnostic overlay when capturing a report."
+    "notes": "Import and run the base game from the SD card. A slow card can lengthen loading and cause stutter in new areas. The default right-stick dead zone is fully circular. Chapter 1 camera swipes now work while walking in restraints. DV Compact improves the RIG gamepad button and locator and adds adjustable right-edge aim release width."
   },
   "ios": {
-    "version": "1.0.9",
-    "tag": "R1.0.9",
-    "asset": "SomJs-DS2-arm64-iOS-1.0.9-R1.0.9-LC.ipa",
-    "titleZh": "R1.0.9 正式版",
-    "titleEn": "R1.0.9 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.9",
+    "version": "1.0.10",
+    "tag": "R1.0.10",
+    "asset": "SomJs-DS2-arm64-iOS-1.0.10-R1.0.10-LC.ipa",
+    "titleZh": "R1.0.10 正式版",
+    "titleEn": "R1.0.10 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.10",
     "notesZh": [
-      "1.0.9（106）新增可选键鼠模式。支持相对转向、三个鼠标键和滚轮，系统授予指针锁定时可用。",
-      "启动器提供当前数据支持的游戏语言，并列出本体和阻断 DLC 的资源情况。帧率计数器增加详细模式。"
+      "应用版本同步到 1.0.10（107）。本次功能改动集中在 Android。"
     ],
     "notesEn": [
-      "1.0.9 (106) adds optional keyboard and mouse controls. Relative movement, three mouse buttons and scrolling work when the system grants pointer lock.",
-      "The launcher lists game languages from your data and reports base game and Severed support. The frame counter now has a detailed mode."
+      "iOS is now on 1.0.10 (107). This release's feature changes are on Android."
     ],
-    "notes": "1.0.9 (106) adds optional keyboard and mouse controls. Relative movement, three mouse buttons and scrolling work when the system grants pointer lock. The launcher lists game languages from your data and reports base game and Severed support. The frame counter now has a detailed mode."
+    "notes": "iOS is now on 1.0.10 (107). This release's feature changes are on Android."
   },
   "profiles": [
     {
