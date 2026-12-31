@@ -1,38 +1,36 @@
 {
   "format": 1,
   "android": {
-    "version": "1.2.0",
-    "tag": "R1.2.0",
-    "asset": "SomJs-DS2-Android-arm64-1.2.0.apk",
-    "titleZh": "R1.2.0 正式版",
-    "titleEn": "R1.2.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0",
+    "version": "1.1.0",
+    "tag": "R1.1.0",
+    "asset": "SomJs-DS2-Android-arm64-1.1.0.apk",
+    "titleZh": "R1.1.0 正式版",
+    "titleEn": "R1.1.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.1.0",
     "notesZh": [
-      "内置约 5.8 MB 的贴吧汉化差分，可在启动器直接安装。",
-      "支持用本地 Severed.marker 安装《阻断》，并显示上次保护退出原因。"
+      "系统 GLES 下，短时切应用或熄屏可在最多 3 分钟内恢复同一局。",
+      "5 秒内未确认暂停就退出。低电、高温或系统内存回收可能提前中断。"
     ],
     "notesEn": [
-      "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation.",
-      "Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+      "With System GLES, app switching and screen-off share a three-minute resume window.",
+      "The game exits if pause is unconfirmed after five seconds. Low battery, high temperature or system memory pressure may end the session earlier."
     ],
-    "notes": "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation. Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+    "notes": "With System GLES, app switching and screen-off share a three-minute resume window. The game exits if pause is unconfirmed after five seconds. Low battery, high temperature or system memory pressure may end the session earlier."
   },
   "ios": {
-    "version": "1.2.0",
-    "tag": "R1.2.0",
-    "asset": "SomJs-DS2-arm64-iOS-1.2.0-R1.2.0-LC.ipa",
-    "titleZh": "R1.2.0 正式版",
-    "titleEn": "R1.2.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0",
+    "version": "1.1.0",
+    "tag": "R1.1.0",
+    "asset": "SomJs-DS2-arm64-iOS-1.1.0-R1.1.0-LC.ipa",
+    "titleZh": "R1.1.0 正式版",
+    "titleEn": "R1.1.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.1.0",
     "notesZh": [
-      "内置约 5.8 MB 的贴吧汉化差分，可在启动器直接安装。",
-      "支持用本地 Severed.marker 安装《阻断》，并显示上次保护退出原因。"
+      "LiveContainer 版同步到 1.1.0（113）。本次短时暂停恢复仅在 Android 的系统 GLES 下提供。"
     ],
     "notesEn": [
-      "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation.",
-      "Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+      "The LiveContainer build is now on 1.1.0 (113). This release adds short pause and resume for Android System GLES."
     ],
-    "notes": "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation. Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+    "notes": "The LiveContainer build is now on 1.1.0 (113). This release adds short pause and resume for Android System GLES."
   },
   "profiles": [
     {
