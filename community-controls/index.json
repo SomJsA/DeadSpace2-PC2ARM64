@@ -25,14 +25,14 @@
     "titleEn": "R1.2.1 Official Release",
     "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.1",
     "notesZh": [
-      "中文启动器可在导入 Severed.marker 时一起安装《阻断》中文文字和字幕。已装英文 DLC 可直接补装。",
-      "兼容已验证的旧汉化目录，支持恢复停用的贴吧汉化。语音仍为英文，请在游戏内开启字幕。"
+      "iOS 1.2.1（122）在点「导入游戏」和「安装《阻断》」时先查找本体与 Severed.marker，仍可手动选择。",
+      "支持旧汉化目录和《阻断》中文字幕。已装 iOS 1.2.1 的玩家请手动下载新版。"
     ],
     "notesEn": [
-      "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode.",
-      "The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
+      "iOS 1.2.1 (122) searches for local game files and Severed.marker before opening Files. Manual selection is still available.",
+      "Supports legacy Chinese game folders and Chinese subtitles for Severed. If you already have 1.2.1, download the new IPA manually."
     ],
-    "notes": "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode. The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
+    "notes": "iOS 1.2.1 (122) searches for local game files and Severed.marker before opening Files. Manual selection is still available. Supports legacy Chinese game folders and Chinese subtitles for Severed. If you already have 1.2.1, download the new IPA manually."
   },
   "profiles": [
     {
