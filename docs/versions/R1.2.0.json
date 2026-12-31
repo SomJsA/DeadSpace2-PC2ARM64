@@ -1,0 +1,44 @@
+{
+  "tag": "R1.2.0",
+  "title": "R1.2.0 正式版",
+  "version": "1.2.0",
+  "channel": "stable",
+  "displayName": "DeadSpace2Port",
+  "android": {
+    "build": 119,
+    "packageId": "com.somjs.ds2.android",
+    "nativeSha256": "b1f29274e97cd132b9b74069631b189561d8729a1dda238653ac67f9fbd98f57",
+    "angleSha256": "6a7ae8a45aa052e0576dc06ca3c9a208545c63407015b438ad92460104bad7fd",
+    "packReaderSha256": "d3fdad9b8939ffe4e006614d46eed2a5f63357d01c3875a6e69d766a3e957ac0",
+    "dexSHA256": "f7ea3f9956f4989d3614744bd5582b626e7f3b44ae0269f211076fcc378670b1",
+    "signer": "b1131e0bc8aa0d121b259ed7e67829bfd241bd8a48764b37675487ddac720956",
+    "defaultBackend": "System GLES"
+  },
+  "ios": {
+    "build": 119,
+    "bundleId": "com.somjs.ds2.ios.lc",
+    "uuid": "B3272A0C-15C9-342B-9E1A-0EC660489C53"
+  },
+  "files": {
+    "SomJs-DS2-Android-arm64-1.2.0.apk": {
+      "bytes": 48183289,
+      "sha256": "f94f33741e0a1d8525480d7ad1a878097025a3a3362aa98864b130edf99ea38e"
+    },
+    "SomJs-DS2-arm64-iOS-1.2.0-R1.2.0-LC.ipa": {
+      "bytes": 39911313,
+      "sha256": "ad527db6db50901fc58235d471fa6372c39044f58fbec9269b57a33818efba90"
+    },
+    "SomJs-DS2-iOS-R1.2.0-LC-symbols.zip": {
+      "bytes": 37126418,
+      "sha256": "da2bbb7e8501d165c9d5fc50b105eeec87e72a0a6574eae4f43511f7bef9286f"
+    },
+    "SomJs-DS2-R1.2.0-b119-source-supplement.zip": {
+      "bytes": 12879461,
+      "sha256": "1871f1090e1ad2a67713e86c84d7bedc6b151437f731c59e8a242c56134104d8"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 418,
+      "sha256": "c7567b977626fc0e3fe6e63a22beddea03724827550d2d99fdd4b67fe69fdccf"
+    }
+  }
+}
