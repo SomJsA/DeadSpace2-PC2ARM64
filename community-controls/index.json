@@ -1,38 +1,38 @@
 {
   "format": 1,
   "android": {
-    "version": "1.2.0",
-    "tag": "R1.2.0",
-    "asset": "SomJs-DS2-Android-arm64-1.2.0.apk",
-    "titleZh": "R1.2.0 正式版",
-    "titleEn": "R1.2.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0",
+    "version": "1.2.1",
+    "tag": "R1.2.1",
+    "asset": "SomJs-DS2-Android-arm64-1.2.1.apk",
+    "titleZh": "R1.2.1 正式版",
+    "titleEn": "R1.2.1 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.1",
     "notesZh": [
-      "内置约 5.8 MB 的贴吧汉化差分，可在启动器直接安装。",
-      "支持用本地 Severed.marker 安装《阻断》，并显示上次保护退出原因。"
+      "中文启动器可在导入 Severed.marker 时一起安装《阻断》中文文字和字幕。已装英文 DLC 可直接补装。",
+      "兼容已验证的旧汉化目录，支持恢复停用的贴吧汉化。语音仍为英文，请在游戏内开启字幕。"
     ],
     "notesEn": [
-      "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation.",
-      "Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+      "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode.",
+      "The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
     ],
-    "notes": "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation. Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+    "notes": "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode. The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
   },
   "ios": {
-    "version": "1.2.0",
-    "tag": "R1.2.0",
-    "asset": "SomJs-DS2-arm64-iOS-1.2.0-R1.2.0-LC.ipa",
-    "titleZh": "R1.2.0 正式版",
-    "titleEn": "R1.2.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.0",
+    "version": "1.2.1",
+    "tag": "R1.2.1",
+    "asset": "SomJs-DS2-arm64-iOS-1.2.1-R1.2.1-LC.ipa",
+    "titleZh": "R1.2.1 正式版",
+    "titleEn": "R1.2.1 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.1",
     "notesZh": [
-      "内置约 5.8 MB 的贴吧汉化差分，可在启动器直接安装。",
-      "支持用本地 Severed.marker 安装《阻断》，并显示上次保护退出原因。"
+      "中文启动器可在导入 Severed.marker 时一起安装《阻断》中文文字和字幕。已装英文 DLC 可直接补装。",
+      "兼容已验证的旧汉化目录，支持恢复停用的贴吧汉化。语音仍为英文，请在游戏内开启字幕。"
     ],
     "notesEn": [
-      "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation.",
-      "Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+      "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode.",
+      "The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
     ],
-    "notes": "Includes an approximately 5.8 MB Simplified Chinese patch with launcher installation. Install Severed from a local Severed.marker and see the reason for the previous protection exit."
+    "notes": "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode. The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
   },
   "profiles": [
     {
