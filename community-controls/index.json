@@ -1,38 +1,36 @@
 {
   "format": 1,
   "android": {
-    "version": "1.0.10",
-    "tag": "R1.0.10",
-    "asset": "SomJs-DS2-Android-arm64-1.0.10.apk",
-    "titleZh": "R1.0.10 正式版",
-    "titleEn": "R1.0.10 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.10",
+    "version": "1.1.0",
+    "tag": "R1.1.0",
+    "asset": "SomJs-DS2-Android-arm64-1.1.0.apk",
+    "titleZh": "R1.1.0 正式版",
+    "titleEn": "R1.1.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.1.0",
     "notesZh": [
-      "游戏数据可导入到 SD 卡并直接读取。较慢的存储卡可能延长加载时间或引起切区卡顿。",
-      "默认实体右摇杆采用完整圆形死区。修正第一章束缚时边走边划镜头难转的问题。",
-      "DV 改善 RIG 手柄入口和定位器，并可调节右侧退瞄宽度。"
+      "系统 GLES 下，短时切应用或熄屏可在最多 3 分钟内恢复同一局。",
+      "5 秒内未确认暂停就退出。低电、高温或系统内存回收可能提前中断。"
     ],
     "notesEn": [
-      "Import and run the base game from the SD card. A slow card can lengthen loading and cause stutter in new areas.",
-      "The default right-stick dead zone is fully circular. Chapter 1 camera swipes now work while walking in restraints.",
-      "DV Compact improves the RIG gamepad button and locator and adds adjustable right-edge aim release width."
+      "With System GLES, app switching and screen-off share a three-minute resume window.",
+      "The game exits if pause is unconfirmed after five seconds. Low battery, high temperature or system memory pressure may end the session earlier."
     ],
-    "notes": "Import and run the base game from the SD card. A slow card can lengthen loading and cause stutter in new areas. The default right-stick dead zone is fully circular. Chapter 1 camera swipes now work while walking in restraints. DV Compact improves the RIG gamepad button and locator and adds adjustable right-edge aim release width."
+    "notes": "With System GLES, app switching and screen-off share a three-minute resume window. The game exits if pause is unconfirmed after five seconds. Low battery, high temperature or system memory pressure may end the session earlier."
   },
   "ios": {
-    "version": "1.0.10",
-    "tag": "R1.0.10",
-    "asset": "SomJs-DS2-arm64-iOS-1.0.10-R1.0.10-LC.ipa",
-    "titleZh": "R1.0.10 正式版",
-    "titleEn": "R1.0.10 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.0.10",
+    "version": "1.1.0",
+    "tag": "R1.1.0",
+    "asset": "SomJs-DS2-arm64-iOS-1.1.0-R1.1.0-LC.ipa",
+    "titleZh": "R1.1.0 正式版",
+    "titleEn": "R1.1.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.1.0",
     "notesZh": [
-      "应用版本同步到 1.0.10（107）。本次功能改动集中在 Android。"
+      "LiveContainer 版同步到 1.1.0（113）。本次短时暂停恢复仅在 Android 的系统 GLES 下提供。"
     ],
     "notesEn": [
-      "iOS is now on 1.0.10 (107). This release's feature changes are on Android."
+      "The LiveContainer build is now on 1.1.0 (113). This release adds short pause and resume for Android System GLES."
     ],
-    "notes": "iOS is now on 1.0.10 (107). This release's feature changes are on Android."
+    "notes": "The LiveContainer build is now on 1.1.0 (113). This release adds short pause and resume for Android System GLES."
   },
   "profiles": [
     {
