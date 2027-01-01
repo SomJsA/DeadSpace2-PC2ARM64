@@ -1,38 +1,40 @@
 {
   "format": 1,
   "android": {
-    "version": "1.2.1",
-    "tag": "R1.2.1",
-    "asset": "SomJs-DS2-Android-arm64-1.2.1.apk",
-    "titleZh": "R1.2.1 正式版",
-    "titleEn": "R1.2.1 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.1",
+    "version": "1.3.0",
+    "tag": "R1.3.0",
+    "asset": "SomJs-DS2-Android-arm64-1.3.0.apk",
+    "titleZh": "R1.3.0 正式版",
+    "titleEn": "R1.3.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.0",
     "notesZh": [
-      "中文启动器可在导入 Severed.marker 时一起安装《阻断》中文文字和字幕。已装英文 DLC 可直接补装。",
-      "兼容已验证的旧汉化目录，支持恢复停用的贴吧汉化。语音仍为英文，请在游戏内开启字幕。"
+      "启动器和游戏同步 26 项设置，亮度可实时预览，DV 方案增加出拳键滑动开关。",
+      "优化战斗音频和跨区加载，处理 Adreno 610 画面闪烁。",
+      "支持自定义本地目录，导入失败时可查看并复制详情。"
     ],
     "notesEn": [
-      "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode.",
-      "The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
+      "Sync 26 settings with the game, preview brightness and configure DV melee swipes.",
+      "Improved combat audio, texture streaming and Adreno 610 rendering.",
+      "Optional custom game folders and copyable import diagnostics."
     ],
-    "notes": "Install Simplified Chinese text and subtitles with Severed.marker or add them to an existing English episode. The launcher recognizes a legacy Chinese layout and can re-enable an installed translation. Voice audio stays in English."
+    "notes": "Sync 26 settings with the game, preview brightness and configure DV melee swipes. Improved combat audio, texture streaming and Adreno 610 rendering. Optional custom game folders and copyable import diagnostics."
   },
   "ios": {
-    "version": "1.2.1",
-    "tag": "R1.2.1",
-    "asset": "SomJs-DS2-arm64-iOS-1.2.1-R1.2.1-LC.ipa",
-    "titleZh": "R1.2.1 正式版",
-    "titleEn": "R1.2.1 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.2.1",
+    "version": "1.3.0",
+    "tag": "R1.3.0",
+    "asset": "SomJs-DS2-arm64-iOS-1.3.0-R1.3.0-LC.ipa",
+    "titleZh": "R1.3.0 正式版",
+    "titleEn": "R1.3.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.0",
     "notesZh": [
-      "iOS 1.2.1（122）在点「导入游戏」和「安装《阻断》」时先查找本体与 Severed.marker，仍可手动选择。",
-      "支持旧汉化目录和《阻断》中文字幕。已装 iOS 1.2.1 的玩家请手动下载新版。"
+      "启动器和游戏同步 26 项设置，亮度可实时预览，DV 方案增加出拳键滑动开关。",
+      "新增「未经验证的优化」，默认关闭。可选测试纹理解码、角色蒙皮和混音，保存后重启游戏生效。"
     ],
     "notesEn": [
-      "iOS 1.2.1 (122) searches for local game files and Severed.marker before opening Files. Manual selection is still available.",
-      "Supports legacy Chinese game folders and Chinese subtitles for Severed. If you already have 1.2.1, download the new IPA manually."
+      "Sync 26 settings with the game, preview brightness and configure DV melee swipes.",
+      "Unverified optimizations are off by default. Save and relaunch to test texture decoding, skinning and mixing."
     ],
-    "notes": "iOS 1.2.1 (122) searches for local game files and Severed.marker before opening Files. Manual selection is still available. Supports legacy Chinese game folders and Chinese subtitles for Severed. If you already have 1.2.1, download the new IPA manually."
+    "notes": "Sync 26 settings with the game, preview brightness and configure DV melee swipes. Unverified optimizations are off by default. Save and relaunch to test texture decoding, skinning and mixing."
   },
   "profiles": [
     {
