@@ -1,40 +1,42 @@
 {
   "format": 1,
   "android": {
-    "version": "1.3.0",
-    "tag": "R1.3.0",
-    "asset": "SomJs-DS2-Android-arm64-1.3.0.apk",
-    "titleZh": "R1.3.0 正式版",
-    "titleEn": "R1.3.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.0",
+    "version": "1.3.9",
+    "tag": "R1.3.9",
+    "asset": "SomJs-DS2-Android-arm64-1.3.9.apk",
+    "titleZh": "R1.3.9 正式版",
+    "titleEn": "R1.3.9 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9",
     "notesZh": [
-      "启动器和游戏同步 26 项设置，亮度可实时预览，DV 方案增加出拳键滑动开关。",
-      "优化战斗音频和跨区加载，处理 Adreno 610 画面闪烁。",
-      "支持自定义本地目录，导入失败时可查看并复制详情。"
+      "修复局内设置覆盖手柄、鼠标灵敏度的问题。请在启动器「全部设置项」调整，保存后重启游戏。",
+      "这两项局内改动会丢弃，其他 24 项继续同步。",
+      "扩展中心的 DS2-United 和社区 MOD 为实验性功能，请先备份存档。"
     ],
     "notesEn": [
-      "Sync 26 settings with the game, preview brightness and configure DV melee swipes.",
-      "Improved combat audio, texture streaming and Adreno 610 rendering.",
-      "Optional custom game folders and copyable import diagnostics."
+      "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game.",
+      "In-game sensitivity edits are discarded. The other 24 settings still sync.",
+      "DS2-United and Community mods are experimental. Back up your saves first."
     ],
-    "notes": "Sync 26 settings with the game, preview brightness and configure DV melee swipes. Improved combat audio, texture streaming and Adreno 610 rendering. Optional custom game folders and copyable import diagnostics."
+    "notes": "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game. In-game sensitivity edits are discarded. The other 24 settings still sync. DS2-United and Community mods are experimental. Back up your saves first."
   },
   "ios": {
-    "version": "1.3.0",
-    "tag": "R1.3.0",
-    "asset": "SomJs-DS2-arm64-iOS-1.3.0-R1.3.0-LC.ipa",
-    "titleZh": "R1.3.0 正式版",
-    "titleEn": "R1.3.0 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.0",
+    "version": "1.3.9",
+    "tag": "R1.3.9",
+    "asset": "SomJs-DS2-arm64-iOS-1.3.9-R1.3.9-LC.ipa",
+    "titleZh": "R1.3.9 正式版",
+    "titleEn": "R1.3.9 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9",
     "notesZh": [
-      "启动器和游戏同步 26 项设置，亮度可实时预览，DV 方案增加出拳键滑动开关。",
-      "新增「未经验证的优化」，默认关闭。可选测试纹理解码、角色蒙皮和混音，保存后重启游戏生效。"
+      "修复局内设置覆盖手柄、鼠标灵敏度的问题。请在启动器「全部设置项」调整，保存后重启游戏。",
+      "这两项局内改动会丢弃，其他 24 项继续同步。",
+      "扩展中心的 DS2-United 和社区 MOD 为实验性功能，请先备份存档。"
     ],
     "notesEn": [
-      "Sync 26 settings with the game, preview brightness and configure DV melee swipes.",
-      "Unverified optimizations are off by default. Save and relaunch to test texture decoding, skinning and mixing."
+      "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game.",
+      "In-game sensitivity edits are discarded. The other 24 settings still sync.",
+      "DS2-United and Community mods are experimental. Back up your saves first."
     ],
-    "notes": "Sync 26 settings with the game, preview brightness and configure DV melee swipes. Unverified optimizations are off by default. Save and relaunch to test texture decoding, skinning and mixing."
+    "notes": "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game. In-game sensitivity edits are discarded. The other 24 settings still sync. DS2-United and Community mods are experimental. Back up your saves first."
   },
   "profiles": [
     {

@@ -1,5 +1,9 @@
 # 版本记录
 
+## R1.3.9 正式版
+
+[双端更新说明 / Release notes](r1.3.9-release-notes.md) · [校验值](R1.3.9.json) · [GitHub Release](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9)
+
 ## R1.0.5 正式版
 
 Android 和 iOS 均为 **1.0.5（101）**。修复了使用实体手柄时，右摇杆只往左或右推，普通跟随视角有时不转或突然停住的问题。触屏和陀螺仪手感、手柄死区设置均保持不变。本次没有额外图形或音频修复。
