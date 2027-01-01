@@ -1,0 +1,49 @@
+name: "投稿 MOD · Submit a mod"
+description: "向 Android / iOS 社区目录投稿 · Submit a data mod for review"
+title: "[MOD] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        投稿是公开的，审核收录后才会出现在启动器。请勿提交私密链接、日志、游戏原文件或未获授权的作品。
+        Submissions are public. Only reviewed entries appear in the launcher. Do not share private links, logs, game assets or unauthorized work.
+  - type: input
+    id: name
+    attributes:
+      label: "MOD 名称 · Mod title"
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: "原作者及署名方式 · Original author and credits"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "原始发布页或项目地址 · Original project or release page"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: "下载链接、文件格式及授权 · Download link, format and permission"
+      description: "TPF、STR 或 ZIP。注明许可证或授权依据。TPF, STR or ZIP. Include the license or redistribution terms."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "效果、安装要求和实测情况 · Description, requirements and testing"
+      description: "请说明本体、汉化、《阻断》兼容性及冲突。注明未测试项。Note any conflicts with the campaign, translation or Severed and anything untested."
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: "授权确认 · Permission"
+      options:
+        - label: "我有权允许项目收录、托管和分发本作品。I have permission to allow this project to list, host and redistribute the submitted work."
+          required: true
+
