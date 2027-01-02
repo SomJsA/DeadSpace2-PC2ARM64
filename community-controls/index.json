@@ -1,42 +1,40 @@
 {
   "format": 1,
   "android": {
-    "version": "1.3.9",
-    "tag": "R1.3.9",
-    "asset": "SomJs-DS2-Android-arm64-1.3.9.apk",
-    "titleZh": "R1.3.9 正式版",
-    "titleEn": "R1.3.9 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9",
+    "version": "1.4.0",
+    "tag": "R1.4.0",
+    "asset": "SomJs-DS2-Android-arm64-1.4.0.apk",
+    "titleZh": "R1.4.0 正式版",
+    "titleEn": "R1.4.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.4.0",
     "notesZh": [
-      "修复局内设置覆盖手柄、鼠标灵敏度的问题。请在启动器「全部设置项」调整，保存后重启游戏。",
-      "这两项局内改动会丢弃，其他 24 项继续同步。",
-      "扩展中心的 DS2-United 和社区 MOD 为实验性功能，请先备份存档。"
+      "恢复举枪后的触屏和陀螺仪输入路径，补齐 1000% 和 1250% 瞄准档。",
+      "扩展管理可点击大图访问原项目。United ARM 已内置，默认关闭。",
+      "社区 MOD 和 United 为实验性功能，请先备份存档。手柄和鼠标灵敏度仍以启动器为准。"
     ],
     "notesEn": [
-      "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game.",
-      "In-game sensitivity edits are discarded. The other 24 settings still sync.",
-      "DS2-United and Community mods are experimental. Back up your saves first."
+      "Restored the touch and gyro aiming path and added the 1000% and 1250% aim steps.",
+      "Tap a logo in Extensions to open the original project. United ARM is built in and off by default.",
+      "Community mods and United are experimental. Back up your saves. Controller and mouse sensitivity still use launcher settings."
     ],
-    "notes": "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game. In-game sensitivity edits are discarded. The other 24 settings still sync. DS2-United and Community mods are experimental. Back up your saves first."
+    "notes": "Restored the touch and gyro aiming path and added the 1000% and 1250% aim steps. Tap a logo in Extensions to open the original project. United ARM is built in and off by default. Community mods and United are experimental. Back up your saves. Controller and mouse sensitivity still use launcher settings."
   },
   "ios": {
-    "version": "1.3.9",
-    "tag": "R1.3.9",
-    "asset": "SomJs-DS2-arm64-iOS-1.3.9-R1.3.9-LC.ipa",
-    "titleZh": "R1.3.9 正式版",
-    "titleEn": "R1.3.9 Official Release",
-    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9",
+    "version": "1.4.0",
+    "tag": "R1.4.0",
+    "asset": "SomJs-DS2-arm64-iOS-1.4.0-R1.4.0-LC.ipa",
+    "titleZh": "R1.4.0 正式版",
+    "titleEn": "R1.4.0 Official Release",
+    "url": "https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.4.0",
     "notesZh": [
-      "修复局内设置覆盖手柄、鼠标灵敏度的问题。请在启动器「全部设置项」调整，保存后重启游戏。",
-      "这两项局内改动会丢弃，其他 24 项继续同步。",
-      "扩展中心的 DS2-United 和社区 MOD 为实验性功能，请先备份存档。"
+      "扩展管理可点击大图访问原项目。United ARM 已内置，默认关闭。",
+      "社区 MOD 和 United 为实验性功能，请先备份存档。手柄和鼠标灵敏度仍以启动器为准。"
     ],
     "notesEn": [
-      "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game.",
-      "In-game sensitivity edits are discarded. The other 24 settings still sync.",
-      "DS2-United and Community mods are experimental. Back up your saves first."
+      "Tap a logo in Extensions to open the original project. United ARM is built in and off by default.",
+      "Community mods and United are experimental. Back up your saves. Controller and mouse sensitivity still use launcher settings."
     ],
-    "notes": "Controller and mouse sensitivity now use launcher values. Change them in All Settings and restart the game. In-game sensitivity edits are discarded. The other 24 settings still sync. DS2-United and Community mods are experimental. Back up your saves first."
+    "notes": "Tap a logo in Extensions to open the original project. United ARM is built in and off by default. Community mods and United are experimental. Back up your saves. Controller and mouse sensitivity still use launcher settings."
   },
   "profiles": [
     {

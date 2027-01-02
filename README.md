@@ -2,9 +2,9 @@
 
 《死亡空间 2》PC 版的 ARM64 静态重编译与移动端适配工程。Android 和 iOS 宿主使用离线生成的代码，不需要 JIT。运行时由使用者提供原 PC 游戏数据。项目与单独发行的《死亡空间》手机版区分开来。
 
-[R1.3.9 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9) · [R1.3.9 校验值](docs/versions/R1.3.9.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
+[R1.4.0 双端下载 / Android & iOS downloads](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.4.0) · [R1.4.0 校验值](docs/versions/R1.4.0.json) · [开发记录与校验值](docs/versions/README.md) · [早期源码历史](docs/history.md) · [版本同步](docs/private-sync.md)
 
-**R1.3.9 正式版**　手柄和鼠标灵敏度以启动器为准，局内改动不再同步。DS2-United 和社区 MOD 为实验性功能，请先备份存档。[完整更新说明](docs/versions/r1.3.9-release-notes.md)
+**R1.4.0 正式版**　恢复 Android 举枪时的触屏和体感输入路径，更新双端扩展管理。United ARM 已内置，默认关闭。社区 MOD 与 United 仍在测试，请先备份存档。[完整更新说明](docs/versions/r1.4.0-release-notes.md)
 
 **骁龙 865 花屏或卡顿**　在「游戏设置 → 画面 → 故障排查」先对比系统 GLES + 4 档和 Vulkan + 4 档。出现「正在使用 Vulkan（ANGLE）」才算成功启用。详见[两次短测试](docs/versions/r1.0.5-guide.zh-Hans.md#骁龙-865-先做两次短对比)。
 
@@ -26,7 +26,7 @@
 
 安装 ARM64 APK，启动 **DeadSpace2Port**，选择包含 DAT 文件和 `movies` 的 `game` 文件夹。启动器支持导入游戏数据、存档管理、诊断导出、中文和 English 切换。更新时直接覆盖安装同一应用 ID。
 
-**Android 黑屏复测**　确认首页显示 **1.3.9 (200)**，沿用原画质启动。还有声音但画面全黑时，两秒内按两次系统返回，点「导出诊断包」，选本次运行并「保存到下载」。请在再次启动前私下发送 `DS2-log-*.zip`，附机型、系统、时间及黑屏阶段。
+**Android 黑屏复测**　确认首页显示 **1.4.0 (208)**，沿用原画质启动。还有声音但画面全黑时，两秒内按两次系统返回，点「导出诊断包」，选本次运行并「保存到下载」。请在再次启动前私下发送 `DS2-log-*.zip`，附机型、系统、时间及黑屏阶段。
 
 **游戏震动**　Android 首页可开关，默认关闭。在「游戏设置 → 震动」调节强度和输出。掌机无震感时试「仅机身」，先测试再保存。
 
@@ -54,7 +54,7 @@
 
 ## English
 
-**R1.3.9 Official Release** Set controller and mouse sensitivity in the launcher. In-game edits to these settings are discarded. DS2-United and Community mods are experimental. [Release notes](docs/versions/r1.3.9-release-notes.md)
+**R1.4.0 Official Release** Restored the Android touch and gyro aiming path and updated Extensions on both platforms. United ARM is built in and off by default. Community mods and United are experimental. Back up your saves. [Release notes](docs/versions/r1.4.0-release-notes.md)
 
 **Snapdragon 865 corruption or stuttering** Open **Game settings → Video → Troubleshooting**. Compare System GLES + 4 with Vulkan + 4 and look for **Vulkan (ANGLE) active**. See the [two-run test](docs/versions/r1.0.5-guide.en.md#two-short-tests-for-snapdragon-865).
 
@@ -68,7 +68,7 @@ The port depends on function locations and data layouts from supported official 
 
 ### Android troubleshooting
 
-**Black screen** Check for **1.3.9 (200)** and keep your existing settings. If you hear audio but have no picture, press Back twice within two seconds. Tap **Export diagnostics**, select that session and tap **Downloads** before starting another game. Send `DS2-log-*.zip` privately with the phone model, OS, time and affected stage.
+**Black screen** Check for **1.4.0 (208)** and keep your existing settings. If you hear audio but have no picture, press Back twice within two seconds. Tap **Export diagnostics**, select that session and tap **Downloads** before starting another game. Send `DS2-log-*.zip` privately with the phone model, OS, time and affected stage.
 
 **Game vibration** The Android home switch defaults to off. Open **Game settings → Rumble** to choose the output and strength. On handhelds try **Device only**, test the pulse and save.
 

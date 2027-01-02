@@ -1,5 +1,9 @@
 # 版本记录
 
+## R1.4.0 正式版
+
+[双端更新说明 / Release notes](r1.4.0-release-notes.md) · [校验值](R1.4.0.json) · [GitHub Release](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.4.0)
+
 ## R1.3.9 正式版
 
 [双端更新说明 / Release notes](r1.3.9-release-notes.md) · [校验值](R1.3.9.json) · [GitHub Release](https://github.com/SomJsA/DeadSpace2-PC2ARM64/releases/tag/R1.3.9)
